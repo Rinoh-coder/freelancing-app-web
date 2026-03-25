@@ -3,6 +3,7 @@ import { SecondaryButton } from '../../components/ui/SecondaryButton.jsx';
 import { PageSection } from '../../components/ui/PageSection.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { BookmarkIcon, MessageIcon, UserIcon } from '../../components/ui/icons.jsx';
+import { formatDate, formatDateRange, formatDateTime } from '../../utils/date.js';
 
 function ProfileActions({ freelancer, isFollowed, handleContactFreelancer, handleViewFreelancerProfile, handleToggleFollow }) {
   return (
@@ -67,7 +68,7 @@ function FreelancerCard({ freelancer, handleContactFreelancer, handleViewFreelan
 }
 
 function NewsArticleCard({ article }) {
-  const published = article.published_at ? new Date(article.published_at).toLocaleString() : '';
+  const published = article.published_at ? formatDateTime(article.published_at) : '';
   return (
     <Panel className="p-5 shadow-sm ring-1 ring-amber-100">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -95,8 +96,8 @@ function MissionCard({ mission, setView }) {
       <p className="mt-3 text-sm leading-6 text-slate-600">{mission.description}</p>
       <div className="mt-4 grid gap-2 text-sm text-slate-600">
         <p><span className="font-medium text-slate-900">Domaine :</span> {mission.domaine || 'Non renseigne'}</p>
-        <p><span className="font-medium text-slate-900">Publication :</span> {mission.date_publication ? new Date(mission.date_publication).toLocaleDateString() : 'N/A'}</p>
-        <p><span className="font-medium text-slate-900">Periode :</span> {mission.date_debut_prevue || 'A definir'} {mission.date_fin_prevue ? `au ${mission.date_fin_prevue}` : ''}</p>
+        <p><span className="font-medium text-slate-900">Publication :</span> {formatDate(mission.date_publication, 'Date non definie')}</p>
+        <p><span className="font-medium text-slate-900">Periode :</span> {formatDateRange(mission.date_debut_prevue, mission.date_fin_prevue)}</p>
       </div>
       <div className="mt-5">
         <SecondaryButton type="button" onClick={() => setView('missions')}>Voir les missions</SecondaryButton>

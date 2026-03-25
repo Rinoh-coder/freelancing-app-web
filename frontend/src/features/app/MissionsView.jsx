@@ -7,6 +7,7 @@ import { SecondaryButton } from '../../components/ui/SecondaryButton.jsx';
 import { PageSection } from '../../components/ui/PageSection.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { SelectInput } from '../../components/ui/SelectInput.jsx';
+import { formatDate, formatDateRange } from '../../utils/date.js';
 
 export function MissionsView({ missions, missionForm, setMissionForm, handleCreateMission, currentUser, workspaceKind, allowMissionCreate = true }) {
   const [selectedMissionId, setSelectedMissionId] = useState(null);
@@ -113,8 +114,8 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
                 <p><span className="font-medium text-slate-900">Statut :</span> {selectedMission.statut}</p>
                 <p><span className="font-medium text-slate-900">Lieu :</span> {selectedMission.ville || 'N/A'}, {selectedMission.pays || 'Madagascar'}</p>
                 <p><span className="font-medium text-slate-900">Budget :</span> {selectedMission.budget || 0}</p>
-                <p><span className="font-medium text-slate-900">Date de debut :</span> {selectedMission.date_debut_prevue || 'A definir'}</p>
-                <p><span className="font-medium text-slate-900">Date de fin :</span> {selectedMission.date_fin_prevue || 'Non determinee'}</p>
+                <p><span className="font-medium text-slate-900">Date de debut :</span> {formatDate(selectedMission.date_debut_prevue, 'A definir')}</p>
+                <p><span className="font-medium text-slate-900">Date de fin :</span> {formatDate(selectedMission.date_fin_prevue, 'Non determinee')}</p>
                 <p><span className="font-medium text-slate-900">Candidatures :</span> {selectedMission.applications_open === false ? 'Desactivees' : 'Autorisees'}</p>
                 <p><span className="font-medium text-slate-900">Participants :</span> {(selectedMission.participants || []).length}</p>
               </div>
@@ -144,9 +145,9 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
                 <div className="mt-4 grid gap-2 text-sm text-slate-600 md:grid-cols-2">
                   <p><span className="font-medium text-slate-900">Domaine :</span> {mission.domaine || 'Non renseigne'}</p>
                   <p><span className="font-medium text-slate-900">Lieu :</span> {mission.ville || 'N/A'}, {mission.pays || 'Madagascar'}</p>
-                  <p><span className="font-medium text-slate-900">Publication :</span> {mission.date_publication ? new Date(mission.date_publication).toLocaleDateString() : 'N/A'}</p>
-                  <p><span className="font-medium text-slate-900">Date limite :</span> {mission.date_fin_prevue || 'A definir'}</p>
-                  <p><span className="font-medium text-slate-900">Periode :</span> {mission.date_debut_prevue || 'A definir'} {mission.date_fin_prevue ? `au ${mission.date_fin_prevue}` : ''}</p>
+                  <p><span className="font-medium text-slate-900">Publication :</span> {formatDate(mission.date_publication, 'Date non definie')}</p>
+                  <p><span className="font-medium text-slate-900">Date limite :</span> {formatDate(mission.date_fin_prevue, 'A definir')}</p>
+                  <p><span className="font-medium text-slate-900">Periode :</span> {formatDateRange(mission.date_debut_prevue, mission.date_fin_prevue)}</p>
                   <p><span className="font-medium text-slate-900">Freelances retenus :</span> {(mission.participants || []).length}</p>
                 </div>
               </button>

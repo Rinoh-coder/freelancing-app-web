@@ -7,6 +7,7 @@ import { PrimaryButton } from '../../components/ui/PrimaryButton.jsx';
 import { PageSection } from '../../components/ui/PageSection.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { BookmarkIcon, MessageIcon, StarIcon } from '../../components/ui/icons.jsx';
+import { formatDate, formatDateRange } from '../../utils/date.js';
 
 function FollowBadge({ isFollowed }) {
   return (
@@ -227,9 +228,9 @@ export function DirectoryView({ freelancers, missions, search, setSearch, missio
                   <p className="mt-2 text-sm leading-6 text-slate-600">{mission.description}</p>
                   <div className="mt-4 grid gap-2 text-sm text-slate-600">
                     <p><span className="font-medium text-slate-900">Domaine :</span> {mission.domaine || 'Non renseigne'}</p>
-                    <p><span className="font-medium text-slate-900">Date de publication :</span> {mission.date_publication ? new Date(mission.date_publication).toLocaleDateString() : 'N/A'}</p>
-                    <p><span className="font-medium text-slate-900">Date limite :</span> {mission.date_fin_prevue || 'A definir'}</p>
-                    <p><span className="font-medium text-slate-900">Periode :</span> {mission.date_debut_prevue || 'A definir'} {mission.date_fin_prevue ? `au ${mission.date_fin_prevue}` : ''}</p>
+                    <p><span className="font-medium text-slate-900">Date de publication :</span> {formatDate(mission.date_publication, 'Date non definie')}</p>
+                    <p><span className="font-medium text-slate-900">Date limite :</span> {formatDate(mission.date_fin_prevue, 'A definir')}</p>
+                    <p><span className="font-medium text-slate-900">Periode :</span> {formatDateRange(mission.date_debut_prevue, mission.date_fin_prevue)}</p>
                     <p><span className="font-medium text-slate-900">Statut :</span> {mission.statut}</p>
                   </div>
                 </div>
