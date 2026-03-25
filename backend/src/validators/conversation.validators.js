@@ -1,0 +1,18 @@
+export const conversationSchemas = {
+  createConversation: {
+    type_conversation: { required: true, type: 'string', enum: ['directe', 'groupe', 'mission'] },
+  },
+  addParticipant: {
+    utilisateur_id: { required: true, type: 'number' },
+  },
+  createMessage: {
+    conversation_id: { required: true, type: 'number' },
+    contenu: { required: true, type: 'string', minLength: 1 },
+  },
+  updateMessage: {
+    contenu: { required: true, type: 'string', minLength: 1 },
+  },
+  reactToMessage: {
+    emoji: { required: true, type: 'string', minLength: 1 },
+  },
+};

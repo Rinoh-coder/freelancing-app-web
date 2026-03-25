@@ -1,0 +1,11 @@
+export const userSchemas = {
+  updateProfile: {
+    nom: { required: false, type: 'string', minLength: 2 },
+    prenom: { required: false, type: 'string', minLength: 2 },
+    telephone: { required: false, type: 'string', minLength: 6 },
+    bio: { required: false, type: 'string', minLength: 2 },
+  },
+  addRole: {
+    role: { required: true, type: 'string', enum: ['client', 'freelance'] },
+  },
+};

@@ -1,0 +1,161 @@
+import crypto from 'crypto';
+import fs from 'fs/promises';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { pool } from './db.js';
+
+function hashPassword(password) {
+  return crypto.createHash('sha256').update(password).digest('hex');
+}
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const schemaPath = path.resolve(__dirname, '..', '..', '..', 'database', 'schema.sql');
+
+async function ensureSchema() {
+  const [rows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.tables
+     WHERE table_schema = DATABASE() AND table_name = 'roles'`
+  );
+
+  if (rows[0].total > 0) {
+    return;
+  }
+
+  const schemaSql = await fs.readFile(schemaPath, 'utf8');
+  await pool.query(schemaSql);
+}
+
+async function ensureConversationReadTracking() {
+  const [rows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'conversation_participants'
+       AND column_name = 'last_read_message_id'`
+  );
+
+  if (rows[0].total > 0) {
+    return;
+  }
+
+  await pool.query(
+    `ALTER TABLE conversation_participants
+     ADD COLUMN last_read_message_id BIGINT UNSIGNED NULL AFTER invited_by,
+     ADD CONSTRAINT fk_conv_part_last_read_message
+       FOREIGN KEY (last_read_message_id) REFERENCES messages(id) ON DELETE SET NULL`
+  );
+}
+
+async function ensureMessageRealtimeColumns() {
+  const [deletedAtRows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'messages'
+       AND column_name = 'deleted_at'`
+  );
+
+  if (deletedAtRows[0].total === 0) {
+    await pool.query(
+      `ALTER TABLE messages
+       ADD COLUMN deleted_at TIMESTAMP NULL AFTER reponse_a_message_id`
+    );
+  }
+
+  const [reactionTableRows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.tables
+     WHERE table_schema = DATABASE()
+       AND table_name = 'message_reactions'`
+  );
+
+  if (reactionTableRows[0].total === 0) {
+    await pool.query(
+      `CREATE TABLE message_reactions (
+         id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+         message_id BIGINT UNSIGNED NOT NULL,
+         utilisateur_id BIGINT UNSIGNED NOT NULL,
+         emoji VARCHAR(16) NOT NULL,
+         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+         CONSTRAINT fk_message_reactions_message FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE,
+         CONSTRAINT fk_message_reactions_user FOREIGN KEY (utilisateur_id) REFERENCES users(id) ON DELETE CASCADE,
+         CONSTRAINT uq_message_reaction_user UNIQUE (message_id, utilisateur_id)
+       )`
+    );
+  }
+}
+
+async function ensureDirectReviews() {
+  const [rows] = await pool.query(
+    `SELECT IS_NULLABLE AS is_nullable
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'avis'
+       AND column_name = 'mission_id'`
+  );
+
+  if (rows.length > 0 && rows[0].is_nullable === 'NO') {
+    await pool.query(
+      `ALTER TABLE avis
+       ADD INDEX idx_avis_mission_id (mission_id)`
+    ).catch(() => {});
+
+    await pool.query(
+      `ALTER TABLE avis
+       DROP INDEX uq_avis,
+       MODIFY COLUMN mission_id BIGINT UNSIGNED NULL`
+    );
+  }
+}
+
+async function ensurePrimaryAdmin() {
+  await pool.query(
+    `INSERT INTO users (email, password_hash, nom, prenom, telephone, bio)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       password_hash = VALUES(password_hash),
+       nom = VALUES(nom),
+       prenom = VALUES(prenom),
+       telephone = VALUES(telephone),
+       bio = VALUES(bio)`,
+    ['9965rinoh@gmail.com', hashPassword('Admin9965!'), 'Rinoh', 'Admin', '+261322992175', 'Compte administrateur principal Bridge.']
+  );
+
+  const [userRows] = await pool.query('SELECT id FROM users WHERE email = ?', ['9965rinoh@gmail.com']);
+  const [roleRows] = await pool.query('SELECT id FROM roles WHERE code = ?', ['admin']);
+  const adminUserId = userRows[0].id;
+  const adminRoleId = roleRows[0].id;
+
+  await pool.query('INSERT IGNORE INTO user_roles (utilisateur_id, role_id) VALUES (?, ?)', [adminUserId, adminRoleId]);
+  await pool.query(
+    `INSERT INTO user_locations (utilisateur_id, adresse, ville, code_postal, pays, latitude, longitude, ville_publique, adresse_publique, map_visible)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       adresse = VALUES(adresse),
+       ville = VALUES(ville),
+       code_postal = VALUES(code_postal),
+       pays = VALUES(pays),
+       latitude = VALUES(latitude),
+       longitude = VALUES(longitude),
+       ville_publique = VALUES(ville_publique),
+       adresse_publique = VALUES(adresse_publique),
+       map_visible = VALUES(map_visible)`,
+    [adminUserId, 'Ankorondrano', 'Antananarivo', '101', 'Madagascar', -18.8792, 47.5079, false, false, false]
+  );
+  await pool.query(
+    `INSERT INTO admin_2fa (utilisateur_id, secret_chiffre, active)
+     VALUES (?, ?, TRUE)
+     ON DUPLICATE KEY UPDATE secret_chiffre = VALUES(secret_chiffre), active = TRUE`,
+    [adminUserId, 'BRIDGE-DEMO-2FA']
+  );
+}
+
+export async function bootstrapDatabase() {
+  await ensureSchema();
+  await ensureConversationReadTracking();
+  await ensureMessageRealtimeColumns();
+  await ensureDirectReviews();
+  await ensurePrimaryAdmin();
+}

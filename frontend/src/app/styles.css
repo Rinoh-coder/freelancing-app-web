@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+:root {
+  color: #1c1e21;
+  background: #edf2fb;
+  font-family: Helvetica, Arial, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(24, 119, 242, 0.14), transparent 26%),
+    radial-gradient(circle at top right, rgba(124, 58, 237, 0.10), transparent 22%),
+    linear-gradient(180deg, #edf2fb 0%, #e9eef8 100%);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}

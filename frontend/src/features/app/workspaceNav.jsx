@@ -1,0 +1,24 @@
+import { BookmarkIcon, BriefcaseIcon, HomeIcon, MessageIcon, SearchIcon, UserIcon } from '../../components/ui/icons.jsx';
+
+export const CLIENT_NAV_ITEMS = [
+  { id: 'news', label: 'Actualites', icon: HomeIcon },
+  { id: 'search', label: 'Recherche', icon: SearchIcon },
+  { id: 'missions', label: 'Missions', icon: BriefcaseIcon },
+  { id: 'messages', label: 'Messages', icon: MessageIcon },
+  { id: 'following', label: 'Suivis', icon: BookmarkIcon },
+  { id: 'profile', label: 'Profil', icon: UserIcon },
+];
+
+export const FREELANCE_NAV_ITEMS = [
+  { id: 'news', label: 'Actualites', icon: HomeIcon },
+  { id: 'search', label: 'Recherche', icon: SearchIcon },
+  { id: 'missions', label: 'Missions', icon: BriefcaseIcon },
+  { id: 'messages', label: 'Messages', icon: MessageIcon },
+  { id: 'following', label: 'Suivis', icon: BookmarkIcon },
+  { id: 'profile', label: 'Profil', icon: UserIcon },
+];
+
+export const ADMIN_NAV_ITEMS = [
+  { id: 'admin-dashboard', label: 'Tableau de bord', icon: HomeIcon },
+  { id: 'admin-users', label: 'Utilisateurs', icon: UserIcon },
+];

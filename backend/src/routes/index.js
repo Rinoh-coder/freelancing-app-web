@@ -1,0 +1,31 @@
+import { Router } from 'express';
+import { authRouter } from './auth.routes.js';
+import { userRouter } from './user.routes.js';
+import { locationRouter } from './location.routes.js';
+import { freelanceRouter } from './freelance.routes.js';
+import { clientRouter } from './client.routes.js';
+import { missionRouter } from './mission.routes.js';
+import { applicationRouter } from './application.routes.js';
+import { conversationRouter, messageRouter } from './conversation.routes.js';
+import { reviewRouter } from './review.routes.js';
+import { paymentRouter } from './payment.routes.js';
+import { fileRouter } from './file.routes.js';
+import { newsRouter } from './news.routes.js';
+import { adminRouter } from './admin.routes.js';
+
+export const apiRouter = Router();
+
+apiRouter.use('/auth', authRouter);
+apiRouter.use('/users', userRouter);
+apiRouter.use('/locations', locationRouter);
+apiRouter.use('/freelancers', freelanceRouter);
+apiRouter.use('/clients', clientRouter);
+apiRouter.use('/missions', missionRouter);
+apiRouter.use('/applications', applicationRouter);
+apiRouter.use('/conversations', conversationRouter);
+apiRouter.use('/messages', messageRouter);
+apiRouter.use('/reviews', reviewRouter);
+apiRouter.use('/payments', paymentRouter);
+apiRouter.use('/files', fileRouter);
+apiRouter.use('/news', newsRouter);
+apiRouter.use('/admin', adminRouter);

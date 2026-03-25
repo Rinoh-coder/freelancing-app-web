@@ -1,0 +1,32 @@
+import { Router } from 'express';
+import {
+  adminDeleteMission,
+  adminDeleteUser,
+  adminGetUserById,
+  adminListLogs,
+  adminListReports,
+  adminListUsers,
+  adminSendMessage,
+  adminUpdateReport,
+  adminUpdateUserStatus,
+} from '../controllers/admin.controller.js';
+import { adminNewsRouter } from './news.routes.js';
+import { requireAuth } from '../middlewares/require-auth.js';
+import { requireRoles } from '../middlewares/require-roles.js';
+import { validateBody } from '../middlewares/validate-body.js';
+import { asyncHandler } from '../utils/async-handler.js';
+import { adminSchemas } from '../validators/admin.validators.js';
+
+export const adminRouter = Router();
+
+adminRouter.use(requireAuth, requireRoles('admin'));
+adminRouter.get('/users', asyncHandler(adminListUsers));
+adminRouter.get('/users/:id', asyncHandler(adminGetUserById));
+adminRouter.put('/users/:id/status', validateBody(adminSchemas.updateUserStatus), asyncHandler(adminUpdateUserStatus));
+adminRouter.delete('/users/:id', asyncHandler(adminDeleteUser));
+adminRouter.post('/messages', validateBody(adminSchemas.sendMessage), asyncHandler(adminSendMessage));
+adminRouter.get('/reports', asyncHandler(adminListReports));
+adminRouter.put('/reports/:id', validateBody(adminSchemas.updateReport), asyncHandler(adminUpdateReport));
+adminRouter.delete('/missions/:id', asyncHandler(adminDeleteMission));
+adminRouter.get('/logs', asyncHandler(adminListLogs));
+adminRouter.use('/news', adminNewsRouter);
