@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { PrimaryButton } from '../../components/ui/PrimaryButton.jsx';
-import { PageSection } from '../../components/ui/PageSection.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
-import { CheckDoubleIcon, CheckIcon, DotsIcon, PencilIcon, SearchIcon, SmileIcon, TrashIcon } from '../../components/ui/icons.jsx';
+import { IconButton } from '../../components/ui/IconButton.jsx';
+import { CheckDoubleIcon, CheckIcon, CloseIcon, DotsIcon, PencilIcon, SearchIcon, SendIcon, SmileIcon, TrashIcon } from '../../components/ui/icons.jsx';
 
 const QUICK_REACTIONS = ['\u{2764}\u{FE0F}', '\u{1F62E}', '\u{1F602}', '\u{1F91D}', '\u{1F44E}'];
 
@@ -20,15 +20,23 @@ function ConversationItem({ conversation, isActive, onSelect }) {
     <button
       type="button"
       onClick={onSelect}
-      className={isActive ? 'flex items-center gap-3 rounded-2xl bg-blue-50 px-3 py-3 text-left ring-1 ring-blue-100' : 'flex items-center gap-3 rounded-2xl px-3 py-3 text-left transition hover:bg-slate-100'}
+      className={
+        isActive
+          ? 'flex h-16 items-center gap-3 bg-blue-50 px-4 text-left'
+          : 'flex h-16 items-center gap-3 px-4 text-left transition hover:bg-slate-100'
+      }
     >
-      <Avatar label={conversation.titre} />
+      <Avatar label={conversation.titre} className="h-10 w-10 text-[11px]" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
           <p className="truncate text-sm font-semibold text-slate-900">{conversation.titre}</p>
-          {unreadCount > 0 ? <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 py-0.5 text-[11px] font-bold text-white">{unreadCount}</span> : null}
+          {unreadCount > 0 ? (
+            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 py-0.5 text-[11px] font-bold text-white">
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </span>
+          ) : null}
         </div>
-        <p className="mt-1 truncate text-sm text-slate-500">{preview}</p>
+        <p className="mt-1 truncate text-xs text-slate-500">{preview}</p>
       </div>
     </button>
   );
@@ -130,7 +138,7 @@ function MessageBubble({ message, currentUser, onStartEdit, onDelete, onReact, e
                 <DotsIcon className="h-4 w-4" />
               </button>
               {showMenu ? (
-                <div className="absolute bottom-10 right-0 z-10 min-w-40 rounded-2xl bg-white p-2 shadow-lg ring-1 ring-slate-200">
+                <div className="absolute right-0 top-10 z-10 min-w-40 rounded-2xl bg-white p-2 shadow-lg ring-1 ring-slate-200">
                   <button type="button" onClick={() => { onStartEdit(message); setOpenMenuId(null); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100">
                     <PencilIcon className="h-4 w-4" />
                     Modifier
@@ -178,9 +186,9 @@ export function MessagesView({ conversations, selectedConversationId, setSelecte
   }
 
   return (
-    <PageSection title="Messages">
-      <div className="grid gap-4 xl:grid-cols-[340px_minmax(0,1fr)]">
-        <Panel className="max-h-[min(42vh,380px)] overflow-hidden p-0 shadow-sm xl:max-h-none">
+    <section className="h-[calc(100vh-5.5rem-2rem)] min-h-0">
+      <div className="grid h-full min-h-0 gap-4 xl:grid-cols-[340px_minmax(0,1fr)]">
+        <Panel className="flex h-full min-h-0 flex-col overflow-hidden p-0 shadow-sm">
           <div className="border-b border-slate-200 px-4 py-4">
             <h3 className="text-lg font-bold text-slate-900 sm:text-xl">Discussions</h3>
             <div className="mt-4 flex items-center gap-3 rounded-full bg-slate-100 px-4 py-3 text-slate-500">
@@ -189,19 +197,25 @@ export function MessagesView({ conversations, selectedConversationId, setSelecte
             </div>
           </div>
 
-          <div className="grid max-h-[min(36vh,320px)] gap-1 overflow-auto p-3 xl:max-h-[700px]">
-            {filteredConversations.length > 0 ? filteredConversations.map((conversation) => (
-              <ConversationItem
-                key={conversation.id}
-                conversation={conversation}
-                isActive={selectedConversationId === conversation.id}
-                onSelect={() => setSelectedConversationId(conversation.id)}
-              />
-            )) : <div className="p-3"><EmptyState title="Aucune conversation" text="Les discussions apparaitront ici." /></div>}
+          <div className="min-h-0 flex-1 overflow-auto">
+            {filteredConversations.length > 0 ? (
+              <div className="flex flex-col divide-y divide-slate-200/80">
+                {filteredConversations.map((conversation) => (
+                  <ConversationItem
+                    key={conversation.id}
+                    conversation={conversation}
+                    isActive={selectedConversationId === conversation.id}
+                    onSelect={() => setSelectedConversationId(conversation.id)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="p-3"><EmptyState title="Aucune conversation" text="Les discussions apparaitront ici." /></div>
+            )}
           </div>
         </Panel>
 
-        <Panel className="grid min-h-[min(85vh,720px)] grid-rows-[auto_1fr_auto] overflow-hidden p-0 shadow-sm xl:min-h-[720px]">
+        <Panel className="grid h-full min-h-0 grid-rows-[auto_1fr_auto] overflow-hidden p-0 shadow-sm">
           <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-4 sm:px-5">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <Avatar label={selectedConversation?.titre || 'Bridge'} />
@@ -245,10 +259,14 @@ export function MessagesView({ conversations, selectedConversationId, setSelecte
             {editingMessageId ? (
               <div className="mb-3 rounded-2xl border border-blue-200 bg-blue-50 p-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">Modification du message</p>
-                <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_auto]">
+                <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
                   <input value={editingText} onChange={(event) => setEditingText(event.target.value)} className="min-w-0 w-full rounded-xl border border-blue-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500 sm:col-span-2 lg:col-span-1" />
-                  <PrimaryButton type="button" className="w-full sm:col-span-1 sm:w-auto lg:col-span-1" onClick={submitEdit}>Mettre a jour</PrimaryButton>
-                  <button type="button" onClick={cancelEdit} className="rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 sm:col-span-1 sm:w-auto">Annuler</button>
+                  <IconButton type="button" title="Mettre a jour" aria-label="Mettre a jour" tone="primary" onClick={submitEdit}>
+                    <CheckIcon className="h-4.5 w-4.5" />
+                  </IconButton>
+                  <IconButton type="button" title="Annuler" aria-label="Annuler" onClick={cancelEdit}>
+                    <CloseIcon className="h-4.5 w-4.5" />
+                  </IconButton>
                 </div>
               </div>
             ) : null}
@@ -257,11 +275,13 @@ export function MessagesView({ conversations, selectedConversationId, setSelecte
               <div className="min-w-0 flex-1 rounded-[28px] bg-slate-100 px-3 py-3 sm:px-4">
                 <input value={messageText} onChange={(event) => setMessageText(event.target.value)} placeholder="Ecrire un message" className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" />
               </div>
-              <PrimaryButton type="submit" className="h-11 w-full shrink-0 rounded-full px-5 sm:w-auto">Envoyer</PrimaryButton>
+              <IconButton type="submit" tone="primary" size="lg" title="Envoyer" aria-label="Envoyer">
+                <SendIcon className="h-5 w-5" />
+              </IconButton>
             </form>
           </div>
         </Panel>
       </div>
-    </PageSection>
+    </section>
   );
 }

@@ -4,7 +4,7 @@ import { realtimeService } from './realtime.service.js';
 
 async function missionDto(missionId) {
   const [rows] = await pool.query(
-    `SELECT m.id, m.titre, m.description, m.budget_min, m.budget_max, m.ville, m.code_postal, m.pays, m.statut, m.auteur_id,
+    `SELECT m.id, m.titre, m.description, m.visible_dans_actualites, m.budget_min, m.budget_max, m.ville, m.code_postal, m.pays, m.statut, m.auteur_id,
             m.date_publication, m.date_debut_prevue, m.date_fin_prevue, m.delai_estime,
             u.nom AS owner_nom, u.prenom AS owner_prenom,
             GROUP_CONCAT(DISTINCT d.nom ORDER BY d.nom SEPARATOR ', ') AS domaines
@@ -32,6 +32,7 @@ async function missionDto(missionId) {
     id: mission.id,
     titre: mission.titre,
     description: mission.description,
+    visible_dans_actualites: Boolean(mission.visible_dans_actualites),
     domaine: mission.domaines || '',
     ville: mission.ville,
     code_postal: mission.code_postal,
@@ -72,6 +73,45 @@ async function ensureConversationAccess(conversationId, userId) {
   return { isAdmin: false };
 }
 
+async function isAdminUser(userId) {
+  const [rows] = await pool.query(
+    `SELECT 1
+     FROM user_roles ur
+     INNER JOIN roles r ON r.id = ur.role_id
+     WHERE ur.utilisateur_id = ? AND r.code = 'admin'
+     LIMIT 1`,
+    [userId]
+  );
+  return rows.length > 0;
+}
+
+async function ensureMissionStakeholder(userId, missionId) {
+  const normalizedUserId = Number(userId);
+  const normalizedMissionId = Number(missionId);
+
+  if (!Number.isFinite(normalizedMissionId)) throw badRequest('Mission id must be a number');
+
+  if (await isAdminUser(normalizedUserId)) {
+    return { isAdmin: true, isOwner: false };
+  }
+
+  const [rows] = await pool.query(
+    `SELECT m.auteur_id
+     FROM missions m
+     LEFT JOIN mission_participants mp
+       ON mp.mission_id = m.id
+      AND mp.utilisateur_id = ?
+      AND mp.statut_participation = 'actif'
+     WHERE m.id = ?
+       AND (m.auteur_id = ? OR mp.id IS NOT NULL)
+     LIMIT 1`,
+    [normalizedUserId, normalizedMissionId, normalizedUserId]
+  );
+
+  if (rows.length === 0) throw forbidden('Only mission stakeholders can access the mission conversation');
+  return { isAdmin: false, isOwner: Number(rows[0].auteur_id) === normalizedUserId };
+}
+
 async function getConversationParticipantIds(conversationId) {
   const [rows] = await pool.query(
     `SELECT utilisateur_id
@@ -86,6 +126,7 @@ async function getConversationParticipantIds(conversationId) {
 async function buildConversationSummary(userId, conversationId) {
   const [rows] = await pool.query(
     `SELECT c.id, c.type_conversation, c.titre, c.mission_id,
+            c.updated_at AS updated_at,
             lm.contenu AS last_content,
             lm.created_at AS last_created_at,
             COALESCE(SUM(
@@ -106,7 +147,7 @@ async function buildConversationSummary(userId, conversationId) {
      )
      LEFT JOIN messages m ON m.conversation_id = c.id
      WHERE cp.utilisateur_id = ? AND c.id = ?
-     GROUP BY c.id, c.type_conversation, c.titre, c.mission_id, lm.contenu, lm.created_at`,
+     GROUP BY c.id, c.type_conversation, c.titre, c.mission_id, c.updated_at, lm.contenu, lm.created_at`,
     [userId, userId, conversationId]
   );
 
@@ -121,6 +162,7 @@ async function buildConversationSummary(userId, conversationId) {
     type_conversation: row.type_conversation,
     titre: row.titre,
     mission_id: row.mission_id,
+    updated_at: row.updated_at,
     lastMessage: row.last_content ? { contenu: row.last_content, created_at: row.last_created_at } : null,
     unreadCount: Number(row.unreadCount || 0),
   };
@@ -340,12 +382,13 @@ export const missionService = {
 
   async create(userId, payload) {
     const [result] = await pool.query(
-      `INSERT INTO missions (auteur_id, titre, description, budget_min, budget_max, ville, code_postal, pays, delai_estime, date_debut_prevue, date_fin_prevue, statut)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ouverte')`,
+      `INSERT INTO missions (auteur_id, titre, description, visible_dans_actualites, budget_min, budget_max, ville, code_postal, pays, delai_estime, date_debut_prevue, date_fin_prevue, statut)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ouverte')`,
       [
         userId,
         payload.titre,
         payload.description,
+        payload.visible_dans_actualites ?? false,
         Number(payload.budget || 0),
         Number(payload.budget || 0),
         payload.ville || null,
@@ -376,6 +419,9 @@ export const missionService = {
       `UPDATE missions
        SET titre = COALESCE(?, titre),
            description = COALESCE(?, description),
+           visible_dans_actualites = COALESCE(?, visible_dans_actualites),
+           budget_min = COALESCE(?, budget_min),
+           budget_max = COALESCE(?, budget_max),
            ville = COALESCE(?, ville),
            code_postal = COALESCE(?, code_postal),
            pays = COALESCE(?, pays),
@@ -383,8 +429,37 @@ export const missionService = {
            date_debut_prevue = COALESCE(?, date_debut_prevue),
            date_fin_prevue = COALESCE(?, date_fin_prevue)
        WHERE id = ?`,
-      [payload.titre ?? null, payload.description ?? null, payload.ville ?? null, payload.code_postal ?? null, payload.pays ?? null, payload.delai_estime ?? null, payload.date_debut_prevue ?? null, payload.date_fin_prevue ?? null, missionId]
+      [
+        payload.titre ?? null,
+        payload.description ?? null,
+        payload.visible_dans_actualites ?? null,
+        payload.budget ?? null,
+        payload.budget ?? null,
+        payload.ville ?? null,
+        payload.code_postal ?? null,
+        payload.pays ?? null,
+        payload.delai_estime ?? null,
+        payload.date_debut_prevue ?? null,
+        payload.date_fin_prevue ?? null,
+        missionId,
+      ]
     );
+
+    if (payload.domaine !== undefined && payload.domaine !== null && String(payload.domaine).trim() !== '') {
+      const domainName = String(payload.domaine).trim();
+      const slug = domainName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+      await pool.query(
+        'INSERT INTO domaines (nom, slug) VALUES (?, ?) ON DUPLICATE KEY UPDATE nom = VALUES(nom)',
+        [domainName, slug]
+      );
+      const [domainRows] = await pool.query('SELECT id FROM domaines WHERE slug = ?', [slug]);
+
+      await pool.query('DELETE FROM mission_domaines WHERE mission_id = ?', [missionId]);
+      if (domainRows.length > 0) {
+        await pool.query('INSERT IGNORE INTO mission_domaines (mission_id, domaine_id) VALUES (?, ?)', [missionId, domainRows[0].id]);
+      }
+    }
 
     return missionDto(missionId);
   },
@@ -401,16 +476,27 @@ export const missionService = {
     return { missionId: Number(missionId), fileNames };
   },
 
-  async listApplications(missionId) {
+  async listApplications(userId, missionId) {
+    const normalizedMissionId = Number(missionId);
+    const normalizedUserId = Number(userId);
+
+    if (await isAdminUser(normalizedUserId)) {
+      // ok
+    } else {
+      const [ownerRows] = await pool.query('SELECT auteur_id FROM missions WHERE id = ?', [normalizedMissionId]);
+      if (ownerRows.length === 0) throw notFound('Mission not found');
+      if (Number(ownerRows[0].auteur_id) !== normalizedUserId) throw forbidden('Only the mission owner can view applications');
+    }
+
     const [rows] = await pool.query(
       `SELECT c.id, c.message, c.montant_propose, c.statut, u.id AS freelance_id, u.nom, u.prenom
        FROM candidatures c
        INNER JOIN users u ON u.id = c.freelance_id
        WHERE c.mission_id = ?
        ORDER BY c.created_at DESC`,
-      [missionId]
+      [normalizedMissionId]
     );
-    return { missionId: Number(missionId), items: rows };
+    return { missionId: normalizedMissionId, items: rows };
   },
 
   async listParticipants(missionId) {
@@ -468,6 +554,7 @@ export const conversationService = {
     if (adminRoleRows.length > 0) {
       const [rows] = await pool.query(
         `SELECT c.id, c.type_conversation, c.titre, c.mission_id,
+                c.updated_at AS updated_at,
                 m.contenu AS last_content,
                 m.created_at AS last_created_at
          FROM conversations c
@@ -483,6 +570,7 @@ export const conversationService = {
           type_conversation: row.type_conversation,
           titre: row.titre,
           mission_id: row.mission_id,
+          updated_at: row.updated_at,
           lastMessage: row.last_content ? { contenu: row.last_content, created_at: row.last_created_at } : null,
           unreadCount: 0,
         })),
@@ -491,6 +579,7 @@ export const conversationService = {
 
     const [rows] = await pool.query(
       `SELECT c.id, c.type_conversation, c.titre, c.mission_id,
+              c.updated_at AS updated_at,
               m.contenu AS last_content,
               m.created_at AS last_created_at,
               COALESCE(SUM(
@@ -507,7 +596,7 @@ export const conversationService = {
        )
        LEFT JOIN messages all_messages ON all_messages.conversation_id = c.id
        WHERE cp.utilisateur_id = ?
-       GROUP BY c.id, c.type_conversation, c.titre, c.mission_id, m.contenu, m.created_at
+       GROUP BY c.id, c.type_conversation, c.titre, c.mission_id, c.updated_at, m.contenu, m.created_at
        ORDER BY c.updated_at DESC, c.id DESC`,
       [userId, userId]
     );
@@ -518,6 +607,7 @@ export const conversationService = {
         type_conversation: row.type_conversation,
         titre: row.titre,
         mission_id: row.mission_id,
+        updated_at: row.updated_at,
         lastMessage: row.last_content ? { contenu: row.last_content, created_at: row.last_created_at } : null,
         unreadCount: Number(row.unreadCount || 0),
       })),
@@ -525,6 +615,94 @@ export const conversationService = {
   },
 
   async create(userId, payload) {
+    if (payload.type_conversation === 'mission') {
+      const missionId = Number(payload.mission_id);
+      const stake = await ensureMissionStakeholder(userId, missionId);
+
+      const [existingRows] = await pool.query(
+        `SELECT id
+         FROM conversations
+         WHERE type_conversation = 'mission' AND mission_id = ?
+         LIMIT 1`,
+        [missionId]
+      );
+
+      const [ownerRows] = await pool.query('SELECT auteur_id FROM missions WHERE id = ?', [missionId]);
+      if (ownerRows.length === 0) throw notFound('Mission not found');
+      const ownerId = Number(ownerRows[0].auteur_id);
+      const [participantRows] = await pool.query(
+        `SELECT utilisateur_id
+         FROM mission_participants
+         WHERE mission_id = ? AND statut_participation = 'actif'`,
+        [missionId]
+      );
+      const stakeholderIds = new Set([ownerId, ...participantRows.map((row) => Number(row.utilisateur_id)), Number(userId)]);
+
+      if (existingRows.length > 0) {
+        const conversationId = Number(existingRows[0].id);
+
+        // Ensure requester is included. Also allow owner to re-sync stakeholders.
+        for (const participantId of stakeholderIds) {
+          if (!stake.isOwner && participantId !== Number(userId)) continue;
+          await pool.query(
+            `INSERT IGNORE INTO conversation_participants (conversation_id, utilisateur_id, invited_by, last_read_message_id)
+             VALUES (?, ?, ?, NULL)`,
+            [conversationId, participantId, userId]
+          );
+        }
+
+        await publishConversationUpdate(conversationId);
+        return buildConversationSummary(userId, conversationId);
+      }
+
+      const [result] = await pool.query(
+        `INSERT INTO conversations (type_conversation, mission_id, creee_par, titre)
+         VALUES ('mission', ?, ?, ?)`,
+        [missionId, userId, payload.titre || null]
+      );
+
+      for (const participantId of stakeholderIds) {
+        await pool.query(
+          `INSERT IGNORE INTO conversation_participants (conversation_id, utilisateur_id, invited_by, last_read_message_id)
+           VALUES (?, ?, ?, NULL)`,
+          [result.insertId, participantId, userId]
+        );
+      }
+
+      await publishConversationUpdate(Number(result.insertId));
+      return buildConversationSummary(userId, Number(result.insertId));
+    }
+
+    if (payload.type_conversation === 'directe') {
+      const participants = Array.isArray(payload.participants) ? payload.participants : [];
+      if (participants.length !== 1) throw badRequest('Direct conversations require exactly one participant');
+      const otherUserId = Number(participants[0]);
+      if (!Number.isFinite(otherUserId)) throw badRequest('Participant id must be a number');
+      if (otherUserId === Number(userId)) throw badRequest('You cannot create a direct conversation with yourself');
+
+      const [existingRows] = await pool.query(
+        `SELECT c.id
+         FROM conversations c
+         WHERE c.type_conversation = 'directe'
+           AND (SELECT COUNT(*) FROM conversation_participants cp WHERE cp.conversation_id = c.id) = 2
+           AND EXISTS (
+             SELECT 1 FROM conversation_participants cp1
+             WHERE cp1.conversation_id = c.id AND cp1.utilisateur_id = ?
+           )
+           AND EXISTS (
+             SELECT 1 FROM conversation_participants cp2
+             WHERE cp2.conversation_id = c.id AND cp2.utilisateur_id = ?
+           )
+         LIMIT 1`,
+        [userId, otherUserId]
+      );
+
+      if (existingRows.length > 0) {
+        // Reuse the existing private chat to avoid duplicates.
+        return buildConversationSummary(userId, Number(existingRows[0].id));
+      }
+    }
+
     const [result] = await pool.query(
       `INSERT INTO conversations (type_conversation, mission_id, creee_par, titre)
        VALUES (?, ?, ?, ?)`,
@@ -716,7 +894,11 @@ export const conversationService = {
       );
     }
 
+    // A reaction is considered activity: bump the conversation so it can move up in the list.
+    await pool.query('UPDATE conversations SET updated_at = NOW() WHERE id = ?', [Number(context.conversation_id)]);
+
     await publishMessageUpdate(Number(messageId));
+    await publishConversationUpdate(Number(context.conversation_id));
     return buildMessageDto(Number(messageId), userId);
   },
 };

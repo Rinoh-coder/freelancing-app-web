@@ -110,6 +110,96 @@ async function ensureDirectReviews() {
   }
 }
 
+async function ensureClientNewsVisibility() {
+  const [rows] = await pool.query(
+    `SELECT COUNT(*) AS total, MAX(COLUMN_DEFAULT) AS column_default
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'client_profiles'
+       AND column_name = 'visible_dans_actualites'`
+  );
+
+  if (rows[0].total > 0) {
+    if (String(rows[0].column_default) !== '1') {
+      await pool.query(
+        `ALTER TABLE client_profiles
+         MODIFY COLUMN visible_dans_actualites BOOLEAN NOT NULL DEFAULT TRUE`
+      );
+    }
+    const [stats] = await pool.query('SELECT COUNT(*) AS total, SUM(CASE WHEN visible_dans_actualites THEN 1 ELSE 0 END) AS visible FROM client_profiles');
+    if (Number(stats[0].total || 0) > 0 && Number(stats[0].visible || 0) === 0) {
+      await pool.query('UPDATE client_profiles SET visible_dans_actualites = TRUE WHERE visible_dans_actualites = FALSE');
+    }
+    return;
+  }
+
+  await pool.query(
+    `ALTER TABLE client_profiles
+     ADD COLUMN visible_dans_actualites BOOLEAN NOT NULL DEFAULT TRUE AFTER entreprise`
+  );
+  await pool.query('UPDATE client_profiles SET visible_dans_actualites = TRUE');
+}
+
+async function ensureFreelanceNewsVisibility() {
+  const [rows] = await pool.query(
+    `SELECT COUNT(*) AS total, MAX(COLUMN_DEFAULT) AS column_default
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'freelance_profiles'
+       AND column_name = 'visible_dans_actualites'`
+  );
+
+  if (rows[0].total > 0) {
+    if (String(rows[0].column_default) !== '1') {
+      await pool.query(
+        `ALTER TABLE freelance_profiles
+         MODIFY COLUMN visible_dans_actualites BOOLEAN NOT NULL DEFAULT TRUE`
+      );
+    }
+    const [stats] = await pool.query('SELECT COUNT(*) AS total, SUM(CASE WHEN visible_dans_actualites THEN 1 ELSE 0 END) AS visible FROM freelance_profiles');
+    if (Number(stats[0].total || 0) > 0 && Number(stats[0].visible || 0) === 0) {
+      await pool.query('UPDATE freelance_profiles SET visible_dans_actualites = TRUE WHERE visible_dans_actualites = FALSE');
+    }
+    return;
+  }
+
+  await pool.query(
+    `ALTER TABLE freelance_profiles
+     ADD COLUMN visible_dans_actualites BOOLEAN NOT NULL DEFAULT TRUE AFTER description`
+  );
+  await pool.query('UPDATE freelance_profiles SET visible_dans_actualites = TRUE');
+}
+
+async function ensureMissionNewsVisibility() {
+  const [rows] = await pool.query(
+    `SELECT COUNT(*) AS total, MAX(COLUMN_DEFAULT) AS column_default
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'missions'
+       AND column_name = 'visible_dans_actualites'`
+  );
+
+  if (rows[0].total > 0) {
+    if (String(rows[0].column_default) !== '1') {
+      await pool.query(
+        `ALTER TABLE missions
+         MODIFY COLUMN visible_dans_actualites BOOLEAN NOT NULL DEFAULT TRUE`
+      );
+    }
+    const [stats] = await pool.query('SELECT COUNT(*) AS total, SUM(CASE WHEN visible_dans_actualites THEN 1 ELSE 0 END) AS visible FROM missions');
+    if (Number(stats[0].total || 0) > 0 && Number(stats[0].visible || 0) === 0) {
+      await pool.query('UPDATE missions SET visible_dans_actualites = TRUE WHERE visible_dans_actualites = FALSE');
+    }
+    return;
+  }
+
+  await pool.query(
+    `ALTER TABLE missions
+     ADD COLUMN visible_dans_actualites BOOLEAN NOT NULL DEFAULT TRUE AFTER description`
+  );
+  await pool.query('UPDATE missions SET visible_dans_actualites = TRUE');
+}
+
 async function ensurePrimaryAdmin() {
   await pool.query(
     `INSERT INTO users (email, password_hash, nom, prenom, telephone, bio)
@@ -157,5 +247,8 @@ export async function bootstrapDatabase() {
   await ensureConversationReadTracking();
   await ensureMessageRealtimeColumns();
   await ensureDirectReviews();
+  await ensureClientNewsVisibility();
+  await ensureFreelanceNewsVisibility();
+  await ensureMissionNewsVisibility();
   await ensurePrimaryAdmin();
 }

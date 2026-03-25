@@ -129,6 +129,7 @@ export const freelancerService = {
         tarif_horaire_min: user.freelanceProfile.tarif_horaire_min,
         tarif_journalier_min: user.freelanceProfile.tarif_journalier_min,
         disponibilite: user.freelanceProfile.disponibilite,
+        visible_dans_actualites: user.freelanceProfile.visible_dans_actualites,
         note_moyenne: user.freelanceProfile.note_moyenne,
         portfolio: user.freelanceProfile.portfolio,
         location: {
@@ -171,9 +172,10 @@ export const freelancerService = {
       `UPDATE freelance_profiles
        SET titre_professionnel = COALESCE(?, titre_professionnel),
            description = COALESCE(?, description),
-           disponibilite = COALESCE(?, disponibilite)
+           disponibilite = COALESCE(?, disponibilite),
+           visible_dans_actualites = COALESCE(?, visible_dans_actualites)
        WHERE utilisateur_id = ?`,
-      [payload.titre_professionnel ?? null, payload.description ?? null, payload.disponibilite ?? null, userId]
+      [payload.titre_professionnel ?? null, payload.description ?? null, payload.disponibilite ?? null, payload.visible_dans_actualites ?? null, userId]
     );
 
     return getUserById(userId);
@@ -245,5 +247,68 @@ export const freelancerService = {
     if (profiles.length === 0) throw notFound('Freelancer not found');
     await pool.query('DELETE FROM portfolio_items WHERE id = ? AND freelance_id = ?', [itemId, profiles[0].id]);
     return { deleted: true };
+  },
+};
+
+export const clientService = {
+  async getMyProfile(userId) {
+    await ensureRole(userId, 'client');
+    return (await getUserById(userId)).clientProfile;
+  },
+
+  async updateMyProfile(userId, payload) {
+    await ensureRole(userId, 'client');
+    await pool.query(
+      `UPDATE client_profiles
+       SET nom_affichage = COALESCE(?, nom_affichage),
+           entreprise = COALESCE(?, entreprise),
+           visible_dans_actualites = COALESCE(?, visible_dans_actualites)
+       WHERE utilisateur_id = ?`,
+      [
+        payload.nom_affichage ?? null,
+        payload.entreprise ?? null,
+        payload.visible_dans_actualites ?? null,
+        userId,
+      ]
+    );
+
+    return (await getUserById(userId)).clientProfile;
+  },
+
+  async listVisibleInNews() {
+    const [rows] = await pool.query(
+      `SELECT u.id
+       FROM users u
+       INNER JOIN client_profiles cp ON cp.utilisateur_id = u.id
+       INNER JOIN user_roles ur ON ur.utilisateur_id = u.id
+       INNER JOIN roles r ON r.id = ur.role_id
+       WHERE r.code = 'client'
+         AND cp.visible_dans_actualites = TRUE
+         AND NOT EXISTS (
+           SELECT 1
+           FROM user_roles admin_ur
+           INNER JOIN roles admin_r ON admin_r.id = admin_ur.role_id
+           WHERE admin_ur.utilisateur_id = u.id AND admin_r.code = 'admin'
+         )
+       ORDER BY u.id DESC`
+    );
+
+    const items = [];
+    for (const row of rows) {
+      const user = await getUserById(row.id);
+      items.push({
+        id: user.id,
+        nom: user.nom,
+        prenom: user.prenom,
+        bio: user.bio,
+        location: {
+          ville: user.location.ville_publique ? user.location.ville : null,
+          pays: user.location.pays || 'Madagascar',
+        },
+        clientProfile: user.clientProfile,
+      });
+    }
+
+    return { items, meta: { page: 1, limit: items.length || 10, total: items.length, totalPages: 1 } };
   },
 };

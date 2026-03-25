@@ -216,3 +216,54 @@ export function EyeOffIcon(props) {
     </svg>
   );
 }
+
+export function PlusIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M12 5v14" />
+      <path d="M5 12h14" />
+    </svg>
+  );
+}
+
+export function ArrowLeftIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M19 12H5" />
+      <path d="m11 18-6-6 6-6" />
+    </svg>
+  );
+}
+
+export function SendIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M21 3 10 14" />
+      <path d="m21 3-7 18-4-7-7-4 18-7Z" />
+    </svg>
+  );
+}
+
+export function SwordIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M14.5 5.5 18.5 9.5" />
+      <path d="M13.3 6.7 4.7 15.3a2.2 2.2 0 0 0 0 3.1l0.9 0.9a2.2 2.2 0 0 0 3.1 0l8.6-8.6" />
+      <path d="M16 4h4v4" />
+      <path d="M9.3 14.7 12 17.4" />
+      <path d="M7.2 16.8 5.5 18.5" />
+    </svg>
+  );
+}
+
+export function ScrollIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M8.5 6.5h9A2.5 2.5 0 0 1 20 9v9.5a2 2 0 0 1-2 2H8.5" />
+      <path d="M8.5 6.5A2.5 2.5 0 0 0 6 9v9.5a2 2 0 0 0 2 2" />
+      <path d="M10 10h7" />
+      <path d="M10 13h6" />
+      <path d="M10 16h5" />
+    </svg>
+  );
+}

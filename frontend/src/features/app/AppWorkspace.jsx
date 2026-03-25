@@ -19,6 +19,7 @@ export function AppWorkspace(props) {
     onLogout,
     loading,
     freelancers,
+    clients,
     missions,
     conversations,
     selectedConversationId,
@@ -31,6 +32,8 @@ export function AppWorkspace(props) {
     setMissionForm,
     profileForm,
     setProfileForm,
+    clientForm,
+    setClientForm,
     freelanceForm,
     setFreelanceForm,
     setLocation,
@@ -41,11 +44,19 @@ export function AppWorkspace(props) {
     handleDeleteConversation,
     handleReactMessage,
     handleContactFreelancer,
+    handleContactClient,
     handleViewFreelancerProfile,
     handleToggleFollow,
+    handleToggleFollowClient,
     handleSaveReview,
     handleUpdateProfile,
     handleUpdateFreelanceProfile,
+    handleUpdateMissionVisibility,
+    handleUpdateMission,
+    handleOpenMissionChat,
+    handleApplyToMission,
+    handleListMissionApplications,
+    handleUpdateApplicationStatus,
     search,
     setSearch,
     missionSearch,
@@ -58,6 +69,7 @@ export function AppWorkspace(props) {
     setReviewForm,
     existingFocusedReview,
     followedFreelancers,
+    followedClients,
     news,
     children,
     unreadMessageCount,
@@ -97,11 +109,18 @@ export function AppWorkspace(props) {
         <NewsView
           news={news}
           freelancers={freelancers}
+          clients={clients}
           missions={missions}
+          currentUser={currentUser}
+          workspaceKind={workspaceKind}
           handleContactFreelancer={handleContactFreelancer}
+          handleContactClient={handleContactClient}
           handleViewFreelancerProfile={handleViewFreelancerProfile}
           handleToggleFollow={handleToggleFollow}
+          handleToggleFollowClient={handleToggleFollowClient}
           followedFreelancers={followedFreelancers}
+          followedClients={followedClients}
+          handleApplyToMission={handleApplyToMission}
           setView={setView}
         />
       ) : null}
@@ -109,6 +128,8 @@ export function AppWorkspace(props) {
         <DirectoryView
           freelancers={freelancers}
           missions={missions}
+          currentUser={currentUser}
+          workspaceKind={workspaceKind}
           search={search}
           setSearch={setSearch}
           missionSearch={missionSearch}
@@ -116,6 +137,7 @@ export function AppWorkspace(props) {
           refreshFreelancers={refreshFreelancers}
           refreshMissions={refreshMissions}
           handleContactFreelancer={handleContactFreelancer}
+          handleApplyToMission={handleApplyToMission}
           focusedFreelancer={focusedFreelancer}
           selectedFreelancerReviews={selectedFreelancerReviews}
           reviewForm={reviewForm}
@@ -132,6 +154,12 @@ export function AppWorkspace(props) {
           missionForm={missionForm}
           setMissionForm={setMissionForm}
           handleCreateMission={handleCreateMission}
+          handleUpdateMissionVisibility={handleUpdateMissionVisibility}
+          handleUpdateMission={handleUpdateMission}
+          handleOpenMissionChat={handleOpenMissionChat}
+          handleListMissionApplications={handleListMissionApplications}
+          handleUpdateApplicationStatus={handleUpdateApplicationStatus}
+          handleContactFreelancer={handleContactFreelancer}
           currentUser={currentUser}
           workspaceKind={workspaceKind}
           allowMissionCreate={workspaceKind === 'client'}
@@ -157,15 +185,20 @@ export function AppWorkspace(props) {
       {!isAdmin && view === 'following' ? (
         <FollowingView
           followedFreelancers={followedFreelancers}
+          followedClients={followedClients}
           handleContactFreelancer={handleContactFreelancer}
+          handleContactClient={handleContactClient}
           handleViewFreelancerProfile={handleViewFreelancerProfile}
           handleToggleFollow={handleToggleFollow}
+          handleToggleFollowClient={handleToggleFollowClient}
         />
       ) : null}
       {!isAdmin && view === 'profile' ? (
         <ProfileView
           profileForm={profileForm}
           setProfileForm={setProfileForm}
+          clientForm={clientForm}
+          setClientForm={setClientForm}
           location={location}
           setLocation={setLocation}
           currentUser={currentUser}

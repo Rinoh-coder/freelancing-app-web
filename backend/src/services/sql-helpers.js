@@ -16,7 +16,7 @@ export async function getUserRoles(userId) {
 
 async function getFreelanceProfile(userId) {
   const [rows] = await pool.query(
-    `SELECT id, titre_professionnel, description, tarif_horaire_min, tarif_journalier_min, disponibilite, note_moyenne, total_avis
+    `SELECT id, titre_professionnel, description, visible_dans_actualites, tarif_horaire_min, tarif_journalier_min, disponibilite, note_moyenne, total_avis
      FROM freelance_profiles
      WHERE utilisateur_id = ?`,
     [userId]
@@ -54,6 +54,7 @@ async function getFreelanceProfile(userId) {
     id: profile.id,
     titre_professionnel: profile.titre_professionnel,
     description: profile.description,
+    visible_dans_actualites: Boolean(profile.visible_dans_actualites),
     tarif_horaire_min: Number(profile.tarif_horaire_min || 0),
     tarif_journalier_min: Number(profile.tarif_journalier_min || 0),
     disponibilite: profile.disponibilite,
@@ -62,6 +63,24 @@ async function getFreelanceProfile(userId) {
     domaines: domainRows.map((row) => row.nom),
     competences: skillRows.map((row) => row.nom),
     portfolio: portfolioRows,
+  };
+}
+
+async function getClientProfile(userId) {
+  const [rows] = await pool.query(
+    `SELECT id, nom_affichage, entreprise, visible_dans_actualites
+     FROM client_profiles
+     WHERE utilisateur_id = ?`,
+    [userId]
+  );
+
+  if (rows.length === 0) return null;
+
+  return {
+    id: rows[0].id,
+    nom_affichage: rows[0].nom_affichage,
+    entreprise: rows[0].entreprise,
+    visible_dans_actualites: Boolean(rows[0].visible_dans_actualites),
   };
 }
 
@@ -80,6 +99,7 @@ export async function getUserById(userId) {
   const user = rows[0];
   const roles = await getUserRoles(userId);
   const freelanceProfile = await getFreelanceProfile(userId);
+  const clientProfile = await getClientProfile(userId);
 
   return {
     id: user.id,
@@ -104,6 +124,7 @@ export async function getUserById(userId) {
       latitude: user.latitude,
       longitude: user.longitude,
     },
+    clientProfile,
     freelanceProfile,
   };
 }

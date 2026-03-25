@@ -10,9 +10,10 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog.jsx';
 const TOKEN_KEY = 'bridge_token';
 const initialLogin = { email: '', password: '', accountType: 'client' };
 const initialRegister = { fullName: '', email: '', password: '', accountType: 'client' };
-const initialMission = { titre: '', description: '', domaine: '', ville: '', code_postal: '', pays: 'Madagascar', budget: '', date_debut_prevue: '', date_fin_prevue: '', applications_open: true };
+const initialMission = { titre: '', description: '', domaine: '', ville: '', code_postal: '', pays: 'Madagascar', budget: '', date_debut_prevue: '', date_fin_prevue: '', applications_open: true, visible_dans_actualites: true };
 const initialProfile = { fullName: '', telephone: '', bio: '' };
-const initialFreelanceProfile = { titre_professionnel: '', description: '', disponibilite: '', domaines: '', competences: '' };
+const initialClientProfile = { nom_affichage: '', entreprise: '', visible_dans_actualites: true };
+const initialFreelanceProfile = { titre_professionnel: '', description: '', disponibilite: '', domaines: '', competences: '', visible_dans_actualites: true };
 const initialLocation = { ville: '', adresse: '', code_postal: '', pays: 'Madagascar', ville_publique: true, adresse_publique: false, map_visible: false };
 const initialSearch = { query: '', domain: '', city: '', country: 'Madagascar', minRating: '' };
 const initialMissionSearch = { query: '', domain: '', city: '', country: 'Madagascar', status: '', dateFrom: '' };
@@ -95,6 +96,7 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [location, setLocation] = useState(initialLocation);
   const [freelancers, setFreelancers] = useState([]);
+  const [clients, setClients] = useState([]);
   const [missions, setMissions] = useState([]);
   const [conversations, setConversations] = useState([]);
   const [selectedConversationId, setSelectedConversationId] = useState(null);
@@ -104,6 +106,7 @@ export default function App() {
   const [missionForm, setMissionForm] = useState(initialMission);
   const [messageText, setMessageText] = useState('');
   const [profileForm, setProfileForm] = useState(initialProfile);
+  const [clientForm, setClientForm] = useState(initialClientProfile);
   const [freelanceForm, setFreelanceForm] = useState(initialFreelanceProfile);
   const [search, setSearch] = useState(initialSearch);
   const [missionSearch, setMissionSearch] = useState(initialMissionSearch);
@@ -111,6 +114,7 @@ export default function App() {
   const [selectedFreelancerReviews, setSelectedFreelancerReviews] = useState([]);
   const [reviewForm, setReviewForm] = useState(initialReviewForm);
   const [followedFreelancers, setFollowedFreelancers] = useState([]);
+  const [followedClients, setFollowedClients] = useState([]);
   const [adminUsers, setAdminUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -152,11 +156,12 @@ export default function App() {
     setError('');
 
     try {
-      const [auth, user, userLocation, freelancerResult, missionResult, conversationResult, newsResult] = await Promise.all([
+      const [auth, user, userLocation, freelancerResult, clientResult, missionResult, conversationResult, newsResult] = await Promise.all([
         api.me(activeToken),
         api.currentUser(activeToken),
         api.getLocation(activeToken),
         api.listFreelancers(activeToken),
+        api.listVisibleClients(activeToken),
         api.listMissions(activeToken),
         api.listConversations(activeToken),
         api.listNews(activeToken),
@@ -177,15 +182,22 @@ export default function App() {
       setCurrentUser(user);
       setLocation(userLocation);
       setFreelancers(freelancerResult.items || []);
+      setClients(clientResult.items || []);
       setMissions(missionResult.items || []);
       setConversations(conversationResult.items || []);
       setNews(newsResult.items || []);
       setAdminUsers(adminList);
       setProfileForm({ fullName: buildFullName(user.nom, user.prenom), telephone: user.telephone || '', bio: user.bio || '' });
+      setClientForm({
+        nom_affichage: user.clientProfile?.nom_affichage || '',
+        entreprise: user.clientProfile?.entreprise || '',
+        visible_dans_actualites: Boolean(user.clientProfile?.visible_dans_actualites),
+      });
       setFreelanceForm({
         titre_professionnel: user.freelanceProfile?.titre_professionnel || '',
         description: user.freelanceProfile?.description || '',
         disponibilite: user.freelanceProfile?.disponibilite || '',
+        visible_dans_actualites: Boolean(user.freelanceProfile?.visible_dans_actualites),
         domaines: (user.freelanceProfile?.domaines || []).join(', '),
         competences: (user.freelanceProfile?.competences || []).join(', '),
       });
@@ -242,6 +254,26 @@ export default function App() {
       const existing = current.find((conversation) => conversation.id === nextConversation.id);
       if (!existing) {
         return [nextConversation, ...current];
+      }
+
+      const existingLast = existing.lastMessage || null;
+      const nextLast = nextConversation.lastMessage || null;
+      const lastMessageChanged =
+        (existingLast?.created_at || null) !== (nextLast?.created_at || null) ||
+        (existingLast?.contenu || null) !== (nextLast?.contenu || null);
+
+      // Do not treat "read/unread" changes as activity: clicking a conversation should not reorder it.
+      const updatedAtChanged =
+        existing.updated_at && nextConversation.updated_at
+          ? String(existing.updated_at) !== String(nextConversation.updated_at)
+          : false;
+
+      const activity = lastMessageChanged || updatedAtChanged;
+
+      if (!activity) {
+        return current.map((conversation) =>
+          conversation.id === nextConversation.id ? { ...conversation, ...nextConversation } : conversation
+        );
       }
 
       const updated = current.map((conversation) =>
@@ -455,6 +487,7 @@ export default function App() {
       ...missionForm,
       budget: Number(missionForm.budget || 0),
       date_fin_prevue: missionForm.date_fin_prevue || null,
+      visible_dans_actualites: missionForm.visible_dans_actualites,
     });
     setMissionForm(initialMission);
     await refreshMissions();
@@ -532,6 +565,116 @@ export default function App() {
     });
   }
 
+  function handleToggleFollowClient(client) {
+    if (!client?.id) return;
+    const nextClient = {
+      id: client.id,
+      nom: client.nom,
+      prenom: client.prenom,
+      bio: client.bio,
+      location: client.location || { ville: '', pays: 'Madagascar' },
+      clientProfile: client.clientProfile || {},
+    };
+    setFollowedClients((current) => {
+      const exists = current.some((item) => item.id === nextClient.id);
+      if (exists) return current.filter((item) => item.id !== nextClient.id);
+      return [...current, nextClient];
+    });
+  }
+
+  async function handleContactClient(userId, displayName) {
+    const created = await api.createConversation(token, {
+      type_conversation: 'directe',
+      titre: `Discussion avec ${displayName || 'Client'}`,
+      participants: [userId],
+    });
+    await refreshConversations();
+    setSelectedConversationId(created.id);
+    setView('messages');
+  }
+
+  async function handleOpenMissionChat(mission) {
+    if (!mission?.id) return;
+
+    const existing = conversations.find(
+      (conversation) =>
+        conversation.type_conversation === 'mission' &&
+        Number(conversation.mission_id) === Number(mission.id)
+    );
+
+    if (existing) {
+      setSelectedConversationId(existing.id);
+      setView('messages');
+      return;
+    }
+
+    const participantIds = (mission.participants || [])
+      .map((participant) => Number(participant.id))
+      .filter((id) => Number.isFinite(id) && id !== Number(currentUser?.id));
+
+    const created = await api.createConversation(token, {
+      type_conversation: 'mission',
+      mission_id: Number(mission.id),
+      titre: `Mission: ${mission.titre || 'Discussion'}`,
+      participants: participantIds,
+    });
+
+    await refreshConversations();
+    setSelectedConversationId(created.id);
+    setView('messages');
+  }
+
+  async function handleApplyToMission(missionId) {
+    setError('');
+    setFeedback('');
+    const confirmed = await confirmDangerousAction({
+      title: 'Envoyer la candidature',
+      message: 'Voulez-vous envoyer votre candidature pour cette mission ? Le client devra la valider.',
+      confirmLabel: 'Envoyer',
+      tone: 'primary',
+    });
+    if (!confirmed) return;
+    try {
+      await api.createApplication(token, { mission_id: Number(missionId) });
+      setFeedback('Candidature envoyee.');
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
+
+  async function handleListMissionApplications(missionId) {
+    setError('');
+    try {
+      return await api.listMissionApplications(token, missionId);
+    } catch (requestError) {
+      setError(requestError.message);
+      return { missionId: Number(missionId), items: [] };
+    }
+  }
+
+  async function handleUpdateApplicationStatus(applicationId, statut) {
+    const confirmed = await confirmDangerousAction({
+      title: statut === 'retenue' ? 'Accepter la candidature' : 'Refuser la candidature',
+      message: statut === 'retenue'
+        ? 'Le freelance sera ajoute a la mission. Continuer ?'
+        : 'Cette candidature sera refusee. Continuer ?',
+      confirmLabel: statut === 'retenue' ? 'Accepter' : 'Refuser',
+    });
+    if (!confirmed) return null;
+
+    setError('');
+    setFeedback('');
+    try {
+      const updated = await api.updateApplication(token, applicationId, { statut });
+      await refreshMissions();
+      setFeedback(statut === 'retenue' ? 'Candidature acceptee.' : 'Candidature refusee.');
+      return updated;
+    } catch (requestError) {
+      setError(requestError.message);
+      return null;
+    }
+  }
+
   async function handleSaveReview(event) {
     event.preventDefault();
     if (!focusedFreelancer) return;
@@ -561,14 +704,31 @@ export default function App() {
 
   async function handleUpdateProfile(event) {
     event.preventDefault();
-    const user = await api.updateUser(token, {
+    await api.updateUser(token, {
       ...splitFullName(profileForm.fullName),
       telephone: profileForm.telephone,
       bio: profileForm.bio,
     });
     const nextLocation = await api.updateLocation(token, { ...location, map_visible: false });
+    if (workspaceKind === 'client') {
+      await api.updateMyClientProfile(token, {
+        nom_affichage: clientForm.nom_affichage || null,
+        entreprise: clientForm.entreprise || null,
+        visible_dans_actualites: clientForm.visible_dans_actualites,
+      });
+    }
+    const [user, visibleClients] = await Promise.all([
+      api.currentUser(token),
+      api.listVisibleClients(token),
+    ]);
     setCurrentUser(user);
     setLocation(nextLocation);
+    setClients(visibleClients.items || []);
+    setClientForm({
+      nom_affichage: user.clientProfile?.nom_affichage || '',
+      entreprise: user.clientProfile?.entreprise || '',
+      visible_dans_actualites: Boolean(user.clientProfile?.visible_dans_actualites),
+    });
     setFeedback('Profil general mis a jour.');
   }
 
@@ -587,6 +747,7 @@ export default function App() {
       titre_professionnel: freelanceForm.titre_professionnel,
       description: freelanceForm.description,
       disponibilite: freelanceForm.disponibilite,
+      visible_dans_actualites: freelanceForm.visible_dans_actualites,
     });
     const domaines = splitCsv(freelanceForm.domaines);
     const competences = splitCsv(freelanceForm.competences);
@@ -599,11 +760,24 @@ export default function App() {
       titre_professionnel: user.freelanceProfile?.titre_professionnel || '',
       description: user.freelanceProfile?.description || '',
       disponibilite: user.freelanceProfile?.disponibilite || '',
+      visible_dans_actualites: Boolean(user.freelanceProfile?.visible_dans_actualites),
       domaines: (user.freelanceProfile?.domaines || []).join(', '),
       competences: (user.freelanceProfile?.competences || []).join(', '),
     });
     await refreshFreelancers();
     setFeedback('Profil freelance mis a jour.');
+  }
+
+  async function handleUpdateMissionVisibility(missionId, visible) {
+    await api.updateMission(token, missionId, { visible_dans_actualites: visible });
+    await refreshMissions();
+    setFeedback('Visibilite de la mission mise a jour.');
+  }
+
+  async function handleUpdateMission(missionId, payload) {
+    await api.updateMission(token, missionId, payload);
+    await refreshMissions();
+    setFeedback('Mission mise a jour.');
   }
 
   if (!token) {
@@ -640,6 +814,7 @@ export default function App() {
         loading={loading}
         unreadMessageCount={unreadMessageCount}
         freelancers={freelancers}
+        clients={clients}
         missions={missions}
         conversations={conversations}
         selectedConversationId={selectedConversationId}
@@ -652,6 +827,8 @@ export default function App() {
         setMissionForm={setMissionForm}
         profileForm={profileForm}
         setProfileForm={setProfileForm}
+        clientForm={clientForm}
+        setClientForm={setClientForm}
         freelanceForm={freelanceForm}
         setFreelanceForm={setFreelanceForm}
         setLocation={setLocation}
@@ -662,11 +839,19 @@ export default function App() {
         handleDeleteConversation={handleDeleteConversation}
         handleReactMessage={handleReactMessage}
         handleContactFreelancer={handleContactFreelancer}
+        handleContactClient={handleContactClient}
         handleViewFreelancerProfile={handleViewFreelancerProfile}
-      handleToggleFollow={handleToggleFollow}
-      handleSaveReview={handleSaveReview}
+        handleToggleFollow={handleToggleFollow}
+        handleToggleFollowClient={handleToggleFollowClient}
+        handleSaveReview={handleSaveReview}
         handleUpdateProfile={handleUpdateProfile}
         handleUpdateFreelanceProfile={handleUpdateFreelanceProfile}
+        handleUpdateMissionVisibility={handleUpdateMissionVisibility}
+        handleUpdateMission={handleUpdateMission}
+        handleOpenMissionChat={handleOpenMissionChat}
+        handleApplyToMission={handleApplyToMission}
+        handleListMissionApplications={handleListMissionApplications}
+        handleUpdateApplicationStatus={handleUpdateApplicationStatus}
         search={search}
         setSearch={setSearch}
         missionSearch={missionSearch}
@@ -679,6 +864,7 @@ export default function App() {
         setReviewForm={setReviewForm}
         existingFocusedReview={existingFocusedReview}
         followedFreelancers={followedFreelancers}
+        followedClients={followedClients}
         news={news}
       >
         {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}

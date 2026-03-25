@@ -9,7 +9,7 @@ export const createMission = async (req, res) => sendCreated(res, { message: 'Mi
 export const updateMission = async (req, res) => sendSuccess(res, { message: 'Mission updated successfully', data: await missionService.update(req.auth.userId, req.params.id, req.body) });
 export const deleteMission = async (req, res) => sendSuccess(res, { message: 'Mission deleted successfully', data: await missionService.remove(req.auth.userId, req.params.id) });
 export const addMissionFiles = async (req, res) => sendCreated(res, { message: 'Mission files attached successfully', data: await missionService.addFiles(req.auth.userId, req.params.id, req.body.fileNames || []) });
-export const listMissionApplications = async (req, res) => sendSuccess(res, { message: 'Mission applications retrieved successfully', data: await missionService.listApplications(req.params.id) });
+export const listMissionApplications = async (req, res) => sendSuccess(res, { message: 'Mission applications retrieved successfully', data: await missionService.listApplications(req.auth.userId, req.params.id) });
 export const listMissionParticipants = async (req, res) => sendSuccess(res, { message: 'Mission participants retrieved successfully', data: await missionService.listParticipants(req.params.id) });
 export const addMissionParticipants = async (req, res) => sendCreated(res, { message: 'Mission participants added successfully', data: await missionService.addParticipants(req.auth.userId, req.params.id, req.body.participants) });
 export const updateMissionStatus = async (req, res) => sendSuccess(res, { message: 'Mission status updated successfully', data: await missionService.updateStatus(req.auth.userId, req.params.id, req.body.statut) });
