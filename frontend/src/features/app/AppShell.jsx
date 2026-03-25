@@ -137,7 +137,7 @@ export function AppShell({ currentUser, location, view, setView, onLogout, child
     : (mobileNavOpen ? 'Fermer le menu' : 'Ouvrir le menu');
 
   return (
-    <div className="min-h-screen bg-slate-50/40 pb-6 sm:pb-8">
+    <div className="min-h-screen min-h-[100dvh] bg-slate-50/40 pb-6 sm:pb-8">
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-3 sm:gap-3 lg:px-5">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 sm:flex-initial">
@@ -227,7 +227,7 @@ export function AppShell({ currentUser, location, view, setView, onLogout, child
         }`}
       >
         <aside className="hidden border-r border-slate-200 bg-white lg:block">
-          <div className="sticky top-[5.5rem] flex max-h-[calc(100vh-5.5rem)] flex-col">
+          <div className="sticky top-[5.5rem] flex max-h-[calc(100dvh-5.5rem)] flex-col">
             <SidebarNav
               collapsed={sidebarCollapsed}
               view={view}

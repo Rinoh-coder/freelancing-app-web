@@ -8,6 +8,7 @@
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   background:
     radial-gradient(circle at top left, rgba(24, 119, 242, 0.14), transparent 26%),
     radial-gradient(circle at top right, rgba(124, 58, 237, 0.10), transparent 22%),
@@ -16,6 +17,7 @@ body {
 
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 button,

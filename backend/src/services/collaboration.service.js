@@ -59,13 +59,25 @@ async function ensureConversationAccess(conversationId, userId) {
   );
 
   if (adminRoleRows.length > 0) {
-    const [conversationRows] = await pool.query('SELECT id FROM conversations WHERE id = ?', [conversationId]);
+    const [conversationRows] = await pool.query(
+      `SELECT id
+       FROM conversations
+       WHERE id = ?
+         AND (deleted_at IS NULL OR deleted_at >= (NOW() - INTERVAL 24 HOUR))`,
+      [conversationId]
+    );
     if (conversationRows.length === 0) throw notFound('Conversation not found');
     return { isAdmin: true };
   }
 
   const [rows] = await pool.query(
-    `SELECT id FROM conversation_participants WHERE conversation_id = ? AND utilisateur_id = ?`,
+    `SELECT cp.id
+     FROM conversation_participants cp
+     INNER JOIN conversations c ON c.id = cp.conversation_id
+     WHERE cp.conversation_id = ?
+       AND cp.utilisateur_id = ?
+       AND cp.deleted_at IS NULL
+       AND c.deleted_at IS NULL`,
     [conversationId, userId]
   );
 
@@ -129,6 +141,7 @@ async function buildConversationSummary(userId, conversationId) {
             c.updated_at AS updated_at,
             lm.contenu AS last_content,
             lm.created_at AS last_created_at,
+            MAX(CASE WHEN c.type_conversation = 'directe' AND cp_other.deleted_at IS NOT NULL THEN 1 ELSE 0 END) AS blocked,
             COALESCE(SUM(
               CASE
                 WHEN m.id > COALESCE(cp.last_read_message_id, 0) AND m.expediteur_id <> ?
@@ -138,6 +151,9 @@ async function buildConversationSummary(userId, conversationId) {
             ), 0) AS unreadCount
      FROM conversation_participants cp
      INNER JOIN conversations c ON c.id = cp.conversation_id
+     LEFT JOIN conversation_participants cp_other
+       ON cp_other.conversation_id = c.id
+      AND cp_other.utilisateur_id <> cp.utilisateur_id
      LEFT JOIN messages lm ON lm.id = (
        SELECT id
        FROM messages
@@ -146,7 +162,10 @@ async function buildConversationSummary(userId, conversationId) {
        LIMIT 1
      )
      LEFT JOIN messages m ON m.conversation_id = c.id
-     WHERE cp.utilisateur_id = ? AND c.id = ?
+     WHERE cp.utilisateur_id = ?
+       AND cp.deleted_at IS NULL
+       AND c.id = ?
+       AND c.deleted_at IS NULL
      GROUP BY c.id, c.type_conversation, c.titre, c.mission_id, c.updated_at, lm.contenu, lm.created_at`,
     [userId, userId, conversationId]
   );
@@ -165,6 +184,7 @@ async function buildConversationSummary(userId, conversationId) {
     updated_at: row.updated_at,
     lastMessage: row.last_content ? { contenu: row.last_content, created_at: row.last_created_at } : null,
     unreadCount: Number(row.unreadCount || 0),
+    blocked: Boolean(row.blocked),
   };
 }
 
@@ -561,6 +581,7 @@ export const conversationService = {
          LEFT JOIN messages m ON m.id = (
            SELECT id FROM messages WHERE conversation_id = c.id ORDER BY created_at DESC LIMIT 1
          )
+         WHERE c.deleted_at IS NULL OR c.deleted_at >= (NOW() - INTERVAL 24 HOUR)
          ORDER BY c.updated_at DESC, c.id DESC`
       );
 
@@ -573,6 +594,7 @@ export const conversationService = {
           updated_at: row.updated_at,
           lastMessage: row.last_content ? { contenu: row.last_content, created_at: row.last_created_at } : null,
           unreadCount: 0,
+          blocked: false,
         })),
       };
     }
@@ -582,6 +604,7 @@ export const conversationService = {
               c.updated_at AS updated_at,
               m.contenu AS last_content,
               m.created_at AS last_created_at,
+              MAX(CASE WHEN c.type_conversation = 'directe' AND cp_other.deleted_at IS NOT NULL THEN 1 ELSE 0 END) AS blocked,
               COALESCE(SUM(
                 CASE
                   WHEN all_messages.id > COALESCE(cp.last_read_message_id, 0) AND all_messages.expediteur_id <> ?
@@ -591,11 +614,16 @@ export const conversationService = {
               ), 0) AS unreadCount
        FROM conversation_participants cp
        INNER JOIN conversations c ON c.id = cp.conversation_id
+       LEFT JOIN conversation_participants cp_other
+         ON cp_other.conversation_id = c.id
+        AND cp_other.utilisateur_id <> cp.utilisateur_id
        LEFT JOIN messages m ON m.id = (
          SELECT id FROM messages WHERE conversation_id = c.id ORDER BY created_at DESC LIMIT 1
        )
        LEFT JOIN messages all_messages ON all_messages.conversation_id = c.id
        WHERE cp.utilisateur_id = ?
+         AND cp.deleted_at IS NULL
+         AND c.deleted_at IS NULL
        GROUP BY c.id, c.type_conversation, c.titre, c.mission_id, c.updated_at, m.contenu, m.created_at
        ORDER BY c.updated_at DESC, c.id DESC`,
       [userId, userId]
@@ -610,6 +638,7 @@ export const conversationService = {
         updated_at: row.updated_at,
         lastMessage: row.last_content ? { contenu: row.last_content, created_at: row.last_created_at } : null,
         unreadCount: Number(row.unreadCount || 0),
+        blocked: Boolean(row.blocked),
       })),
     };
   },

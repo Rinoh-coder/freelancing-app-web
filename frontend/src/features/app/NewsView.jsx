@@ -172,7 +172,7 @@ function MissionCard({ mission, setView, currentUser, workspaceKind, handleApply
             </div>
             <h3 className="mt-2 break-words text-lg font-semibold">{mission.titre}</h3>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <span className="inline-flex items-center gap-2 rounded-full border border-rose-300/30 bg-rose-500/15 px-3 py-1 text-xs font-semibold text-rose-100">
               <SwordIcon className="h-3.5 w-3.5 text-rose-200" />
               {mission.statut}

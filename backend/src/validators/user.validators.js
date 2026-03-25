@@ -8,4 +8,7 @@ export const userSchemas = {
   addRole: {
     role: { required: true, type: 'string', enum: ['client', 'freelance'] },
   },
+  toggleFollow: {
+    target_user_id: { required: true, type: 'number' },
+  },
 };

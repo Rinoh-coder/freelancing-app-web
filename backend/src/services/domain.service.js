@@ -37,6 +37,90 @@ export const userService = {
     return getUserById(userId);
   },
 
+  async listMyFollows(userId) {
+    const [rows] = await pool.query(
+      `SELECT target_user_id
+       FROM follows
+       WHERE follower_id = ?
+       ORDER BY created_at DESC`,
+      [userId]
+    );
+
+    const freelancers = [];
+    const clients = [];
+
+    for (const row of rows) {
+      const target = await getUserById(Number(row.target_user_id));
+      const roles = target.roles || [];
+
+      if (roles.includes('freelance') && target.freelanceProfile) {
+        freelancers.push({
+          id: target.id,
+          nom: target.nom,
+          prenom: target.prenom,
+          titre_professionnel: target.freelanceProfile.titre_professionnel,
+          description: target.freelanceProfile.description,
+          domaines: target.freelanceProfile.domaines || [],
+          competences: target.freelanceProfile.competences || [],
+          note_moyenne: target.freelanceProfile.note_moyenne || 0,
+          location: {
+            ville: target.location?.ville || '',
+            pays: target.location?.pays || 'Madagascar',
+          },
+        });
+      }
+
+      if (roles.includes('client') && target.clientProfile) {
+        clients.push({
+          id: target.id,
+          nom: target.nom,
+          prenom: target.prenom,
+          bio: target.bio || '',
+          location: {
+            ville: target.location?.ville || '',
+            pays: target.location?.pays || 'Madagascar',
+          },
+          clientProfile: {
+            nom_affichage: target.clientProfile.nom_affichage || '',
+            entreprise: target.clientProfile.entreprise || '',
+          },
+        });
+      }
+    }
+
+    return { freelancers, clients };
+  },
+
+  async toggleFollow(userId, targetUserId) {
+    const targetId = Number(targetUserId);
+    if (!Number.isFinite(targetId)) throw badRequest('target_user_id must be a number');
+    if (Number(userId) === targetId) throw badRequest('You cannot follow yourself');
+
+    const target = await getUserById(targetId);
+    const followable = (target.roles || []).some((role) => role === 'client' || role === 'freelance');
+    if (!followable) throw badRequest('Only client or freelance profiles can be followed');
+
+    const [existingRows] = await pool.query(
+      `SELECT id
+       FROM follows
+       WHERE follower_id = ? AND target_user_id = ?
+       LIMIT 1`,
+      [userId, targetId]
+    );
+
+    if (existingRows.length > 0) {
+      await pool.query('DELETE FROM follows WHERE id = ?', [existingRows[0].id]);
+      return { target_user_id: targetId, followed: false };
+    }
+
+    await pool.query(
+      `INSERT INTO follows (follower_id, target_user_id)
+       VALUES (?, ?)`,
+      [userId, targetId]
+    );
+    return { target_user_id: targetId, followed: true };
+  },
+
   getUserById: async (_requesterId, userId) => getUserById(Number(userId)),
 };
 

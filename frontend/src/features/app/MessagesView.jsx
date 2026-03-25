@@ -186,8 +186,8 @@ export function MessagesView({ conversations, selectedConversationId, setSelecte
   }
 
   return (
-    <section className="h-[calc(100vh-5.5rem-2rem)] min-h-0">
-      <div className="grid h-full min-h-0 gap-4 xl:grid-cols-[340px_minmax(0,1fr)]">
+    <section className="h-[calc(100dvh-5.5rem-2rem)] min-h-0">
+      <div className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-4 xl:grid-cols-[340px_minmax(0,1fr)] xl:grid-rows-1">
         <Panel className="flex h-full min-h-0 flex-col overflow-hidden p-0 shadow-sm">
           <div className="border-b border-slate-200 px-4 py-4">
             <h3 className="text-lg font-bold text-slate-900 sm:text-xl">Discussions</h3>

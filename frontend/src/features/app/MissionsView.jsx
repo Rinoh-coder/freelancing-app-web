@@ -141,7 +141,7 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
       {allowMissionCreate && createOpen ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6" role="dialog" aria-modal="true" aria-label="Creation de mission">
           <button type="button" className="absolute inset-0 bg-slate-900/40" aria-label="Fermer" onClick={closeCreateMission} />
-          <Panel className="relative max-h-[min(86vh,820px)] w-full max-w-2xl overflow-auto p-0 shadow-xl">
+          <Panel className="relative max-h-[min(86dvh,820px)] w-full max-w-2xl overflow-auto p-0 shadow-xl">
             <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4">
               <div className="min-w-0">
                 <h3 className="text-lg font-semibold text-slate-900">Nouvelle mission</h3>
@@ -226,7 +226,7 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
       {allowMissionCreate && editOpen && editingMission ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6" role="dialog" aria-modal="true" aria-label="Modification de mission">
           <button type="button" className="absolute inset-0 bg-slate-900/40" aria-label="Fermer" onClick={closeEditMission} />
-          <Panel className="relative max-h-[min(86vh,820px)] w-full max-w-2xl overflow-auto p-0 shadow-xl">
+          <Panel className="relative max-h-[min(86dvh,820px)] w-full max-w-2xl overflow-auto p-0 shadow-xl">
             <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4">
               <div className="min-w-0">
                 <h3 className="text-lg font-semibold text-slate-900">Modifier la mission</h3>
@@ -315,7 +315,7 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
       {allowMissionCreate && applicationsOpen && applicationsMission ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6" role="dialog" aria-modal="true" aria-label="Candidatures mission">
           <button type="button" className="absolute inset-0 bg-slate-900/40" aria-label="Fermer" onClick={closeApplications} />
-          <Panel className="relative max-h-[min(86vh,820px)] w-full max-w-3xl overflow-auto p-0 shadow-xl">
+          <Panel className="relative max-h-[min(86dvh,820px)] w-full max-w-3xl overflow-auto p-0 shadow-xl">
             <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4">
               <div className="min-w-0">
                 <h3 className="text-lg font-semibold text-slate-900">Candidatures</h3>
@@ -415,7 +415,7 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
                         </div>
                         <h4 className="mt-2 break-words text-lg font-semibold">{mission.titre}</h4>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center justify-end gap-2">
                         <span className="inline-flex items-center gap-2 rounded-full border border-rose-300/30 bg-rose-500/15 px-3 py-1 text-xs font-semibold text-rose-100">
                           <SwordIcon className="h-3.5 w-3.5 text-rose-200" />
                           {mission.statut}

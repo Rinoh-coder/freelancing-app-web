@@ -5,6 +5,8 @@ export const getCurrentUser = async (req, res) => sendSuccess(res, { message: 'C
 export const updateCurrentUser = async (req, res) => sendSuccess(res, { message: 'Current user updated successfully', data: await userService.updateCurrentUser(req.auth.userId, req.body) });
 export const getUserById = async (req, res) => sendSuccess(res, { message: 'User profile retrieved successfully', data: await userService.getUserById(req.auth.userId, Number(req.params.id)) });
 export const addCurrentUserRole = async (req, res) => sendCreated(res, { message: 'Role added successfully', data: await userService.addRole(req.auth.userId, req.body.role) });
+export const listMyFollows = async (req, res) => sendSuccess(res, { message: 'Followed profiles retrieved successfully', data: await userService.listMyFollows(req.auth.userId) });
+export const toggleMyFollow = async (req, res) => sendSuccess(res, { message: 'Follow status updated successfully', data: await userService.toggleFollow(req.auth.userId, req.body.target_user_id) });
 export const getMyLocation = async (req, res) => sendSuccess(res, { message: 'Location retrieved successfully', data: await locationService.getMyLocation(req.auth.userId) });
 export const updateMyLocation = async (req, res) => sendSuccess(res, { message: 'Location updated successfully', data: await locationService.updateMyLocation(req.auth.userId, req.body) });
 export const listFreelancers = async (req, res) => sendSuccess(res, { message: 'Freelancers retrieved successfully', data: await freelancerService.list(req.query) });

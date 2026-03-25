@@ -156,7 +156,7 @@ export default function App() {
     setError('');
 
     try {
-      const [auth, user, userLocation, freelancerResult, clientResult, missionResult, conversationResult, newsResult] = await Promise.all([
+      const [auth, user, userLocation, freelancerResult, clientResult, missionResult, conversationResult, newsResult, followResult] = await Promise.all([
         api.me(activeToken),
         api.currentUser(activeToken),
         api.getLocation(activeToken),
@@ -165,6 +165,7 @@ export default function App() {
         api.listMissions(activeToken),
         api.listConversations(activeToken),
         api.listNews(activeToken),
+        api.listMyFollows(activeToken),
       ]);
 
       const role = user.roles?.[0];
@@ -186,6 +187,8 @@ export default function App() {
       setMissions(missionResult.items || []);
       setConversations(conversationResult.items || []);
       setNews(newsResult.items || []);
+      setFollowedFreelancers(followResult.freelancers || []);
+      setFollowedClients(followResult.clients || []);
       setAdminUsers(adminList);
       setProfileForm({ fullName: buildFullName(user.nom, user.prenom), telephone: user.telephone || '', bio: user.bio || '' });
       setClientForm({
@@ -246,6 +249,12 @@ export default function App() {
     if (!selectedConversationId && (result.items || []).length > 0) {
       setSelectedConversationId(result.items[0].id);
     }
+  }
+
+  async function refreshFollows(activeToken = token) {
+    const result = await api.listMyFollows(activeToken);
+    setFollowedFreelancers(result.freelancers || []);
+    setFollowedClients(result.clients || []);
   }
 
   function upsertConversation(nextConversation) {
@@ -479,6 +488,8 @@ export default function App() {
     setCurrentUser(null);
     setSession(null);
     setAdminUsers([]);
+    setFollowedFreelancers([]);
+    setFollowedClients([]);
   }
 
   async function handleCreateMission(event) {
@@ -535,6 +546,10 @@ export default function App() {
   }
 
   async function handleContactFreelancer(userId, name) {
+    if (Number(userId) === Number(currentUser?.id)) {
+      setError('Vous ne pouvez pas vous envoyer un message a vous-meme.');
+      return;
+    }
     const created = await api.createConversation(token, {
       type_conversation: 'directe',
       titre: `Discussion avec ${name}`,
@@ -556,33 +571,23 @@ export default function App() {
     setView('search');
   }
 
-  function handleToggleFollow(freelancer) {
-    const nextFreelancer = normalizeFreelancer(freelancer);
-    setFollowedFreelancers((current) => {
-      const exists = current.some((item) => item.id === nextFreelancer.id);
-      if (exists) return current.filter((item) => item.id !== nextFreelancer.id);
-      return [...current, nextFreelancer];
-    });
+  async function handleToggleFollow(freelancer) {
+    if (!freelancer?.id) return;
+    await api.toggleMyFollow(token, Number(freelancer.id));
+    await refreshFollows();
   }
 
-  function handleToggleFollowClient(client) {
+  async function handleToggleFollowClient(client) {
     if (!client?.id) return;
-    const nextClient = {
-      id: client.id,
-      nom: client.nom,
-      prenom: client.prenom,
-      bio: client.bio,
-      location: client.location || { ville: '', pays: 'Madagascar' },
-      clientProfile: client.clientProfile || {},
-    };
-    setFollowedClients((current) => {
-      const exists = current.some((item) => item.id === nextClient.id);
-      if (exists) return current.filter((item) => item.id !== nextClient.id);
-      return [...current, nextClient];
-    });
+    await api.toggleMyFollow(token, Number(client.id));
+    await refreshFollows();
   }
 
   async function handleContactClient(userId, displayName) {
+    if (Number(userId) === Number(currentUser?.id)) {
+      setError('Vous ne pouvez pas vous envoyer un message a vous-meme.');
+      return;
+    }
     const created = await api.createConversation(token, {
       type_conversation: 'directe',
       titre: `Discussion avec ${displayName || 'Client'}`,

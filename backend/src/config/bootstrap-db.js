@@ -87,6 +87,47 @@ async function ensureMessageRealtimeColumns() {
   }
 }
 
+async function ensureConversationSoftDeleteColumns() {
+  const [conversationDeletedAtRows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'conversations'
+       AND column_name = 'deleted_at'`
+  );
+
+  if (conversationDeletedAtRows[0].total === 0) {
+    await pool.query(
+      `ALTER TABLE conversations
+       ADD COLUMN deleted_at TIMESTAMP NULL AFTER updated_at`
+    );
+  }
+
+  const [participantDeletedAtRows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'conversation_participants'
+       AND column_name = 'deleted_at'`
+  );
+
+  if (participantDeletedAtRows[0].total === 0) {
+    await pool.query(
+      `ALTER TABLE conversation_participants
+       ADD COLUMN deleted_at TIMESTAMP NULL`
+    );
+  }
+}
+
+async function purgeDeletedConversations() {
+  // Keep a 24h window in DB for admin last-resort access.
+  await pool.query(
+    `DELETE FROM conversations
+     WHERE deleted_at IS NOT NULL
+       AND deleted_at < (NOW() - INTERVAL 24 HOUR)`
+  );
+}
+
 async function ensureDirectReviews() {
   const [rows] = await pool.query(
     `SELECT IS_NULLABLE AS is_nullable
@@ -200,6 +241,28 @@ async function ensureMissionNewsVisibility() {
   await pool.query('UPDATE missions SET visible_dans_actualites = TRUE');
 }
 
+async function ensureFollowsTable() {
+  const [rows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.tables
+     WHERE table_schema = DATABASE()
+       AND table_name = 'follows'`
+  );
+
+  if (rows[0].total > 0) return;
+
+  await pool.query(
+    `CREATE TABLE follows (
+       id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+       follower_id BIGINT UNSIGNED NOT NULL,
+       target_user_id BIGINT UNSIGNED NOT NULL,
+       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+       CONSTRAINT fk_follows_follower FOREIGN KEY (follower_id) REFERENCES users(id) ON DELETE CASCADE,
+       CONSTRAINT fk_follows_target FOREIGN KEY (target_user_id) REFERENCES users(id) ON DELETE CASCADE,
+       CONSTRAINT uq_follows_pair UNIQUE (follower_id, target_user_id)
+     )`
+  );
+}
 async function ensurePrimaryAdmin() {
   await pool.query(
     `INSERT INTO users (email, password_hash, nom, prenom, telephone, bio)
@@ -246,9 +309,12 @@ export async function bootstrapDatabase() {
   await ensureSchema();
   await ensureConversationReadTracking();
   await ensureMessageRealtimeColumns();
+  await ensureFollowsTable();
+  await ensureConversationSoftDeleteColumns();
   await ensureDirectReviews();
   await ensureClientNewsVisibility();
   await ensureFreelanceNewsVisibility();
   await ensureMissionNewsVisibility();
   await ensurePrimaryAdmin();
+  await purgeDeletedConversations();
 }

@@ -32,6 +32,16 @@ CREATE TABLE user_roles (
   CONSTRAINT uq_user_roles UNIQUE (utilisateur_id, role_id)
 );
 
+CREATE TABLE follows (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  follower_id BIGINT UNSIGNED NOT NULL,
+  target_user_id BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_follows_follower FOREIGN KEY (follower_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_follows_target FOREIGN KEY (target_user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT uq_follows_pair UNIQUE (follower_id, target_user_id)
+);
+
 CREATE TABLE client_profiles (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   utilisateur_id BIGINT UNSIGNED NOT NULL UNIQUE,
@@ -209,6 +219,7 @@ CREATE TABLE conversations (
   titre VARCHAR(150) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted_at TIMESTAMP NULL,
   CONSTRAINT fk_conversations_mission FOREIGN KEY (mission_id) REFERENCES missions(id) ON DELETE SET NULL,
   CONSTRAINT fk_conversations_creator FOREIGN KEY (creee_par) REFERENCES users(id) ON DELETE CASCADE
 );
@@ -221,6 +232,7 @@ CREATE TABLE conversation_participants (
   joined_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   invited_by BIGINT UNSIGNED NULL,
   last_read_message_id BIGINT UNSIGNED NULL,
+  deleted_at TIMESTAMP NULL,
   CONSTRAINT fk_conv_part_conversation FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE,
   CONSTRAINT fk_conv_part_user FOREIGN KEY (utilisateur_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_conv_part_invited_by FOREIGN KEY (invited_by) REFERENCES users(id) ON DELETE SET NULL,
