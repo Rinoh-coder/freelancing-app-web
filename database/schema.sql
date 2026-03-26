@@ -15,7 +15,7 @@ CREATE TABLE users (
   prenom VARCHAR(100) NULL,
   telephone VARCHAR(30) NULL,
   date_naissance DATE NULL,
-  photo_profil_url VARCHAR(255) NULL,
+  photo_profil_url MEDIUMTEXT NULL,
   bio TEXT NULL,
   statut_compte ENUM('actif', 'suspendu') NOT NULL DEFAULT 'actif',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -59,16 +59,19 @@ CREATE TABLE freelance_profiles (
   utilisateur_id BIGINT UNSIGNED NOT NULL UNIQUE,
   titre_professionnel VARCHAR(150) NULL,
   description TEXT NOT NULL,
+  site_web VARCHAR(255) NULL,
   visible_dans_actualites BOOLEAN NOT NULL DEFAULT TRUE,
   tarif_horaire_min DECIMAL(10,2) NULL,
   tarif_journalier_min DECIMAL(10,2) NULL,
-  disponibilite VARCHAR(100) NULL,
+  tarif_projet_min DECIMAL(10,2) NULL,
+  tarif_type ENUM('heure', 'jour', 'projet') NOT NULL DEFAULT 'heure',
+  disponibilite ENUM('disponible', 'occupe') NOT NULL DEFAULT 'disponible',
   note_moyenne DECIMAL(3,2) NOT NULL DEFAULT 0.00,
   total_avis INT UNSIGNED NOT NULL DEFAULT 0,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_freelance_profiles_user FOREIGN KEY (utilisateur_id) REFERENCES users(id) ON DELETE CASCADE,
-  CONSTRAINT chk_freelance_rate CHECK (tarif_horaire_min IS NOT NULL OR tarif_journalier_min IS NOT NULL)
+  CONSTRAINT chk_freelance_rate CHECK (tarif_horaire_min IS NOT NULL OR tarif_journalier_min IS NOT NULL OR tarif_projet_min IS NOT NULL)
 );
 
 CREATE TABLE domaines (
@@ -122,13 +125,39 @@ CREATE TABLE user_locations (
 CREATE TABLE portfolio_items (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   freelance_id BIGINT UNSIGNED NOT NULL,
-  type_item ENUM('image', 'lien') NOT NULL,
+  type_item ENUM('image', 'video', 'lien', 'mix') NOT NULL DEFAULT 'mix',
   titre VARCHAR(150) NOT NULL,
+  type_projet VARCHAR(100) NULL,
+  domaine VARCHAR(120) NULL,
+  periode VARCHAR(120) NULL,
+  contexte TEXT NULL,
+  mission_detail TEXT NULL,
+  solution_apportee TEXT NULL,
+  realisation_concrete TEXT NULL,
+  resultats_impact TEXT NULL,
+  outils_competences TEXT NULL,
+  difficultes_solutions TEXT NULL,
+  preuves_visuelles TEXT NULL,
+  lien_externe VARCHAR(255) NULL,
+  role_precis TEXT NULL,
   description TEXT NULL,
+  image_url VARCHAR(255) NULL,
+  video_url VARCHAR(255) NULL,
   media_url VARCHAR(255) NULL,
   external_url VARCHAR(255) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_portfolio_profile FOREIGN KEY (freelance_id) REFERENCES freelance_profiles(id) ON DELETE CASCADE
+);
+
+CREATE TABLE portfolio_reactions (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  portfolio_item_id BIGINT UNSIGNED NOT NULL,
+  utilisateur_id BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_portfolio_reactions_item FOREIGN KEY (portfolio_item_id) REFERENCES portfolio_items(id) ON DELETE CASCADE,
+  CONSTRAINT fk_portfolio_reactions_user FOREIGN KEY (utilisateur_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT uq_portfolio_reaction_user UNIQUE (portfolio_item_id, utilisateur_id)
 );
 
 CREATE TABLE fichiers (
@@ -138,6 +167,7 @@ CREATE TABLE fichiers (
   chemin_stockage VARCHAR(255) NOT NULL,
   mime_type VARCHAR(100) NOT NULL,
   taille_octets BIGINT UNSIGNED NOT NULL,
+  checksum_sha256 VARCHAR(64) NULL,
   contexte_type VARCHAR(50) NOT NULL,
   contexte_id BIGINT UNSIGNED NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -282,6 +312,7 @@ CREATE TABLE avis (
   cible_id BIGINT UNSIGNED NOT NULL,
   note TINYINT UNSIGNED NOT NULL,
   commentaire TEXT NULL,
+  is_anonymous BOOLEAN NOT NULL DEFAULT FALSE,
   modifie_le TIMESTAMP NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

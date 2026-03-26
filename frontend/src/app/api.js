@@ -19,6 +19,50 @@ async function request(path, { method = 'GET', token, body } = {}) {
   return payload.data;
 }
 
+async function upload(path, { token, file }) {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const response = await fetch(`${API_BASE}${path}`, {
+    method: 'POST',
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: formData,
+  });
+
+  const payload = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(payload.message || 'Request failed');
+  }
+
+  return payload.data;
+}
+
+async function uploadMany(path, { token, files }) {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append('files', file);
+  }
+
+  const response = await fetch(`${API_BASE}${path}`, {
+    method: 'POST',
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: formData,
+  });
+
+  const payload = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(payload.message || 'Request failed');
+  }
+
+  return payload.data;
+}
+
 export const api = {
   login: (body) => request('/auth/login', { method: 'POST', body }),
   register: (body) => request('/auth/register', { method: 'POST', body }),
@@ -37,9 +81,14 @@ export const api = {
   getMyClientProfile: (token) => request('/clients/me', { token }),
   updateMyClientProfile: (token, body) => request('/clients/me', { method: 'PUT', token, body }),
   getFreelancerById: (token, userId) => request(`/freelancers/${userId}`, { token }),
+  getMyFreelancerDashboard: (token, period = 'month') => request(`/freelancers/me/dashboard?period=${encodeURIComponent(period)}`, { token }),
   updateMyFreelancerProfile: (token, body) => request('/freelancers/me', { method: 'PUT', token, body }),
   addFreelanceDomains: (token, domaines) => request('/freelancers/me/domains', { method: 'POST', token, body: { domaines } }),
   addFreelanceSkills: (token, competences) => request('/freelancers/me/skills', { method: 'POST', token, body: { competences } }),
+  createPortfolioItem: (token, body) => request('/freelancers/me/portfolio', { method: 'POST', token, body }),
+  updatePortfolioItem: (token, itemId, body) => request(`/freelancers/me/portfolio/${itemId}`, { method: 'PUT', token, body }),
+  deletePortfolioItem: (token, itemId) => request(`/freelancers/me/portfolio/${itemId}`, { method: 'DELETE', token }),
+  togglePortfolioLike: (token, itemId) => request(`/freelancers/portfolio/${itemId}/reactions`, { method: 'POST', token }),
   listMissions: (token, query = '') => request(`/missions${query}`, { token }),
   createMission: (token, body) => request('/missions', { method: 'POST', token, body }),
   updateMission: (token, missionId, body) => request(`/missions/${missionId}`, { method: 'PUT', token, body }),
@@ -53,10 +102,34 @@ export const api = {
   deleteConversation: (token, conversationId) => request(`/conversations/${conversationId}`, { method: 'DELETE', token }),
   listMessages: (token, conversationId) => request(`/conversations/${conversationId}/messages`, { token }),
   markConversationRead: (token, conversationId) => request(`/conversations/${conversationId}/read`, { method: 'POST', token }),
+  reportConversation: (token, conversationId, body) => request(`/conversations/${conversationId}/report`, { method: 'POST', token, body }),
   createMessage: (token, body) => request('/messages', { method: 'POST', token, body }),
   updateMessage: (token, messageId, body) => request(`/messages/${messageId}`, { method: 'PUT', token, body }),
   deleteMessage: (token, messageId) => request(`/messages/${messageId}`, { method: 'DELETE', token }),
   toggleMessageReaction: (token, messageId, emoji) => request(`/messages/${messageId}/reactions`, { method: 'POST', token, body: { emoji } }),
+  attachMessageFiles: (token, messageId, files) => uploadMany(`/messages/${messageId}/files`, { token, files }),
+  downloadMessageAttachment: async (token, fileId) => {
+    const response = await fetch(`${API_BASE}/messages/attachments/${fileId}`, {
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+
+    if (!response.ok) {
+      const payload = await response.json().catch(() => ({}));
+      throw new Error(payload.message || 'Request failed');
+    }
+
+    const blob = await response.blob();
+    const contentDisposition = response.headers.get('content-disposition') || '';
+    const filenameMatch = contentDisposition.match(/filename="?([^"]+)"?/i);
+    const filename = filenameMatch?.[1] || `attachment-${fileId}`;
+    return { blob, filename, mimeType: response.headers.get('content-type') || blob.type || 'application/octet-stream' };
+  },
   listNews: (token) => request('/news', { token }),
   conversationStreamUrl: (token) => `${API_BASE}/conversations/stream?token=${encodeURIComponent(token)}`,
+  uploadAvatar: (token, file) => upload('/files/upload', { token, file }),
+  uploadPortfolioEvidence: (token, file) => upload('/files/portfolio-upload', { token, file }),
 };
+
+export { API_BASE };

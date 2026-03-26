@@ -1,9 +1,23 @@
+import { useMemo, useState } from 'react';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { PageSection } from '../../components/ui/PageSection.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { IconButton } from '../../components/ui/IconButton.jsx';
-import { BookmarkIcon, BriefcaseIcon, CheckIcon, LocationIcon, MessageIcon, ScrollIcon, SendIcon, SparkIcon, StarIcon, SwordIcon, UserIcon } from '../../components/ui/icons.jsx';
+import { BookmarkIcon, BriefcaseIcon, CheckIcon, CoinIcon, EyeIcon, LocationIcon, MessageIcon, ScaleIcon, ScrollIcon, SendIcon, SparkIcon, StarIcon, SwordIcon, UserIcon } from '../../components/ui/icons.jsx';
 import { formatDate, formatDateRange, formatDateTime } from '../../utils/date.js';
+import { resolvePhotoUrl } from '../../utils/url.js';
+import { getFreelanceRateLabel, getFreelanceRateValue } from '../../utils/freelanceRates.js';
+
+function formatUserName(person) {
+  return [person?.prenom, person?.nom].filter(Boolean).join(' ').trim();
+}
+
+function excerpt(value, maxLength = 50) {
+  const normalized = String(value || '').replace(/\s+/g, ' ').trim();
+  if (!normalized) return 'Non renseigne';
+  if (normalized.length <= maxLength) return normalized;
+  return `${normalized.slice(0, maxLength).trimEnd()}...`;
+}
 
 function StatChip({ icon, label, value, tone = 'slate' }) {
   const toneClass =
@@ -21,18 +35,21 @@ function StatChip({ icon, label, value, tone = 'slate' }) {
   );
 }
 
-function ProfileActions({ freelancer, isFollowed, handleContactFreelancer, handleViewFreelancerProfile, handleToggleFollow }) {
+function ProfileActions({ freelancer, currentUserId, isFollowed, handleContactFreelancer, handleViewFreelancerProfile, handleToggleFollow }) {
+  const isSelf = Number(freelancer.id) === Number(currentUserId);
   return (
     <div className="mt-5 flex flex-wrap items-center gap-2">
-      <button
-        type="button"
-        title="Message"
-        aria-label="Message"
-        onClick={() => handleContactFreelancer(freelancer.id, freelancer.prenom || freelancer.nom)}
-        className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white transition hover:bg-blue-700"
-      >
-        <MessageIcon className="h-5 w-5" />
-      </button>
+      {isSelf ? null : (
+        <button
+          type="button"
+          title="Message"
+          aria-label="Message"
+          onClick={() => handleContactFreelancer(freelancer.id, freelancer.prenom || freelancer.nom)}
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white transition hover:bg-blue-700"
+        >
+          <MessageIcon className="h-5 w-5" />
+        </button>
+      )}
       <button
         type="button"
         title="Voir profil"
@@ -42,35 +59,87 @@ function ProfileActions({ freelancer, isFollowed, handleContactFreelancer, handl
       >
         <UserIcon className="h-5 w-5" />
       </button>
-      <button
-        type="button"
-        title={isFollowed ? 'Ne plus suivre' : 'Suivre'}
-        aria-label={isFollowed ? 'Ne plus suivre' : 'Suivre'}
-        onClick={() => handleToggleFollow(freelancer)}
-        className={isFollowed ? 'flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition hover:bg-emerald-200' : 'flex h-11 w-11 items-center justify-center rounded-full bg-rose-100 text-rose-700 transition hover:bg-rose-200'}
-      >
-        <BookmarkIcon className="h-5 w-5" />
-      </button>
+      {isSelf ? null : (
+        <button
+          type="button"
+          title={isFollowed ? 'Ne plus suivre' : 'Suivre'}
+          aria-label={isFollowed ? 'Ne plus suivre' : 'Suivre'}
+          onClick={() => handleToggleFollow(freelancer)}
+          className={isFollowed ? 'flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition hover:bg-emerald-200' : 'flex h-11 w-11 items-center justify-center rounded-full bg-rose-100 text-rose-700 transition hover:bg-rose-200'}
+        >
+          <BookmarkIcon className="h-5 w-5" />
+        </button>
+      )}
     </div>
   );
 }
 
-function FreelancerCard({ freelancer, handleContactFreelancer, handleViewFreelancerProfile, isFollowed, handleToggleFollow }) {
+function AvatarBadge({ name, photoUrl, tone = 'blue' }) {
+  const [avatarError, setAvatarError] = useState(false);
+  const initials = useMemo(() => {
+    const trimmed = String(name || '').trim();
+    if (!trimmed) return 'ME';
+    return trimmed
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() || '')
+      .join('');
+  }, [name]);
+
+  const toneClass =
+    tone === 'violet' ? 'border-violet-200/80 bg-violet-50/80 text-violet-700' :
+    'border-blue-200/80 bg-blue-50/80 text-blue-700';
+
+  const resolvedUrl = resolvePhotoUrl(photoUrl || '');
+  return (
+    <div className={`flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border ${toneClass}`}>
+      {resolvedUrl && !avatarError ? (
+        <img
+          src={resolvedUrl}
+          alt={name || 'Photo de profil'}
+          className="h-full w-full object-cover"
+          onError={() => setAvatarError(true)}
+        />
+      ) : (
+        <span className="text-sm font-semibold">{initials}</span>
+      )}
+    </div>
+  );
+}
+
+function EngagementChip({ score = 0 }) {
+  return (
+    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/90 px-3 py-1 text-xs font-semibold text-emerald-700" title="Score">
+      <ScaleIcon className="h-3.5 w-3.5" />
+      {score}
+    </span>
+  );
+}
+
+function FreelancerCard({ freelancer, currentUserId, handleContactFreelancer, handleViewFreelancerProfile, isFollowed, handleToggleFollow }) {
   const domainsPreview = (freelancer.domaines || []).slice(0, 2).join(', ');
   const skillsPreview = (freelancer.competences || []).slice(0, 3).join(', ');
+  const fullName = `${freelancer.prenom || ''} ${freelancer.nom || ''}`.trim();
+  const ratePeriodLabel = getFreelanceRateLabel(freelancer.tarif_type || freelancer.freelanceProfile?.tarif_type);
+  const rateValue = getFreelanceRateValue(freelancer.freelanceProfile || freelancer, freelancer.tarif_type || freelancer.freelanceProfile?.tarif_type);
 
   return (
     <Panel className="border-blue-300/90 bg-[linear-gradient(145deg,rgba(219,234,254,0.85),rgba(255,255,255,0.98))] p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <AvatarBadge name={fullName} photoUrl={freelancer.photo_profil_url} tone="blue" />
+          <div className="min-w-0 flex-1">
           <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/75 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-blue-700">
             <SparkIcon className="h-3.5 w-3.5" />
             Freelance
           </div>
-          <h3 className="mt-1 break-words text-lg font-semibold text-slate-900">{freelancer.prenom} {freelancer.nom}</h3>
+          <h3 className="mt-1 break-words text-lg font-semibold text-slate-900">{fullName || 'Freelance'}</h3>
           <p className="mt-1 text-sm text-slate-500">{freelancer.titre_professionnel}</p>
+          </div>
         </div>
         <StatChip icon={<StarIcon className="h-3.5 w-3.5 text-blue-500" />} label="Note" value={`${freelancer.note_moyenne || 0}/5`} tone="blue" />
+        <EngagementChip score={freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0} />
       </div>
       <p className="mt-4 text-sm leading-6 text-slate-600">{freelancer.description}</p>
       <div className="mt-4 grid gap-2 text-sm text-slate-700">
@@ -82,13 +151,17 @@ function FreelancerCard({ freelancer, handleContactFreelancer, handleViewFreelan
           <CheckIcon className="h-4 w-4 text-emerald-600" />
           <span className="font-semibold text-slate-900">Competences :</span> {skillsPreview || 'Non renseigne'}
         </p>
+        <p className="inline-flex items-center gap-2">
+          <CoinIcon className="h-4 w-4 text-amber-600" />
+          <span className="font-semibold text-slate-900">Tarif min :</span> {rateValue > 0 ? `${rateValue} Ar / ${ratePeriodLabel}` : 'Non renseigne'}
+        </p>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <StatChip icon={<SparkIcon className="h-3.5 w-3.5" />} label="Domaines" value={freelancer.domaines.length || 0} tone="blue" />
         <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Ville" value={freelancer.location.ville || 'Privee'} tone="blue" />
       </div>
       <ProfileActions
         freelancer={freelancer}
+        currentUserId={currentUserId}
         isFollowed={isFollowed}
         handleContactFreelancer={handleContactFreelancer}
         handleViewFreelancerProfile={handleViewFreelancerProfile}
@@ -104,15 +177,17 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
   return (
     <Panel className="border-violet-300/90 bg-[linear-gradient(145deg,rgba(245,243,255,0.88),rgba(255,255,255,0.98))] p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <AvatarBadge name={displayName} photoUrl={client.photo_profil_url} tone="violet" />
+          <div className="min-w-0 flex-1">
           <div className="inline-flex items-center gap-2 rounded-full border border-violet-200/80 bg-white/75 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-violet-700">
             <UserIcon className="h-3.5 w-3.5" />
             Client
           </div>
           <h3 className="mt-1 break-words text-lg font-semibold text-slate-900">{displayName || 'Profil client'}</h3>
           <p className="mt-1 text-sm text-slate-500">{client.clientProfile?.entreprise || 'Client Bridge'}</p>
+          </div>
         </div>
-        <StatChip icon={<SparkIcon className="h-3.5 w-3.5" />} label="Statut" value="Visible" tone="violet" />
       </div>
       <p className="mt-4 text-sm leading-6 text-slate-600">{client.bio || 'Ce client est disponible pour presenter ses besoins et publier de nouvelles missions.'}</p>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -155,6 +230,78 @@ function NewsArticleCard({ article }) {
         {published ? <span className="shrink-0 rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600">{published}</span> : null}
       </div>
       <p className="mt-3 line-clamp-6 whitespace-pre-wrap text-sm leading-6 text-slate-600">{article.contenu}</p>
+    </Panel>
+  );
+}
+
+function PortfolioNewsCard({ item, owner, handleViewPortfolio, handleTogglePortfolioLike, handleViewFreelancerProfile }) {
+  const fullName = formatUserName(owner);
+  const imageUrl = resolvePhotoUrl(item.image_url || item.media_url || '');
+  const liked = Boolean(item.liked_by_me);
+
+  return (
+    <Panel className="overflow-hidden border-slate-200 bg-white p-0 shadow-sm">
+      <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
+        <div className="min-w-0">
+          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-rose-600">Portfolio</p>
+          <h3 className="mt-1 break-words text-lg font-semibold text-slate-900">{item.titre || 'Projet sans titre'}</h3>
+          <p className="mt-1 text-sm text-slate-500">{fullName || 'Freelance'}</p>
+        </div>
+        <button
+          type="button"
+          title="Voir profil"
+          aria-label="Voir profil"
+          onClick={() => handleViewFreelancerProfile?.(owner.id)}
+          className="rounded-2xl transition hover:opacity-90"
+        >
+          <AvatarBadge name={fullName} photoUrl={owner.photo_profil_url} />
+        </button>
+      </div>
+
+      <div className="relative h-56 bg-slate-100 p-3 sm:h-60 sm:p-4">
+        {imageUrl ? (
+          <img src={imageUrl} alt={item.titre} className="h-full w-full rounded-xl object-contain" />
+        ) : (
+          <div className="flex h-full items-center justify-center rounded-xl bg-[linear-gradient(145deg,rgba(254,226,226,0.6),rgba(255,255,255,0.95))] px-6 text-center text-sm text-slate-500">
+            Aucune image disponible pour cette realisation.
+          </div>
+        )}
+      </div>
+
+      <div className="grid gap-3 px-4 py-4 sm:px-5">
+        <div className="flex flex-wrap gap-2 text-xs text-slate-600">
+          {item.periode ? <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-semibold">Periode: {item.periode}</span> : null}
+          {item.domaine ? <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-semibold">Domaine: {item.domaine}</span> : null}
+        </div>
+        <div className="grid gap-1 text-xs text-slate-600">
+          <p><span className="font-semibold text-slate-800">Contexte:</span> {excerpt(item.contexte, 50)}</p>
+          <p><span className="font-semibold text-slate-800">Competences:</span> {excerpt(item.outils_competences, 50)}</p>
+          <p><span className="font-semibold text-slate-800">Role precis:</span> {excerpt(item.role_precis, 50)}</p>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              title={liked ? 'Retirer le feu' : 'Envoyer le feu'}
+              aria-label={liked ? 'Retirer le feu' : 'Envoyer le feu'}
+              aria-pressed={liked}
+              onClick={() => handleTogglePortfolioLike?.(item.id, owner.id)}
+              className={liked ? 'inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-2 py-1 text-sm font-semibold text-slate-700 transition hover:bg-blue-200' : 'inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2 py-1 text-sm font-semibold text-slate-700 transition hover:bg-slate-200'}
+            >
+              <span className={liked ? 'text-lg leading-none' : 'text-lg leading-none opacity-60'}>🔥</span>
+              <span className={liked ? 'text-blue-700' : 'text-slate-600'}>{Number(item.likes_count || 0)}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleViewPortfolio?.(owner.id, item.id)}
+              className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+            >
+              <EyeIcon className="h-3.5 w-3.5" />
+              Voir le projet
+            </button>
+          </div>
+        </div>
+      </div>
     </Panel>
   );
 }
@@ -217,14 +364,40 @@ function MissionCard({ mission, setView, currentUser, workspaceKind, handleApply
   );
 }
 
-export function NewsView({ news = [], freelancers, clients = [], missions, currentUser, workspaceKind, handleContactFreelancer, handleContactClient, handleViewFreelancerProfile, handleToggleFollow, handleToggleFollowClient, followedFreelancers, followedClients = [], handleApplyToMission, setView }) {
-  const feedItems = [];
+export function NewsView({ news = [], freelancers, clients = [], missions, currentUser, workspaceKind, handleContactFreelancer, handleContactClient, handleViewFreelancerProfile, handleToggleFollow, handleToggleFollowClient, followedFreelancers, followedClients = [], handleApplyToMission, handleViewPortfolio, handleTogglePortfolioLike, setView }) {
   const visibleFreelancers = freelancers.filter((item) => item.visible_dans_actualites);
+  const allFreelancers = Array.isArray(freelancers) ? freelancers : [];
   const visibleMissions = missions.filter((item) => item.visible_dans_actualites);
+  const portfolioOwners = [
+    ...allFreelancers,
+    ...(currentUser?.freelanceProfile
+      ? [{
+          ...currentUser,
+          freelanceProfile: currentUser.freelanceProfile,
+          photo_profil_url: currentUser.photo_profil_url,
+          nom: currentUser.nom,
+          prenom: currentUser.prenom,
+        }]
+      : []),
+  ];
 
-  for (const article of news) {
-    feedItems.push({ type: 'news', data: article });
+  const portfolioItemMap = new Map();
+  for (const freelancer of portfolioOwners) {
+    const portfolioItems = freelancer.freelanceProfile?.portfolio || freelancer.portfolio || [];
+    for (const item of portfolioItems) {
+      if (!item?.id) continue;
+      portfolioItemMap.set(String(item.id), {
+        owner: freelancer,
+        item,
+      });
+    }
   }
+
+  const portfolioItems = [...portfolioItemMap.values()].sort((left, right) => new Date(right.item.created_at || 0) - new Date(left.item.created_at || 0));
+
+  const feedItems = [];
+  for (const article of news) feedItems.push({ type: 'news', data: article });
+  for (const entry of portfolioItems) feedItems.push({ type: 'portfolio', data: entry });
 
   const maxLength = Math.max(visibleFreelancers.length, clients.length, visibleMissions.length);
   for (let index = 0; index < maxLength; index += 1) {
@@ -234,17 +407,30 @@ export function NewsView({ news = [], freelancers, clients = [], missions, curre
   }
 
   return (
-    <PageSection title="Actualites">
-      <div className="grid gap-4">
+    <PageSection title="Accueil">
+      <div className="mx-auto grid w-full max-w-3xl gap-4 px-2 sm:px-4">
         {feedItems.length > 0 ? feedItems.map((item, index) => {
           if (item.type === 'news') {
             return <NewsArticleCard key={`news-${item.data.id}-${index}`} article={item.data} />;
+          }
+          if (item.type === 'portfolio') {
+            return (
+              <PortfolioNewsCard
+                key={`portfolio-${item.data.item.id}-${index}`}
+                item={item.data.item}
+                owner={item.data.owner}
+                handleViewPortfolio={handleViewPortfolio}
+                handleTogglePortfolioLike={handleTogglePortfolioLike}
+                handleViewFreelancerProfile={handleViewFreelancerProfile}
+              />
+            );
           }
           if (item.type === 'freelancer') {
             return (
               <FreelancerCard
                 key={`freelancer-${item.data.id}-${index}`}
                 freelancer={item.data}
+                currentUserId={currentUser?.id}
                 handleContactFreelancer={handleContactFreelancer}
                 handleViewFreelancerProfile={handleViewFreelancerProfile}
                 handleToggleFollow={handleToggleFollow}

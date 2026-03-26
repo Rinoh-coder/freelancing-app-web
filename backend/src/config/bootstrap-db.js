@@ -87,6 +87,31 @@ async function ensureMessageRealtimeColumns() {
   }
 }
 
+async function ensurePortfolioReactionsTable() {
+  const [rows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.tables
+     WHERE table_schema = DATABASE()
+       AND table_name = 'portfolio_reactions'`
+  );
+
+  if (rows[0].total > 0) {
+    return;
+  }
+
+  await pool.query(
+    `CREATE TABLE portfolio_reactions (
+       id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+       portfolio_item_id BIGINT UNSIGNED NOT NULL,
+       utilisateur_id BIGINT UNSIGNED NOT NULL,
+       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+       CONSTRAINT fk_portfolio_reactions_item FOREIGN KEY (portfolio_item_id) REFERENCES portfolio_items(id) ON DELETE CASCADE,
+       CONSTRAINT fk_portfolio_reactions_user FOREIGN KEY (utilisateur_id) REFERENCES users(id) ON DELETE CASCADE,
+       CONSTRAINT uq_portfolio_reaction_user UNIQUE (portfolio_item_id, utilisateur_id)
+     )`
+  );
+}
+
 async function ensureConversationSoftDeleteColumns() {
   const [conversationDeletedAtRows] = await pool.query(
     `SELECT COUNT(*) AS total
@@ -149,6 +174,65 @@ async function ensureDirectReviews() {
        MODIFY COLUMN mission_id BIGINT UNSIGNED NULL`
     );
   }
+
+  const [anonymousRows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'avis'
+       AND column_name = 'is_anonymous'`
+  );
+
+  if (Number(anonymousRows[0]?.total || 0) === 0) {
+    await pool.query(
+      `ALTER TABLE avis
+       ADD COLUMN is_anonymous BOOLEAN NOT NULL DEFAULT FALSE AFTER commentaire`
+    );
+  } else {
+    await pool.query(
+      `ALTER TABLE avis
+       MODIFY COLUMN is_anonymous BOOLEAN NOT NULL DEFAULT FALSE`
+    ).catch(() => {});
+  }
+}
+
+async function purgeFreelanceAuthoredReviews() {
+  const [rows] = await pool.query(
+    `SELECT DISTINCT a.cible_id
+     FROM avis a
+     INNER JOIN user_roles ur ON ur.utilisateur_id = a.auteur_id
+     INNER JOIN roles r ON r.id = ur.role_id
+     WHERE r.code = 'freelance'`
+  );
+
+  if (rows.length === 0) {
+    return;
+  }
+
+  await pool.query(
+    `DELETE a
+     FROM avis a
+     INNER JOIN user_roles ur ON ur.utilisateur_id = a.auteur_id
+     INNER JOIN roles r ON r.id = ur.role_id
+     WHERE r.code = 'freelance'`
+  );
+
+  const targetIds = rows.map((row) => Number(row.cible_id)).filter((value) => Number.isFinite(value));
+  for (const targetId of targetIds) {
+    const [statsRows] = await pool.query(
+      `SELECT COALESCE(AVG(note), 0) AS average_note, COUNT(*) AS total_reviews
+       FROM avis
+       WHERE cible_id = ?`,
+      [targetId]
+    );
+
+    await pool.query(
+      `UPDATE freelance_profiles
+       SET note_moyenne = ?, total_avis = ?
+       WHERE utilisateur_id = ?`,
+      [Number(statsRows[0]?.average_note || 0), Number(statsRows[0]?.total_reviews || 0), targetId]
+    );
+  }
 }
 
 async function ensureClientNewsVisibility() {
@@ -209,6 +293,184 @@ async function ensureFreelanceNewsVisibility() {
      ADD COLUMN visible_dans_actualites BOOLEAN NOT NULL DEFAULT TRUE AFTER description`
   );
   await pool.query('UPDATE freelance_profiles SET visible_dans_actualites = TRUE');
+}
+
+async function ensureFreelanceProfileExtras() {
+  const [rows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'freelance_profiles'
+       AND column_name = 'site_web'`
+  );
+
+  if (rows[0].total === 0) {
+    await pool.query(
+      `ALTER TABLE freelance_profiles
+       ADD COLUMN site_web VARCHAR(255) NULL AFTER description`
+    );
+  }
+
+  const [projectRateRows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'freelance_profiles'
+       AND column_name = 'tarif_projet_min'`
+  );
+
+  if (projectRateRows[0].total === 0) {
+    await pool.query(
+      `ALTER TABLE freelance_profiles
+       ADD COLUMN tarif_projet_min DECIMAL(10,2) NULL AFTER tarif_journalier_min`
+    );
+  }
+
+  await pool.query(
+    `UPDATE freelance_profiles
+     SET tarif_projet_min = COALESCE(tarif_projet_min, tarif_horaire_min, tarif_journalier_min, 0)
+     WHERE tarif_type = 'projet' AND tarif_projet_min IS NULL`
+  );
+
+  const [rateTypeRows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'freelance_profiles'
+       AND column_name = 'tarif_type'`
+  );
+
+  if (rateTypeRows[0].total === 0) {
+    await pool.query(
+      `ALTER TABLE freelance_profiles
+       ADD COLUMN tarif_type ENUM('heure', 'jour', 'projet') NOT NULL DEFAULT 'heure' AFTER tarif_journalier_min`
+    );
+  }
+
+  const [availabilityRows] = await pool.query(
+    `SELECT COLUMN_TYPE
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'freelance_profiles'
+       AND column_name = 'disponibilite'`
+  );
+
+  if (availabilityRows.length > 0) {
+    await pool.query(
+      `UPDATE freelance_profiles
+       SET disponibilite = CASE
+         WHEN LOWER(COALESCE(disponibilite, '')) = 'occupe' THEN 'occupe'
+         ELSE 'disponible'
+       END`
+    );
+    if (String(availabilityRows[0].COLUMN_TYPE || '').toLowerCase() !== "enum('disponible','occupe')") {
+      await pool.query(
+        `ALTER TABLE freelance_profiles
+         MODIFY COLUMN disponibilite ENUM('disponible', 'occupe') NOT NULL DEFAULT 'disponible'`
+      );
+    }
+  }
+
+  await pool.query('ALTER TABLE freelance_profiles DROP CHECK chk_freelance_rate').catch(() => {});
+  await pool.query(
+    `ALTER TABLE freelance_profiles
+     ADD CONSTRAINT chk_freelance_rate CHECK (
+       tarif_horaire_min IS NOT NULL OR
+       tarif_journalier_min IS NOT NULL OR
+       tarif_projet_min IS NOT NULL
+     )`
+  ).catch(() => {});
+}
+
+async function ensureUserPhotoColumn() {
+  const [rows] = await pool.query(
+    `SELECT DATA_TYPE
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'users'
+       AND column_name = 'photo_profil_url'`
+  );
+
+  if (rows.length === 0) {
+    await pool.query(
+      `ALTER TABLE users
+       ADD COLUMN photo_profil_url MEDIUMTEXT NULL AFTER date_naissance`
+    );
+    return;
+  }
+
+  if (String(rows[0].DATA_TYPE).toLowerCase() !== 'mediumtext') {
+    await pool.query(
+      `ALTER TABLE users
+       MODIFY COLUMN photo_profil_url MEDIUMTEXT NULL`
+    );
+  }
+}
+
+async function ensureFileIntegrityColumn() {
+  const [rows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'fichiers'
+       AND column_name = 'checksum_sha256'`
+  );
+
+  if (rows[0].total === 0) {
+    await pool.query(
+      `ALTER TABLE fichiers
+       ADD COLUMN checksum_sha256 VARCHAR(64) NULL AFTER taille_octets`
+    );
+  }
+}
+
+async function ensurePortfolioColumns() {
+  const columns = [
+    ['type_projet', 'VARCHAR(100) NULL AFTER titre'],
+    ['domaine', 'VARCHAR(120) NULL AFTER type_projet'],
+    ['periode', 'VARCHAR(120) NULL AFTER domaine'],
+    ['contexte', 'TEXT NULL AFTER periode'],
+    ['mission_detail', 'TEXT NULL AFTER contexte'],
+    ['solution_apportee', 'TEXT NULL AFTER mission_detail'],
+    ['realisation_concrete', 'TEXT NULL AFTER solution_apportee'],
+    ['resultats_impact', 'TEXT NULL AFTER realisation_concrete'],
+    ['outils_competences', 'TEXT NULL AFTER resultats_impact'],
+    ['difficultes_solutions', 'TEXT NULL AFTER outils_competences'],
+    ['preuves_visuelles', 'TEXT NULL AFTER difficultes_solutions'],
+    ['lien_externe', 'VARCHAR(255) NULL AFTER preuves_visuelles'],
+    ['role_precis', 'TEXT NULL AFTER lien_externe'],
+    ['image_url', 'VARCHAR(255) NULL AFTER description'],
+    ['video_url', 'VARCHAR(255) NULL AFTER image_url'],
+    ['updated_at', 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER created_at'],
+  ];
+
+  for (const [columnName, definition] of columns) {
+    const [rows] = await pool.query(
+      `SELECT COUNT(*) AS total
+       FROM information_schema.columns
+       WHERE table_schema = DATABASE()
+         AND table_name = 'portfolio_items'
+         AND column_name = ?`,
+      [columnName]
+    );
+
+    if (Number(rows[0]?.total || 0) === 0) {
+      await pool.query(`ALTER TABLE portfolio_items ADD COLUMN ${columnName} ${definition}`);
+    }
+  }
+
+  await pool.query(
+    `UPDATE portfolio_items
+     SET
+       image_url = COALESCE(image_url, CASE WHEN type_item = 'image' THEN media_url ELSE image_url END),
+       video_url = COALESCE(video_url, CASE WHEN type_item = 'video' THEN media_url ELSE video_url END),
+       media_url = COALESCE(media_url, image_url, video_url)`
+  );
+
+  await pool.query(
+    `UPDATE portfolio_items
+     SET updated_at = COALESCE(updated_at, created_at)`
+  );
 }
 
 async function ensureMissionNewsVisibility() {
@@ -314,7 +576,13 @@ export async function bootstrapDatabase() {
   await ensureDirectReviews();
   await ensureClientNewsVisibility();
   await ensureFreelanceNewsVisibility();
+  await ensureFreelanceProfileExtras();
+  await ensurePortfolioReactionsTable();
+  await ensurePortfolioColumns();
+  await ensureUserPhotoColumn();
+  await ensureFileIntegrityColumn();
   await ensureMissionNewsVisibility();
   await ensurePrimaryAdmin();
+  await purgeFreelanceAuthoredReviews();
   await purgeDeletedConversations();
 }

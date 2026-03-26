@@ -14,6 +14,11 @@ function writeEvent(res, event, payload) {
 }
 
 export const realtimeService = {
+  isUserOnline(userId) {
+    const connections = userStreams.get(Number(userId));
+    return Boolean(connections && connections.size > 0);
+  },
+
   register(userId, res) {
     const connections = getUserConnections(userId);
     connections.add(res);

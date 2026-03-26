@@ -11,6 +11,8 @@ export {
   updateMessage,
   deleteMessage,
   toggleMessageReaction,
+  reportConversation,
   attachMessageFiles,
+  downloadMessageAttachment,
   streamConversationEvents,
 } from './collaboration.controller.js';

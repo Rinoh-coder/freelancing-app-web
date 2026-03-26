@@ -11,13 +11,69 @@ const TOKEN_KEY = 'bridge_token';
 const initialLogin = { email: '', password: '', accountType: 'client' };
 const initialRegister = { fullName: '', email: '', password: '', accountType: 'client' };
 const initialMission = { titre: '', description: '', domaine: '', ville: '', code_postal: '', pays: 'Madagascar', budget: '', date_debut_prevue: '', date_fin_prevue: '', applications_open: true, visible_dans_actualites: true };
-const initialProfile = { fullName: '', telephone: '', bio: '' };
+const initialProfile = { fullName: '', telephone: '', bio: '', photoUrl: '' };
 const initialClientProfile = { nom_affichage: '', entreprise: '', visible_dans_actualites: true };
-const initialFreelanceProfile = { titre_professionnel: '', description: '', disponibilite: '', domaines: '', competences: '', visible_dans_actualites: true };
+const initialFreelanceProfile = { titre_professionnel: '', description: '', disponibilite: 'disponible', domaines: '', competences: '', visible_dans_actualites: true, tarif_horaire_min: '', tarif_journalier_min: '', tarif_projet_min: '', tarif_type: 'heure', site_web: '' };
+const initialPortfolioForm = {
+  type_item: 'mix',
+  titre: '',
+  type_projet: '',
+  domaine: '',
+  date_debut: '',
+  date_fin: '',
+  periode: '',
+  contexte: '',
+  mission_detail: '',
+  solution_apportee: '',
+  realisation_concrete: '',
+  resultats_impact: '',
+  outils_competences: '',
+  difficultes_solutions: '',
+  preuves_visuelles: '',
+  lien_externe: '',
+  role_precis: '',
+  description: '',
+  image_url: '',
+  video_url: '',
+  image_file: null,
+  video_file: null,
+  external_url: '',
+};
+
+function buildPortfolioFormFromItem(item) {
+  const periodValue = String(item?.periode || '').trim();
+  const [startPart = '', endPart = ''] = periodValue.includes(' - ') ? periodValue.split(' - ') : [periodValue, ''];
+
+  return {
+    ...initialPortfolioForm,
+    type_item: item?.type_item || 'mix',
+    titre: item?.titre || '',
+    type_projet: item?.type_projet || '',
+    domaine: item?.domaine || '',
+    date_debut: '',
+    date_fin: '',
+    periode: item?.periode || '',
+    contexte: item?.contexte || '',
+    mission_detail: item?.mission_detail || '',
+    solution_apportee: item?.solution_apportee || '',
+    realisation_concrete: item?.realisation_concrete || '',
+    resultats_impact: item?.resultats_impact || '',
+    outils_competences: item?.outils_competences || '',
+    difficultes_solutions: item?.difficultes_solutions || '',
+    preuves_visuelles: item?.preuves_visuelles || '',
+    lien_externe: item?.lien_externe || item?.external_url || '',
+    role_precis: item?.role_precis || '',
+    image_url: item?.image_url || (item?.type_item === 'image' ? item?.media_url || '' : ''),
+    video_url: item?.video_url || (item?.type_item === 'video' ? item?.media_url || '' : ''),
+    image_file: null,
+    video_file: null,
+    external_url: item?.external_url || item?.lien_externe || '',
+  };
+}
 const initialLocation = { ville: '', adresse: '', code_postal: '', pays: 'Madagascar', ville_publique: true, adresse_publique: false, map_visible: false };
-const initialSearch = { query: '', domain: '', city: '', country: 'Madagascar', minRating: '' };
+const initialSearch = { keyword: '', minRating: '', minEngagement: '', minTarif: '', tarifType: '' };
 const initialMissionSearch = { query: '', domain: '', city: '', country: 'Madagascar', status: '', dateFrom: '' };
-const initialReviewForm = { note: 0, commentaire: '' };
+const initialReviewForm = { note: 0, commentaire: '', is_anonymous: false };
 
 function useBridgeToken() {
   const [token, setToken] = useState(() => window.localStorage.getItem(TOKEN_KEY) || '');
@@ -42,6 +98,16 @@ function buildFullName(nom, prenom) {
   return [prenom, nom].filter(Boolean).join(' ').trim();
 }
 
+function normalizeOptionalNumber(value) {
+  if (value === '' || value === null || value === undefined) return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function formatOptionalRateInput(value) {
+  return Number(value) > 0 ? value : '';
+}
+
 function splitFullName(fullName) {
   const cleaned = String(fullName || '').trim().replace(/\s+/g, ' ');
   if (!cleaned) return { nom: '', prenom: '' };
@@ -63,6 +129,11 @@ function normalizeFreelancer(freelancer) {
     domaines: freelancer.domaines || freelancer.freelanceProfile?.domaines || [],
     competences: freelancer.competences || freelancer.freelanceProfile?.competences || [],
     note_moyenne: freelancer.note_moyenne || freelancer.freelanceProfile?.note_moyenne || 0,
+    engagement_score: freelancer.engagement_score || freelancer.freelanceProfile?.engagement_score || 0,
+    tarif_horaire_min: freelancer.tarif_horaire_min ?? freelancer.freelanceProfile?.tarif_horaire_min ?? null,
+    tarif_journalier_min: freelancer.tarif_journalier_min ?? freelancer.freelanceProfile?.tarif_journalier_min ?? null,
+    tarif_projet_min: freelancer.tarif_projet_min ?? freelancer.freelanceProfile?.tarif_projet_min ?? null,
+    tarif_type: freelancer.tarif_type || freelancer.freelanceProfile?.tarif_type || 'heure',
     location: freelancer.location || { ville: '', pays: 'Madagascar' },
   };
 }
@@ -71,6 +142,7 @@ function normalizeMessage(message) {
   return {
     ...message,
     reactions: message.reactions || [],
+    attachments: message.attachments || [],
     edited: Boolean(message.edited),
     deleted: Boolean(message.deleted),
     seenByOthers: Boolean(message.seenByOthers),
@@ -84,6 +156,7 @@ function buildReviewForm(reviews, currentUserId) {
   return {
     note: fallbackReview ? Number(fallbackReview.note) : 0,
     commentaire: fallbackReview ? fallbackReview.commentaire || '' : '',
+    is_anonymous: fallbackReview ? Boolean(fallbackReview.is_anonymous) : false,
   };
 }
 
@@ -103,20 +176,29 @@ export default function App() {
   const [messages, setMessages] = useState([]);
   const [news, setNews] = useState([]);
   const [view, setView] = useState('news');
+  const [freelanceDashboard, setFreelanceDashboard] = useState(null);
+  const [dashboardPeriod, setDashboardPeriod] = useState('month');
+  const [dashboardSection, setDashboardSection] = useState('overview');
   const [missionForm, setMissionForm] = useState(initialMission);
   const [messageText, setMessageText] = useState('');
   const [profileForm, setProfileForm] = useState(initialProfile);
   const [clientForm, setClientForm] = useState(initialClientProfile);
   const [freelanceForm, setFreelanceForm] = useState(initialFreelanceProfile);
+  const [portfolioForm, setPortfolioForm] = useState(initialPortfolioForm);
+  const [showPortfolioForm, setShowPortfolioForm] = useState(false);
+  const [portfolioEditingItemId, setPortfolioEditingItemId] = useState(null);
   const [search, setSearch] = useState(initialSearch);
   const [missionSearch, setMissionSearch] = useState(initialMissionSearch);
   const [focusedFreelancer, setFocusedFreelancer] = useState(null);
+  const [focusedFreelancerView, setFocusedFreelancerView] = useState('profile');
+  const [portfolioFocusItemId, setPortfolioFocusItemId] = useState(null);
   const [selectedFreelancerReviews, setSelectedFreelancerReviews] = useState([]);
   const [reviewForm, setReviewForm] = useState(initialReviewForm);
   const [followedFreelancers, setFollowedFreelancers] = useState([]);
   const [followedClients, setFollowedClients] = useState([]);
   const [adminUsers, setAdminUsers] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [avatarUploading, setAvatarUploading] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
   const [confirmationState, setConfirmationState] = useState({
@@ -190,7 +272,7 @@ export default function App() {
       setFollowedFreelancers(followResult.freelancers || []);
       setFollowedClients(followResult.clients || []);
       setAdminUsers(adminList);
-      setProfileForm({ fullName: buildFullName(user.nom, user.prenom), telephone: user.telephone || '', bio: user.bio || '' });
+      setProfileForm({ fullName: buildFullName(user.nom, user.prenom), telephone: user.telephone || '', bio: user.bio || '', photoUrl: user.photo_profil_url || '' });
       setClientForm({
         nom_affichage: user.clientProfile?.nom_affichage || '',
         entreprise: user.clientProfile?.entreprise || '',
@@ -199,15 +281,24 @@ export default function App() {
       setFreelanceForm({
         titre_professionnel: user.freelanceProfile?.titre_professionnel || '',
         description: user.freelanceProfile?.description || '',
-        disponibilite: user.freelanceProfile?.disponibilite || '',
+        disponibilite: user.freelanceProfile?.disponibilite || 'disponible',
         visible_dans_actualites: Boolean(user.freelanceProfile?.visible_dans_actualites),
         domaines: (user.freelanceProfile?.domaines || []).join(', '),
         competences: (user.freelanceProfile?.competences || []).join(', '),
+        tarif_horaire_min: formatOptionalRateInput(user.freelanceProfile?.tarif_horaire_min),
+        tarif_journalier_min: formatOptionalRateInput(user.freelanceProfile?.tarif_journalier_min),
+        tarif_projet_min: formatOptionalRateInput(user.freelanceProfile?.tarif_projet_min),
+        tarif_type: user.freelanceProfile?.tarif_type || 'heure',
+        site_web: user.freelanceProfile?.site_web || '',
       });
       setFocusedFreelancer(null);
       setSelectedFreelancerReviews([]);
       setReviewForm(buildReviewForm([], user.id));
       setView(role === 'admin' ? 'admin-dashboard' : 'news');
+      if (role === 'freelance') {
+        const dashboardResult = await api.getMyFreelancerDashboard(activeToken, dashboardPeriod);
+        setFreelanceDashboard(dashboardResult);
+      }
 
       if ((conversationResult.items || []).length > 0) {
         setSelectedConversationId((current) => current || conversationResult.items[0].id);
@@ -222,11 +313,11 @@ export default function App() {
 
   async function refreshFreelancers(activeToken = token, params = search) {
     const query = new URLSearchParams();
-    if (params.query) query.set('query', params.query);
-    if (params.domain) query.set('domain', params.domain);
-    if (params.city) query.set('city', params.city);
-    if (params.country) query.set('country', params.country);
+    if (params.keyword) query.set('keyword', params.keyword);
     if (params.minRating) query.set('minRating', params.minRating);
+    if (params.minEngagement) query.set('minEngagement', params.minEngagement);
+    if (params.minTarif) query.set('minTarif', params.minTarif);
+    if (params.tarifType) query.set('tarifType', params.tarifType);
     const result = await api.listFreelancers(activeToken, query.toString() ? `?${query.toString()}` : '');
     setFreelancers(result.items || []);
   }
@@ -255,6 +346,108 @@ export default function App() {
     const result = await api.listMyFollows(activeToken);
     setFollowedFreelancers(result.freelancers || []);
     setFollowedClients(result.clients || []);
+  }
+
+  async function refreshFreelanceDashboard(activeToken = token, period = dashboardPeriod) {
+    if (!activeToken || workspaceKind !== 'freelance') return;
+    const result = await api.getMyFreelancerDashboard(activeToken, period);
+    setFreelanceDashboard(result);
+  }
+
+  async function refreshCurrentUser(activeToken = token) {
+    if (!activeToken) return null;
+    const user = await api.currentUser(activeToken);
+    setCurrentUser(user);
+    return user;
+  }
+
+  async function handleCreatePortfolioItem(event) {
+    event.preventDefault();
+  if (workspaceKind !== 'freelance') return;
+
+    if (!portfolioForm.image_url && !portfolioForm.image_file && !portfolioForm.external_url && !portfolioForm.lien_externe) {
+      throw new Error("Ajoutez au moins une preuve visuelle ou un lien externe avant d'enregistrer.");
+    }
+    if (!portfolioForm.external_url && !portfolioForm.lien_externe && !portfolioForm.image_url && !portfolioForm.image_file) {
+      throw new Error("Ajoutez un lien de preuve avant d'enregistrer.");
+    }
+
+    let imageUrl = portfolioForm.image_url || '';
+
+    if (portfolioForm.image_file) {
+      const uploadedImage = await api.uploadPortfolioEvidence(token, portfolioForm.image_file);
+      imageUrl = uploadedImage.path || uploadedImage.url || '';
+    }
+
+    const period = [
+      portfolioForm.date_debut ? new Date(portfolioForm.date_debut).toLocaleDateString('fr-FR') : '',
+      portfolioForm.date_fin ? new Date(portfolioForm.date_fin).toLocaleDateString('fr-FR') : '',
+    ].filter(Boolean).join(' - ');
+
+    const proofType = imageUrl ? (portfolioForm.external_url || portfolioForm.lien_externe ? 'mix' : 'image') : 'lien';
+
+    const payload = {
+      ...portfolioForm,
+      type_item: proofType,
+      image_file: undefined,
+      video_file: undefined,
+      video_url: undefined,
+      periode: portfolioForm.periode || period || null,
+      image_url: imageUrl || null,
+      media_url: imageUrl || null,
+      external_url: portfolioForm.external_url || portfolioForm.lien_externe || null,
+      description: portfolioForm.description || null,
+      preuves_visuelles: portfolioForm.preuves_visuelles || null,
+      lien_externe: portfolioForm.lien_externe || null,
+    };
+
+    if (portfolioEditingItemId) {
+      await api.updatePortfolioItem(token, portfolioEditingItemId, payload);
+    } else {
+      await api.createPortfolioItem(token, payload);
+    }
+
+    const user = await refreshCurrentUser();
+    setCurrentUser(user || currentUser);
+    await refreshFreelancers();
+    setPortfolioForm(initialPortfolioForm);
+    setPortfolioEditingItemId(null);
+    setShowPortfolioForm(false);
+    setFeedback(portfolioEditingItemId ? 'Portfolio modifie.' : 'Portfolio ajoute.');
+  }
+
+  function handleEditPortfolioItem(item) {
+    setPortfolioEditingItemId(item.id);
+    setPortfolioForm(buildPortfolioFormFromItem(item));
+    setShowPortfolioForm(true);
+  }
+
+  async function handleTogglePortfolioLike(itemId, ownerId) {
+    if (!itemId) return;
+    await api.togglePortfolioLike(token, itemId);
+    await refreshFreelancers();
+
+    if (Number(ownerId) === Number(currentUser?.id)) {
+      const user = await refreshCurrentUser();
+      setCurrentUser(user || currentUser);
+      return;
+    }
+
+    if (focusedFreelancer && Number(focusedFreelancer.id) === Number(ownerId)) {
+      const detail = await api.getFreelancerById(token, ownerId);
+      setFocusedFreelancer(detail);
+    }
+  }
+
+  function handleOpenPortfolioForm() {
+    setPortfolioEditingItemId(null);
+    setPortfolioForm(initialPortfolioForm);
+    setShowPortfolioForm(true);
+  }
+
+  function handleClosePortfolioForm() {
+    setPortfolioEditingItemId(null);
+    setShowPortfolioForm(false);
   }
 
   function upsertConversation(nextConversation) {
@@ -392,6 +585,33 @@ export default function App() {
   }, [token, workspaceKind, view, allowedNavIds]);
 
   useEffect(() => {
+    if (!token || workspaceKind !== 'freelance' || view !== 'dashboard') return;
+    refreshFreelanceDashboard(token, dashboardPeriod).catch((requestError) => setError(requestError.message));
+  }, [token, workspaceKind, view, dashboardPeriod]);
+
+  useEffect(() => {
+    if (!token || !currentUser) return undefined;
+
+    const refreshSnapshot = () => {
+      refreshCurrentUser(token).catch(() => {});
+      if (workspaceKind === 'freelance') {
+        refreshFreelanceDashboard(token, dashboardPeriod).catch(() => {});
+      }
+    };
+
+    const intervalId = window.setInterval(refreshSnapshot, 60000);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') refreshSnapshot();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [token, currentUser, workspaceKind, dashboardPeriod]);
+
+  useEffect(() => {
     if (!token || !selectedConversationId) return;
 
     api
@@ -506,14 +726,40 @@ export default function App() {
     setView('missions');
   }
 
-  async function handleSendMessage(event) {
-    event.preventDefault();
-    if (!selectedConversationId || !messageText.trim()) return;
-    await api.createMessage(token, { conversation_id: selectedConversationId, contenu: messageText.trim() });
+  async function handleSendMessage({ text = '', files = [] } = {}) {
+    if (!selectedConversationId) return;
+    if (!String(text || '').trim() && (!Array.isArray(files) || files.length === 0)) return;
+
+    const created = await api.createMessage(token, {
+      conversation_id: selectedConversationId,
+      contenu: String(text || '').trim(),
+    });
+
+    if (Array.isArray(files) && files.length > 0) {
+      await api.attachMessageFiles(token, created.id, files);
+    }
+
     setMessageText('');
     const result = await api.listMessages(token, selectedConversationId);
     setMessages((result.items || []).map(normalizeMessage));
     await refreshConversations();
+  }
+
+  async function handleDownloadMessageAttachment(fileId, filename) {
+    const { blob, filename: resolvedFilename } = await api.downloadMessageAttachment(token, fileId);
+    const objectUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = filename || resolvedFilename || `attachment-${fileId}`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => window.URL.revokeObjectURL(objectUrl), 1000);
+  }
+
+  async function handlePreviewMessageAttachment(fileId) {
+    const { blob } = await api.downloadMessageAttachment(token, fileId);
+    return window.URL.createObjectURL(blob);
   }
 
   async function handleEditMessage(messageId, contenu) {
@@ -539,6 +785,24 @@ export default function App() {
     if (!confirmed) return;
     await api.deleteConversation(token, conversationId);
     removeConversationLocally(conversationId);
+    await refreshCurrentUser();
+  }
+
+  async function handleReportConversation(conversationId, description) {
+    const cleanedDescription = String(description || '').trim();
+    if (cleanedDescription.length < 10) {
+      setError('La raison du signalement doit contenir au moins 10 caracteres.');
+      return null;
+    }
+
+    try {
+      const report = await api.reportConversation(token, conversationId, { description: cleanedDescription });
+      setFeedback('Signalement envoye a l admin.');
+      return report;
+    } catch (requestError) {
+      setError(requestError.message);
+      return null;
+    }
   }
 
   async function handleReactMessage(messageId, emoji) {
@@ -555,32 +819,72 @@ export default function App() {
       titre: `Discussion avec ${name}`,
       participants: [userId],
     });
+    await refreshCurrentUser();
     await refreshConversations();
     setSelectedConversationId(created.id);
     setView('messages');
   }
 
   async function handleViewFreelancerProfile(userId) {
+    if (Number(userId) === Number(currentUser?.id)) {
+      setFocusedFreelancer(null);
+      setFocusedFreelancerView('profile');
+      setPortfolioFocusItemId(null);
+      setSelectedFreelancerReviews([]);
+      setReviewForm(buildReviewForm([], currentUser?.id));
+      setView('profile');
+      return;
+    }
     const [detail, reviews] = await Promise.all([
       api.getFreelancerById(token, userId),
       api.listUserReviews(token, userId),
     ]);
     setFocusedFreelancer(detail);
+    setFocusedFreelancerView('profile');
+    setPortfolioFocusItemId(null);
     setSelectedFreelancerReviews(reviews.items || []);
     setReviewForm(buildReviewForm(reviews.items || [], currentUser?.id));
+    setView('search');
+  }
+
+  async function handleViewPortfolio(userId, portfolioItemId = null) {
+    if (Number(userId) === Number(currentUser?.id)) {
+      setFocusedFreelancer(null);
+      setFocusedFreelancerView('profile');
+      setPortfolioFocusItemId(portfolioItemId || null);
+      setView('portfolio');
+      return;
+    }
+
+    if (!focusedFreelancer || Number(focusedFreelancer.id) !== Number(userId)) {
+      const detail = await api.getFreelancerById(token, userId);
+      setFocusedFreelancer(detail);
+    }
+
+    setFocusedFreelancerView('portfolio');
+    setPortfolioFocusItemId(portfolioItemId || null);
+    setView('search');
+  }
+
+  function handleCloseFreelancerProfileSelection() {
+    setFocusedFreelancer(null);
+    setFocusedFreelancerView('profile');
+    setPortfolioFocusItemId(null);
+    setSelectedFreelancerReviews([]);
+    setReviewForm(buildReviewForm([], currentUser?.id));
     setView('search');
   }
 
   async function handleToggleFollow(freelancer) {
     if (!freelancer?.id) return;
     await api.toggleMyFollow(token, Number(freelancer.id));
-    await refreshFollows();
+    await Promise.all([refreshFollows(), refreshCurrentUser()]);
   }
 
   async function handleToggleFollowClient(client) {
     if (!client?.id) return;
     await api.toggleMyFollow(token, Number(client.id));
-    await refreshFollows();
+    await Promise.all([refreshFollows(), refreshCurrentUser()]);
   }
 
   async function handleContactClient(userId, displayName) {
@@ -593,6 +897,7 @@ export default function App() {
       titre: `Discussion avec ${displayName || 'Client'}`,
       participants: [userId],
     });
+    await refreshCurrentUser();
     await refreshConversations();
     setSelectedConversationId(created.id);
     setView('messages');
@@ -624,6 +929,7 @@ export default function App() {
       participants: participantIds,
     });
 
+    await refreshCurrentUser();
     await refreshConversations();
     setSelectedConversationId(created.id);
     setView('messages');
@@ -692,6 +998,7 @@ export default function App() {
       await api.updateReview(token, existingFocusedReview.id, {
         note: Number(reviewForm.note),
         commentaire: reviewForm.commentaire,
+        is_anonymous: Boolean(reviewForm.is_anonymous),
       });
       setFeedback('Note modifiee avec succes.');
     } else {
@@ -699,6 +1006,7 @@ export default function App() {
         cible_id: focusedFreelancer.id,
         note: Number(reviewForm.note),
         commentaire: reviewForm.commentaire,
+        is_anonymous: Boolean(reviewForm.is_anonymous),
       });
       setFeedback('Note enregistree avec succes.');
     }
@@ -707,12 +1015,39 @@ export default function App() {
     await handleViewFreelancerProfile(focusedFreelancer.id);
   }
 
+  async function handleUploadAvatar(file) {
+    if (!file) return;
+    setError('');
+    setAvatarUploading(true);
+    try {
+      const result = await api.uploadAvatar(token, file);
+      const photoValue = result?.path || result?.url || '';
+      if (photoValue) {
+        const user = result?.user || await api.currentUser(token);
+        setCurrentUser(user);
+        setProfileForm((current) => ({ ...current, photoUrl: user.photo_profil_url || photoValue }));
+        await Promise.all([
+          refreshFreelancers(),
+          refreshMissions(),
+          refreshConversations(),
+          refreshFollows(),
+        ]);
+        setFeedback('Photo de profil mise a jour.');
+      }
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setAvatarUploading(false);
+    }
+  }
+
   async function handleUpdateProfile(event) {
     event.preventDefault();
     await api.updateUser(token, {
       ...splitFullName(profileForm.fullName),
       telephone: profileForm.telephone,
       bio: profileForm.bio,
+      photo_profil_url: profileForm.photoUrl || currentUser?.photo_profil_url || null,
     });
     const nextLocation = await api.updateLocation(token, { ...location, map_visible: false });
     if (workspaceKind === 'client') {
@@ -734,6 +1069,8 @@ export default function App() {
       entreprise: user.clientProfile?.entreprise || '',
       visible_dans_actualites: Boolean(user.clientProfile?.visible_dans_actualites),
     });
+    setProfileForm({ fullName: buildFullName(user.nom, user.prenom), telephone: user.telephone || '', bio: user.bio || '', photoUrl: user.photo_profil_url || '' });
+    await Promise.all([refreshFreelancers(), refreshConversations(), refreshFollows(), refreshMissions()]);
     setFeedback('Profil general mis a jour.');
   }
 
@@ -745,6 +1082,7 @@ export default function App() {
       ...splitFullName(profileForm.fullName),
       telephone: profileForm.telephone,
       bio: profileForm.bio,
+      photo_profil_url: profileForm.photoUrl || currentUser?.photo_profil_url || null,
     });
     const nextLocation = await api.updateLocation(token, { ...location, map_visible: false });
     setLocation(nextLocation);
@@ -753,6 +1091,11 @@ export default function App() {
       description: freelanceForm.description,
       disponibilite: freelanceForm.disponibilite,
       visible_dans_actualites: freelanceForm.visible_dans_actualites,
+      tarif_horaire_min: normalizeOptionalNumber(freelanceForm.tarif_horaire_min),
+      tarif_journalier_min: normalizeOptionalNumber(freelanceForm.tarif_journalier_min),
+      tarif_projet_min: normalizeOptionalNumber(freelanceForm.tarif_projet_min),
+      tarif_type: freelanceForm.tarif_type,
+      site_web: freelanceForm.site_web || null,
     });
     const domaines = splitCsv(freelanceForm.domaines);
     const competences = splitCsv(freelanceForm.competences);
@@ -760,17 +1103,22 @@ export default function App() {
     if (competences.length > 0) await api.addFreelanceSkills(token, competences);
     const user = await api.currentUser(token);
     setCurrentUser(user);
-    setProfileForm({ fullName: buildFullName(user.nom, user.prenom), telephone: user.telephone || '', bio: user.bio || '' });
+    setProfileForm({ fullName: buildFullName(user.nom, user.prenom), telephone: user.telephone || '', bio: user.bio || '', photoUrl: user.photo_profil_url || '' });
+    await Promise.all([refreshFreelancers(), refreshConversations(), refreshFollows(), refreshMissions()]);
     setFreelanceForm({
       titre_professionnel: user.freelanceProfile?.titre_professionnel || '',
       description: user.freelanceProfile?.description || '',
-      disponibilite: user.freelanceProfile?.disponibilite || '',
+      disponibilite: user.freelanceProfile?.disponibilite || 'disponible',
       visible_dans_actualites: Boolean(user.freelanceProfile?.visible_dans_actualites),
       domaines: (user.freelanceProfile?.domaines || []).join(', '),
       competences: (user.freelanceProfile?.competences || []).join(', '),
+      tarif_horaire_min: formatOptionalRateInput(user.freelanceProfile?.tarif_horaire_min),
+      tarif_journalier_min: formatOptionalRateInput(user.freelanceProfile?.tarif_journalier_min),
+      tarif_projet_min: formatOptionalRateInput(user.freelanceProfile?.tarif_projet_min),
+      tarif_type: user.freelanceProfile?.tarif_type || 'heure',
+      site_web: user.freelanceProfile?.site_web || '',
     });
     await refreshFreelancers();
-    setFeedback('Profil freelance mis a jour.');
   }
 
   async function handleUpdateMissionVisibility(missionId, visible) {
@@ -836,16 +1184,40 @@ export default function App() {
         setClientForm={setClientForm}
         freelanceForm={freelanceForm}
         setFreelanceForm={setFreelanceForm}
+        portfolioForm={portfolioForm}
+        setPortfolioForm={setPortfolioForm}
+        showPortfolioForm={showPortfolioForm}
+        setShowPortfolioForm={setShowPortfolioForm}
+        portfolioEditingItemId={portfolioEditingItemId}
+        handleCreatePortfolioItem={handleCreatePortfolioItem}
+        handleEditPortfolioItem={handleEditPortfolioItem}
+        handleTogglePortfolioLike={handleTogglePortfolioLike}
+        portfolioFocusItemId={portfolioFocusItemId}
+        handleOpenPortfolioForm={handleOpenPortfolioForm}
+        handleClosePortfolioForm={handleClosePortfolioForm}
+        handleUploadAvatar={handleUploadAvatar}
+        avatarUploading={avatarUploading}
+        freelanceDashboard={freelanceDashboard}
+        dashboardPeriod={dashboardPeriod}
+        setDashboardPeriod={setDashboardPeriod}
+        dashboardSection={dashboardSection}
+        setDashboardSection={setDashboardSection}
+        refreshFreelanceDashboard={refreshFreelanceDashboard}
         setLocation={setLocation}
         handleCreateMission={handleCreateMission}
         handleSendMessage={handleSendMessage}
+        handleDownloadMessageAttachment={handleDownloadMessageAttachment}
+        handlePreviewMessageAttachment={handlePreviewMessageAttachment}
         handleEditMessage={handleEditMessage}
         handleDeleteMessage={handleDeleteMessage}
         handleDeleteConversation={handleDeleteConversation}
+        handleReportConversation={handleReportConversation}
         handleReactMessage={handleReactMessage}
         handleContactFreelancer={handleContactFreelancer}
         handleContactClient={handleContactClient}
         handleViewFreelancerProfile={handleViewFreelancerProfile}
+        handleViewPortfolio={handleViewPortfolio}
+        handleCloseFreelancerProfileSelection={handleCloseFreelancerProfileSelection}
         handleToggleFollow={handleToggleFollow}
         handleToggleFollowClient={handleToggleFollowClient}
         handleSaveReview={handleSaveReview}
@@ -864,6 +1236,8 @@ export default function App() {
         refreshFreelancers={refreshFreelancers}
         refreshMissions={refreshMissions}
         focusedFreelancer={focusedFreelancer}
+        focusedFreelancerView={focusedFreelancerView}
+        setFocusedFreelancerView={setFocusedFreelancerView}
         selectedFreelancerReviews={selectedFreelancerReviews}
         reviewForm={reviewForm}
         setReviewForm={setReviewForm}
@@ -873,7 +1247,6 @@ export default function App() {
         news={news}
       >
         {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
-        {feedback ? <p className="text-sm font-semibold text-emerald-700">{feedback}</p> : null}
       </AppWorkspace>
 
       <ConfirmDialog

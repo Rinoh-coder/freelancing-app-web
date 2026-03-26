@@ -5,8 +5,10 @@ import {
   createPortfolioItem,
   deletePortfolioItem,
   getFreelancerById,
+  getMyFreelancerDashboard,
   listFreelancers,
   listFreelancersOnMap,
+  togglePortfolioReaction,
   updateMyFreelancerProfile,
   updatePortfolioItem,
 } from '../controllers/freelance.controller.js';
@@ -21,6 +23,8 @@ export const freelanceRouter = Router();
 freelanceRouter.use(requireAuth);
 freelanceRouter.get('/', asyncHandler(listFreelancers));
 freelanceRouter.get('/map', asyncHandler(listFreelancersOnMap));
+freelanceRouter.get('/me/dashboard', requireRoles('freelance'), asyncHandler(getMyFreelancerDashboard));
+freelanceRouter.post('/portfolio/:itemId/reactions', asyncHandler(togglePortfolioReaction));
 freelanceRouter.get('/:id', asyncHandler(getFreelancerById));
 freelanceRouter.put('/me', requireRoles('freelance'), validateBody(freelancerSchemas.updateProfile), asyncHandler(updateMyFreelancerProfile));
 freelanceRouter.post('/me/domains', requireRoles('freelance'), validateBody(freelancerSchemas.domains), asyncHandler(addFreelancerDomains));

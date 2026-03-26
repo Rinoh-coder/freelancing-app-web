@@ -4,6 +4,8 @@ import { MissionsView } from '../app/MissionsView.jsx';
 import { MessagesView } from '../app/MessagesView.jsx';
 import { ProfileView } from '../app/ProfileView.jsx';
 import { NewsView } from '../app/NewsView.jsx';
+import { FreelanceDashboardView } from '../app/FreelanceDashboardView.jsx';
+import { PortfolioView } from '../app/PortfolioView.jsx';
 import { FollowingView } from './FollowingView.jsx';
 import { AdminDashboardView, AdminUsersView } from './AdminViews.jsx';
 import { ADMIN_NAV_ITEMS, CLIENT_NAV_ITEMS, FREELANCE_NAV_ITEMS } from './workspaceNav.jsx';
@@ -36,16 +38,32 @@ export function AppWorkspace(props) {
     setClientForm,
     freelanceForm,
     setFreelanceForm,
+    portfolioForm,
+    setPortfolioForm,
+    showPortfolioForm,
+    setShowPortfolioForm,
+    portfolioEditingItemId,
+    portfolioFocusItemId,
+    handleCreatePortfolioItem,
+    handleEditPortfolioItem,
+    handleTogglePortfolioLike,
+    handleOpenPortfolioForm,
+    handleClosePortfolioForm,
     setLocation,
     handleCreateMission,
     handleSendMessage,
+    handleDownloadMessageAttachment,
+    handlePreviewMessageAttachment,
     handleEditMessage,
     handleDeleteMessage,
     handleDeleteConversation,
+    handleReportConversation,
     handleReactMessage,
     handleContactFreelancer,
     handleContactClient,
     handleViewFreelancerProfile,
+    handleViewPortfolio,
+    handleCloseFreelancerProfileSelection,
     handleToggleFollow,
     handleToggleFollowClient,
     handleSaveReview,
@@ -57,6 +75,14 @@ export function AppWorkspace(props) {
     handleApplyToMission,
     handleListMissionApplications,
     handleUpdateApplicationStatus,
+    handleUploadAvatar,
+    avatarUploading,
+    freelanceDashboard,
+    dashboardPeriod,
+    setDashboardPeriod,
+    dashboardSection,
+    setDashboardSection,
+    refreshFreelanceDashboard,
     search,
     setSearch,
     missionSearch,
@@ -64,6 +90,9 @@ export function AppWorkspace(props) {
     refreshFreelancers,
     refreshMissions,
     focusedFreelancer,
+    focusedFreelancerView,
+    setFocusedFreelancerView,
+    setFocusedFreelancer,
     selectedFreelancerReviews,
     reviewForm,
     setReviewForm,
@@ -83,12 +112,14 @@ export function AppWorkspace(props) {
   const headerTitle =
     view === 'admin-dashboard' ? 'Administration' :
     view === 'admin-users' ? 'Utilisateurs' :
+    view === 'dashboard' ? 'Tableau de bord' :
+    view === 'portfolio' ? 'Portfolio' :
     view === 'search' ? 'Recherche' :
     view === 'missions' ? 'Missions' :
     view === 'messages' ? 'Messages' :
     view === 'following' ? 'Profils suivis' :
     view === 'profile' ? 'Profil' :
-    'Actualites';
+    'Accueil';
 
   const isAdmin = workspaceKind === 'admin';
 
@@ -105,6 +136,35 @@ export function AppWorkspace(props) {
       unreadMessageCount={unreadMessageCount}
     >
       {children}
+      {!isAdmin && view === 'dashboard' ? (
+        <FreelanceDashboardView
+          currentUser={currentUser}
+          dashboard={freelanceDashboard}
+          dashboardPeriod={dashboardPeriod}
+          setDashboardPeriod={setDashboardPeriod}
+          dashboardSection={dashboardSection}
+          setDashboardSection={setDashboardSection}
+          onRefreshDashboard={refreshFreelanceDashboard}
+          loading={loading}
+        />
+      ) : null}
+      {!isAdmin && view === 'portfolio' ? (
+        <PortfolioView
+          currentUser={currentUser}
+          portfolioOwner={focusedFreelancer}
+          portfolioForm={portfolioForm}
+          setPortfolioForm={setPortfolioForm}
+          showPortfolioForm={showPortfolioForm}
+          setShowPortfolioForm={setShowPortfolioForm}
+          portfolioEditingItemId={portfolioEditingItemId}
+          portfolioFocusItemId={portfolioFocusItemId}
+          handleCreatePortfolioItem={handleCreatePortfolioItem}
+          handleEditPortfolioItem={handleEditPortfolioItem}
+          handleTogglePortfolioLike={handleTogglePortfolioLike}
+          handleOpenPortfolioForm={handleOpenPortfolioForm}
+          handleClosePortfolioForm={handleClosePortfolioForm}
+        />
+      ) : null}
       {!isAdmin && view === 'news' ? (
         <NewsView
           news={news}
@@ -122,6 +182,8 @@ export function AppWorkspace(props) {
           followedClients={followedClients}
           handleApplyToMission={handleApplyToMission}
           setView={setView}
+          handleViewPortfolio={handleViewPortfolio}
+          handleTogglePortfolioLike={handleTogglePortfolioLike}
         />
       ) : null}
       {!isAdmin && view === 'search' ? (
@@ -139,6 +201,10 @@ export function AppWorkspace(props) {
           handleContactFreelancer={handleContactFreelancer}
           handleApplyToMission={handleApplyToMission}
           focusedFreelancer={focusedFreelancer}
+          focusedFreelancerView={focusedFreelancerView}
+          setFocusedFreelancerView={setFocusedFreelancerView}
+          setFocusedFreelancer={setFocusedFreelancer}
+          handleCloseFreelancerProfileSelection={handleCloseFreelancerProfileSelection}
           selectedFreelancerReviews={selectedFreelancerReviews}
           reviewForm={reviewForm}
           setReviewForm={setReviewForm}
@@ -146,6 +212,9 @@ export function AppWorkspace(props) {
           handleSaveReview={handleSaveReview}
           followedFreelancers={followedFreelancers}
           handleToggleFollow={handleToggleFollow}
+          handleViewPortfolio={handleViewPortfolio}
+          handleTogglePortfolioLike={handleTogglePortfolioLike}
+          portfolioFocusItemId={portfolioFocusItemId}
         />
       ) : null}
       {!isAdmin && view === 'missions' ? (
@@ -176,16 +245,21 @@ export function AppWorkspace(props) {
           messageText={messageText}
           setMessageText={setMessageText}
           handleSendMessage={handleSendMessage}
+          handleDownloadMessageAttachment={handleDownloadMessageAttachment}
+          handlePreviewMessageAttachment={handlePreviewMessageAttachment}
           handleEditMessage={handleEditMessage}
           handleDeleteMessage={handleDeleteMessage}
           handleDeleteConversation={handleDeleteConversation}
+          handleReportConversation={handleReportConversation}
           handleReactMessage={handleReactMessage}
+          handleViewFreelancerProfile={handleViewFreelancerProfile}
         />
       ) : null}
       {!isAdmin && view === 'following' ? (
         <FollowingView
           followedFreelancers={followedFreelancers}
           followedClients={followedClients}
+          currentUser={currentUser}
           handleContactFreelancer={handleContactFreelancer}
           handleContactClient={handleContactClient}
           handleViewFreelancerProfile={handleViewFreelancerProfile}
@@ -206,6 +280,8 @@ export function AppWorkspace(props) {
           freelanceForm={freelanceForm}
           setFreelanceForm={setFreelanceForm}
           handleUpdateFreelanceProfile={handleUpdateFreelanceProfile}
+          handleUploadAvatar={handleUploadAvatar}
+          avatarUploading={avatarUploading}
           variant={workspaceKind === 'freelance' ? 'freelance' : 'client'}
         />
       ) : null}

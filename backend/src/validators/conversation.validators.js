@@ -7,12 +7,15 @@ export const conversationSchemas = {
   },
   createMessage: {
     conversation_id: { required: true, type: 'number' },
-    contenu: { required: true, type: 'string', minLength: 1 },
+    contenu: { required: false, type: 'string' },
   },
   updateMessage: {
     contenu: { required: true, type: 'string', minLength: 1 },
   },
   reactToMessage: {
     emoji: { required: true, type: 'string', minLength: 1 },
+  },
+  reportConversation: {
+    description: { required: true, type: 'string', minLength: 10 },
   },
 };

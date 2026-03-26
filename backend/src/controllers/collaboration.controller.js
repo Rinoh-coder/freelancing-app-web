@@ -2,6 +2,8 @@ import { sendCreated, sendSuccess } from '../utils/responses.js';
 import { missionService, conversationService } from '../services/collaboration.service.js';
 import { authService } from '../services/auth.service.js';
 import { realtimeService } from '../services/realtime.service.js';
+import { getAttachmentDownloadInfo } from '../services/message-files.service.js';
+import fs from 'fs';
 
 export const listMissions = async (req, res) => sendSuccess(res, { message: 'Missions retrieved successfully', data: await missionService.list(req.query) });
 export const getMissionById = async (req, res) => sendSuccess(res, { message: 'Mission retrieved successfully', data: await missionService.getById(req.params.id) });
@@ -21,11 +23,20 @@ export const addConversationParticipant = async (req, res) => sendCreated(res, {
 export const removeConversationParticipant = async (req, res) => sendSuccess(res, { message: 'Conversation participant removed successfully', data: await conversationService.removeParticipant(req.auth.userId, req.params.id, req.params.userId) });
 export const listConversationMessages = async (req, res) => sendSuccess(res, { message: 'Conversation messages retrieved successfully', data: await conversationService.listMessages(req.auth.userId, req.params.id) });
 export const createMessage = async (req, res) => sendCreated(res, { message: 'Message created successfully', data: await conversationService.createMessage(req.auth.userId, req.body) });
-export const attachMessageFiles = async (req, res) => sendCreated(res, { message: 'Message files attached successfully', data: await conversationService.attachFiles(req.auth.userId, req.params.id, req.body.files || []) });
+export const attachMessageFiles = async (req, res) => sendCreated(res, { message: 'Message files attached successfully', data: await conversationService.attachFiles(req.auth.userId, req.params.id, req.files || []) });
 export const markConversationRead = async (req, res) => sendSuccess(res, { message: 'Conversation marked as read', data: await conversationService.markAsRead(req.auth.userId, req.params.id) });
 export const updateMessage = async (req, res) => sendSuccess(res, { message: 'Message updated successfully', data: await conversationService.updateMessage(req.auth.userId, req.params.id, req.body.contenu) });
 export const deleteMessage = async (req, res) => sendSuccess(res, { message: 'Message deleted successfully', data: await conversationService.deleteMessage(req.auth.userId, req.params.id) });
 export const toggleMessageReaction = async (req, res) => sendSuccess(res, { message: 'Message reaction updated successfully', data: await conversationService.toggleReaction(req.auth.userId, req.params.id, req.body.emoji) });
+export const reportConversation = async (req, res) => sendCreated(res, { message: 'Conversation reported successfully', data: await conversationService.reportConversation(req.auth.userId, req.params.id, req.body.description) });
+
+export const downloadMessageAttachment = async (req, res) => {
+  const attachment = await getAttachmentDownloadInfo(req.auth.userId, req.params.fileId);
+  res.setHeader('Content-Type', attachment.mime_type || 'application/octet-stream');
+  res.setHeader('Content-Disposition', `attachment; filename="${String(attachment.nom_original || 'attachment').replace(/"/g, '')}"`);
+  res.setHeader('Content-Length', String(attachment.taille_octets || 0));
+  fs.createReadStream(attachment.filePath).pipe(res);
+};
 
 export async function streamConversationEvents(req, res) {
   const token = req.query.token || '';

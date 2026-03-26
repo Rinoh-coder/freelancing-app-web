@@ -1,7 +1,7 @@
-import { BookmarkIcon, BriefcaseIcon, HomeIcon, MessageIcon, SearchIcon, UserIcon } from '../../components/ui/icons.jsx';
+import { BookmarkIcon, BriefcaseIcon, ChartIcon, HomeIcon, MessageIcon, PlusIcon, SearchIcon, UserIcon } from '../../components/ui/icons.jsx';
 
 export const CLIENT_NAV_ITEMS = [
-  { id: 'news', label: 'Actualites', icon: HomeIcon },
+  { id: 'news', label: 'Accueil', icon: HomeIcon },
   { id: 'search', label: 'Recherche', icon: SearchIcon },
   { id: 'missions', label: 'Missions', icon: BriefcaseIcon },
   { id: 'messages', label: 'Messages', icon: MessageIcon },
@@ -10,7 +10,9 @@ export const CLIENT_NAV_ITEMS = [
 ];
 
 export const FREELANCE_NAV_ITEMS = [
-  { id: 'news', label: 'Actualites', icon: HomeIcon },
+  { id: 'news', label: 'Accueil', icon: HomeIcon },
+  { id: 'dashboard', label: 'Dashboard', icon: ChartIcon },
+  { id: 'portfolio', label: 'Portfolio', icon: PlusIcon },
   { id: 'search', label: 'Recherche', icon: SearchIcon },
   { id: 'missions', label: 'Missions', icon: BriefcaseIcon },
   { id: 'messages', label: 'Messages', icon: MessageIcon },

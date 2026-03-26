@@ -56,8 +56,8 @@ export const authService = {
       await pool.query('INSERT INTO client_profiles (utilisateur_id) VALUES (?)', [userId]);
     } else {
       await pool.query(
-        `INSERT INTO freelance_profiles (utilisateur_id, titre_professionnel, description, tarif_horaire_min, tarif_journalier_min, disponibilite)
-         VALUES (?, NULL, ?, 0, 0, NULL)`,
+        `INSERT INTO freelance_profiles (utilisateur_id, titre_professionnel, description, tarif_horaire_min, tarif_journalier_min, tarif_projet_min, tarif_type, disponibilite)
+         VALUES (?, NULL, ?, 0, 0, 0, 'heure', 'disponible')`,
         [userId, 'Profil a completer depuis votre espace freelance.']
       );
     }

@@ -18,6 +18,6 @@ export const updateReview = async (req, res) => {
 export const listUserReviews = async (req, res) => {
   return sendSuccess(res, {
     message: 'User reviews retrieved successfully',
-    data: await reviewService.listForUser(Number(req.params.id)),
+    data: await reviewService.listForUser(Number(req.params.id), req.auth),
   });
 };

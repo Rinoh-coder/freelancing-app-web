@@ -86,6 +86,15 @@ export function SparkIcon(props) {
   );
 }
 
+export function FireIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M12.5 3.5c.5 2.2-.2 3.8-1.5 5.2-1.2 1.3-2.4 2.4-2.4 4.5 0 2.4 1.8 4.3 4.4 4.3 2.9 0 5-2.2 5-5.2 0-3.3-2.1-5.9-3.6-8.8-.6 1.6-1.4 2.9-2 4" />
+      <path d="M8.5 14.2c.5 2.7 2.3 4.3 4.9 4.3" />
+    </svg>
+  );
+}
+
 export function PencilIcon(props) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" {...props}>
@@ -187,6 +196,15 @@ export function AlertTriangleIcon(props) {
   );
 }
 
+export function FlagIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M6 20V4" />
+      <path d="M6 5.5c2.1-1 4.3-1 6.4 0s4.3 1 6.4 0V13c-2.1 1-4.3 1-6.4 0s-4.3-1-6.4 0" />
+    </svg>
+  );
+}
+
 export function LogoutIcon(props) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -264,6 +282,115 @@ export function ScrollIcon(props) {
       <path d="M10 10h7" />
       <path d="M10 13h6" />
       <path d="M10 16h5" />
+    </svg>
+  );
+}
+
+export function ChartIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M4 19.5h16" />
+      <path d="M7 15.5v-4" />
+      <path d="M12 15.5v-8" />
+      <path d="M17 15.5v-6" />
+    </svg>
+  );
+}
+
+export function ClockIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5v5l3 2" />
+    </svg>
+  );
+}
+
+export function TrendingIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="m4 16 6-6 4 4 6-8" />
+      <path d="M15 6h5v5" />
+    </svg>
+  );
+}
+
+export function LinkIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M10 7h-1.6a4 4 0 0 0 0 8H10" />
+      <path d="M14 17h1.6a4 4 0 0 0 0-8H14" />
+      <path d="M8 12h8" />
+    </svg>
+  );
+}
+
+export function PaperclipIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M8.5 12.5 15.7 5.3a3.5 3.5 0 0 1 4.9 4.9l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.4-8.4" />
+    </svg>
+  );
+}
+
+export function FileIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M7 3.8h6.5L18 8.3V20H7a2 2 0 0 1-2-2V5.8a2 2 0 0 1 2-2Z" />
+      <path d="M13.5 3.8V8.3H18" />
+      <path d="M9 12h6" />
+      <path d="M9 15h6" />
+    </svg>
+  );
+}
+
+export function DownloadIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M12 4.5v10" />
+      <path d="m8 11.5 4 4 4-4" />
+      <path d="M5 19.5h14" />
+    </svg>
+  );
+}
+
+export function MicIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <rect x="9" y="4.5" width="6" height="10.5" rx="3" />
+      <path d="M6.5 12a5.5 5.5 0 0 0 11 0" />
+      <path d="M12 15v4.5" />
+      <path d="M9.5 20.5h5" />
+    </svg>
+  );
+}
+
+export function StopIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+      <rect x="6.5" y="6.5" width="11" height="11" rx="2.5" />
+    </svg>
+  );
+}
+
+export function CoinIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <ellipse cx="12" cy="6.5" rx="6.5" ry="3.2" />
+      <path d="M5.5 6.5v6.7c0 1.8 2.9 3.2 6.5 3.2s6.5-1.4 6.5-3.2V6.5" />
+      <path d="M5.5 10.2c0 1.8 2.9 3.2 6.5 3.2s6.5-1.4 6.5-3.2" />
+    </svg>
+  );
+}
+
+export function ScaleIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M12 4v16" />
+      <path d="M7 7h10" />
+      <path d="M6 7 3.5 12.5a3 3 0 0 0 5 0L6 7Z" />
+      <path d="M18 7l2.5 5.5a3 3 0 0 1-5 0L18 7Z" />
+      <path d="M9 20h6" />
     </svg>
   );
 }

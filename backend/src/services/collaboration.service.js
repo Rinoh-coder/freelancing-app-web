@@ -1,6 +1,11 @@
 import { pool } from '../config/db.js';
 import { badRequest, forbidden, notFound } from '../utils/errors.js';
 import { realtimeService } from './realtime.service.js';
+import {
+  attachFilesToMessage,
+  removeAttachmentsForMessage,
+  listAttachmentsForMessage,
+} from './message-files.service.js';
 
 async function missionDto(missionId) {
   const [rows] = await pool.query(
@@ -137,7 +142,65 @@ async function getConversationParticipantIds(conversationId) {
 
 async function buildConversationSummary(userId, conversationId) {
   const [rows] = await pool.query(
-    `SELECT c.id, c.type_conversation, c.titre, c.mission_id,
+    `SELECT c.id, c.type_conversation, c.titre,
+            CASE
+              WHEN c.type_conversation = 'directe' THEN COALESCE(
+                (
+                  SELECT CONCAT_WS(' ', u2.prenom, u2.nom)
+                  FROM conversation_participants cp2
+                  INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
+                  WHERE cp2.conversation_id = c.id
+                    AND cp2.utilisateur_id <> ?
+                    AND cp2.deleted_at IS NULL
+                  ORDER BY cp2.id ASC
+                  LIMIT 1
+                ),
+                c.titre,
+                'Conversation privee'
+              )
+              ELSE c.titre
+            END AS display_titre,
+            CASE
+              WHEN c.type_conversation = 'directe' THEN (
+                SELECT u2.photo_profil_url
+                FROM conversation_participants cp2
+                INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
+                WHERE cp2.conversation_id = c.id
+                  AND cp2.utilisateur_id <> ?
+                  AND cp2.deleted_at IS NULL
+                ORDER BY cp2.id ASC
+                LIMIT 1
+              )
+              ELSE NULL
+            END AS display_avatar_url,
+            CASE
+              WHEN c.type_conversation = 'directe' THEN (
+                SELECT u2.id
+                FROM conversation_participants cp2
+                INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
+                WHERE cp2.conversation_id = c.id
+                  AND cp2.utilisateur_id <> ?
+                  AND cp2.deleted_at IS NULL
+                ORDER BY cp2.id ASC
+                LIMIT 1
+              )
+              ELSE NULL
+            END AS other_user_id,
+            CASE
+              WHEN c.type_conversation = 'directe' THEN (
+                SELECT r.code
+                FROM conversation_participants cp2
+                INNER JOIN user_roles ur2 ON ur2.utilisateur_id = cp2.utilisateur_id
+                INNER JOIN roles r ON r.id = ur2.role_id
+                WHERE cp2.conversation_id = c.id
+                  AND cp2.utilisateur_id <> ?
+                  AND cp2.deleted_at IS NULL
+                ORDER BY cp2.id ASC
+                LIMIT 1
+              )
+              ELSE NULL
+            END AS other_role_code,
+            c.mission_id,
             c.updated_at AS updated_at,
             lm.contenu AS last_content,
             lm.created_at AS last_created_at,
@@ -167,7 +230,7 @@ async function buildConversationSummary(userId, conversationId) {
        AND c.id = ?
        AND c.deleted_at IS NULL
      GROUP BY c.id, c.type_conversation, c.titre, c.mission_id, c.updated_at, lm.contenu, lm.created_at`,
-    [userId, userId, conversationId]
+    [userId, userId, userId, userId, userId, userId, conversationId]
   );
 
   if (rows.length === 0) {
@@ -176,12 +239,16 @@ async function buildConversationSummary(userId, conversationId) {
 
   const row = rows[0];
 
-  return {
-    id: row.id,
-    type_conversation: row.type_conversation,
-    titre: row.titre,
-    mission_id: row.mission_id,
-    updated_at: row.updated_at,
+    return {
+      id: row.id,
+      type_conversation: row.type_conversation,
+      titre: row.display_titre || row.titre,
+      avatar_url: row.display_avatar_url || null,
+      mission_id: row.mission_id,
+      updated_at: row.updated_at,
+      other_user_id: row.other_user_id ? Number(row.other_user_id) : null,
+      other_role_code: row.other_role_code || null,
+      other_online: row.other_user_id ? realtimeService.isUserOnline(Number(row.other_user_id)) : false,
     lastMessage: row.last_content ? { contenu: row.last_content, created_at: row.last_created_at } : null,
     unreadCount: Number(row.unreadCount || 0),
     blocked: Boolean(row.blocked),
@@ -236,7 +303,7 @@ async function buildMessageSeenState(messageId) {
 async function buildMessageDto(messageId, viewerUserId) {
   const [rows] = await pool.query(
     `SELECT m.id, m.conversation_id, m.contenu, m.created_at, m.updated_at, m.deleted_at,
-            u.id AS author_id, u.nom AS author_nom, u.prenom AS author_prenom
+            u.id AS author_id, u.nom AS author_nom, u.prenom AS author_prenom, u.photo_profil_url AS author_photo_profil_url
      FROM messages m
      INNER JOIN users u ON u.id = m.expediteur_id
      WHERE m.id = ?`,
@@ -248,6 +315,7 @@ async function buildMessageDto(messageId, viewerUserId) {
   const row = rows[0];
   const reactions = await buildReactionSummary(messageId, viewerUserId);
   const seenState = await buildMessageSeenState(messageId);
+  const attachments = await listAttachmentsForMessage(messageId, viewerUserId);
   const deleted = Boolean(row.deleted_at);
 
   return {
@@ -259,6 +327,8 @@ async function buildMessageDto(messageId, viewerUserId) {
     deleted,
     deletedAt: row.deleted_at,
     reactions,
+    attachments,
+    hasAttachments: attachments.length > 0,
     seenByOthers: seenState.seenByOthers,
     seenCount: seenState.seenCount,
     recipientCount: seenState.recipientCount,
@@ -266,6 +336,7 @@ async function buildMessageDto(messageId, viewerUserId) {
       id: row.author_id,
       nom: row.author_nom,
       prenom: row.author_prenom,
+      photo_profil_url: row.author_photo_profil_url || null,
     },
   };
 }
@@ -573,7 +644,63 @@ export const conversationService = {
 
     if (adminRoleRows.length > 0) {
       const [rows] = await pool.query(
-        `SELECT c.id, c.type_conversation, c.titre, c.mission_id,
+        `SELECT c.id, c.type_conversation, c.titre,
+                CASE
+                  WHEN c.type_conversation = 'directe' THEN COALESCE(
+                    (
+                      SELECT CONCAT_WS(' ', u2.prenom, u2.nom)
+                      FROM conversation_participants cp2
+                      INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
+                      WHERE cp2.conversation_id = c.id
+                        AND cp2.deleted_at IS NULL
+                      ORDER BY cp2.id ASC
+                      LIMIT 1
+                    ),
+                    c.titre,
+                    'Conversation privee'
+                  )
+                  ELSE c.titre
+                END AS display_titre,
+                CASE
+                  WHEN c.type_conversation = 'directe' THEN (
+                    SELECT u2.photo_profil_url
+                    FROM conversation_participants cp2
+                    INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
+                    WHERE cp2.conversation_id = c.id
+                      AND cp2.deleted_at IS NULL
+                    ORDER BY cp2.id ASC
+                    LIMIT 1
+                  )
+                  ELSE NULL
+                END AS display_avatar_url,
+              CASE
+                WHEN c.type_conversation = 'directe' THEN (
+                  SELECT u2.id
+                  FROM conversation_participants cp2
+                  INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
+                  WHERE cp2.conversation_id = c.id
+                    AND cp2.utilisateur_id <> ?
+                    AND cp2.deleted_at IS NULL
+                  ORDER BY cp2.id ASC
+                  LIMIT 1
+                )
+                ELSE NULL
+                END AS other_user_id,
+                CASE
+                  WHEN c.type_conversation = 'directe' THEN (
+                    SELECT r.code
+                    FROM conversation_participants cp2
+                    INNER JOIN user_roles ur2 ON ur2.utilisateur_id = cp2.utilisateur_id
+                    INNER JOIN roles r ON r.id = ur2.role_id
+                    WHERE cp2.conversation_id = c.id
+                      AND cp2.utilisateur_id <> ?
+                      AND cp2.deleted_at IS NULL
+                    ORDER BY cp2.id ASC
+                    LIMIT 1
+                  )
+                  ELSE NULL
+                END AS other_role_code,
+                c.mission_id,
                 c.updated_at AS updated_at,
                 m.contenu AS last_content,
                 m.created_at AS last_created_at
@@ -589,7 +716,11 @@ export const conversationService = {
         items: rows.map((row) => ({
           id: row.id,
           type_conversation: row.type_conversation,
-          titre: row.titre,
+          titre: row.display_titre || row.titre,
+          avatar_url: row.display_avatar_url || null,
+          other_user_id: row.other_user_id ? Number(row.other_user_id) : null,
+          other_role_code: row.other_role_code || null,
+          other_online: row.other_user_id ? realtimeService.isUserOnline(Number(row.other_user_id)) : false,
           mission_id: row.mission_id,
           updated_at: row.updated_at,
           lastMessage: row.last_content ? { contenu: row.last_content, created_at: row.last_created_at } : null,
@@ -600,7 +731,51 @@ export const conversationService = {
     }
 
     const [rows] = await pool.query(
-      `SELECT c.id, c.type_conversation, c.titre, c.mission_id,
+      `SELECT c.id, c.type_conversation, c.titre,
+              CASE
+                WHEN c.type_conversation = 'directe' THEN COALESCE(
+                  (
+                    SELECT CONCAT_WS(' ', u2.prenom, u2.nom)
+                    FROM conversation_participants cp2
+                    INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
+                    WHERE cp2.conversation_id = c.id
+                      AND cp2.utilisateur_id <> ?
+                      AND cp2.deleted_at IS NULL
+                    ORDER BY cp2.id ASC
+                    LIMIT 1
+                  ),
+                  c.titre,
+                  'Conversation privee'
+                )
+                ELSE c.titre
+              END AS display_titre,
+              CASE
+                WHEN c.type_conversation = 'directe' THEN (
+                  SELECT u2.photo_profil_url
+                  FROM conversation_participants cp2
+                  INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
+                  WHERE cp2.conversation_id = c.id
+                    AND cp2.utilisateur_id <> ?
+                    AND cp2.deleted_at IS NULL
+                  ORDER BY cp2.id ASC
+                  LIMIT 1
+                )
+                ELSE NULL
+              END AS display_avatar_url,
+              CASE
+                WHEN c.type_conversation = 'directe' THEN (
+                  SELECT u2.id
+                  FROM conversation_participants cp2
+                  INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
+                  WHERE cp2.conversation_id = c.id
+                    AND cp2.utilisateur_id <> ?
+                    AND cp2.deleted_at IS NULL
+                  ORDER BY cp2.id ASC
+                  LIMIT 1
+                )
+                ELSE NULL
+              END AS other_user_id,
+              c.mission_id,
               c.updated_at AS updated_at,
               m.contenu AS last_content,
               m.created_at AS last_created_at,
@@ -626,14 +801,17 @@ export const conversationService = {
          AND c.deleted_at IS NULL
        GROUP BY c.id, c.type_conversation, c.titre, c.mission_id, c.updated_at, m.contenu, m.created_at
        ORDER BY c.updated_at DESC, c.id DESC`,
-      [userId, userId]
+      [userId, userId, userId, userId, userId, userId]
     );
 
     return {
       items: rows.map((row) => ({
         id: row.id,
         type_conversation: row.type_conversation,
-        titre: row.titre,
+        titre: row.display_titre || row.titre,
+        avatar_url: row.display_avatar_url || null,
+        other_user_id: row.other_user_id ? Number(row.other_user_id) : null,
+        other_online: row.other_user_id ? realtimeService.isUserOnline(Number(row.other_user_id)) : false,
         mission_id: row.mission_id,
         updated_at: row.updated_at,
         lastMessage: row.last_content ? { contenu: row.last_content, created_at: row.last_created_at } : null,
@@ -756,9 +934,79 @@ export const conversationService = {
 
   async getById(userId, conversationId) {
     await ensureConversationAccess(conversationId, userId);
-    const [rows] = await pool.query('SELECT id, type_conversation, titre, mission_id FROM conversations WHERE id = ?', [conversationId]);
+    const [rows] = await pool.query(
+      `SELECT c.id, c.type_conversation, c.titre,
+              CASE
+                WHEN c.type_conversation = 'directe' THEN COALESCE(
+                  (
+                    SELECT CONCAT_WS(' ', u2.prenom, u2.nom)
+                    FROM conversation_participants cp2
+                    INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
+                    WHERE cp2.conversation_id = c.id
+                      AND cp2.utilisateur_id <> ?
+                      AND cp2.deleted_at IS NULL
+                    ORDER BY cp2.id ASC
+                    LIMIT 1
+                  ),
+                  c.titre,
+                  'Conversation privee'
+                  )
+                ELSE c.titre
+              END AS display_titre,
+              CASE
+                WHEN c.type_conversation = 'directe' THEN (
+                  SELECT u2.photo_profil_url
+                  FROM conversation_participants cp2
+                  INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
+                  WHERE cp2.conversation_id = c.id
+                    AND cp2.utilisateur_id <> ?
+                    AND cp2.deleted_at IS NULL
+                  ORDER BY cp2.id ASC
+                  LIMIT 1
+                )
+                ELSE NULL
+              END AS display_avatar_url,
+              CASE
+                WHEN c.type_conversation = 'directe' THEN (
+                  SELECT r.code
+                  FROM conversation_participants cp2
+                  INNER JOIN user_roles ur2 ON ur2.utilisateur_id = cp2.utilisateur_id
+                  INNER JOIN roles r ON r.id = ur2.role_id
+                  WHERE cp2.conversation_id = c.id
+                    AND cp2.utilisateur_id <> ?
+                    AND cp2.deleted_at IS NULL
+                  ORDER BY cp2.id ASC
+                  LIMIT 1
+                )
+                ELSE NULL
+              END AS other_role_code,
+              c.mission_id
+       FROM conversations c
+       WHERE c.id = ?`,
+      [userId, userId, userId, conversationId]
+    );
     if (rows.length === 0) throw notFound('Conversation not found');
-    return rows[0];
+    const row = rows[0];
+    const [participantRows] = await pool.query(
+      `SELECT u.id
+       FROM conversation_participants cp
+       INNER JOIN users u ON u.id = cp.utilisateur_id
+       WHERE cp.conversation_id = ?
+         AND cp.utilisateur_id <> ?
+         AND cp.deleted_at IS NULL
+       ORDER BY cp.id ASC
+       LIMIT 1`,
+      [conversationId, userId]
+    );
+    const otherUserId = participantRows[0]?.id ? Number(participantRows[0].id) : null;
+    return {
+      ...row,
+      titre: row.display_titre || row.titre,
+      avatar_url: row.display_avatar_url || null,
+      other_user_id: otherUserId,
+      other_role_code: row.other_role_code || null,
+      other_online: otherUserId ? realtimeService.isUserOnline(otherUserId) : false,
+    };
   },
 
   async deleteConversation(userId, conversationId) {
@@ -773,6 +1021,46 @@ export const conversationService = {
       id: normalizedConversationId,
       deleted: true,
     };
+  },
+
+  async reportConversation(userId, conversationId, description) {
+    const normalizedConversationId = Number(conversationId);
+    await ensureConversationAccess(normalizedConversationId, userId);
+
+    const reason = 'Signalement de discussion';
+    const cleanedDescription = String(description || '').trim();
+    if (cleanedDescription.length < 10) {
+      throw badRequest('Report reason must be at least 10 characters');
+    }
+
+    const [result] = await pool.query(
+      `INSERT INTO signalements (auteur_id, cible_type, cible_id, raison, description, statut)
+       VALUES (?, 'conversation', ?, ?, ?, 'ouvert')`,
+      [userId, normalizedConversationId, reason, cleanedDescription]
+    );
+
+    const [adminRows] = await pool.query(
+      `SELECT ur.utilisateur_id AS admin_id
+       FROM user_roles ur
+       INNER JOIN roles r ON r.id = ur.role_id
+       WHERE r.code = 'admin'`
+    );
+
+    const payload = {
+      id: Number(result.insertId),
+      cible_type: 'conversation',
+      cible_id: normalizedConversationId,
+      raison: reason,
+      description: cleanedDescription,
+      auteur_id: Number(userId),
+      statut: 'ouvert',
+    };
+
+    for (const row of adminRows) {
+      realtimeService.publishToUser(Number(row.admin_id), 'report_created', payload);
+    }
+
+    return payload;
   },
 
   async addParticipant(userId, conversationId, participantId) {
@@ -814,7 +1102,7 @@ export const conversationService = {
     const [result] = await pool.query(
       `INSERT INTO messages (conversation_id, expediteur_id, contenu)
        VALUES (?, ?, ?)`,
-      [payload.conversation_id, userId, payload.contenu]
+      [payload.conversation_id, userId, payload.contenu || '']
     );
     await pool.query('UPDATE conversations SET updated_at = NOW() WHERE id = ?', [payload.conversation_id]);
     await pool.query(
@@ -838,8 +1126,15 @@ export const conversationService = {
     return message;
   },
 
-  async attachFiles(_userId, messageId, files) {
-    return { messageId: Number(messageId), files };
+  async attachFiles(userId, messageId, files) {
+    const attachments = await attachFilesToMessage(Number(messageId), Number(userId), files);
+    await publishMessageUpdate(Number(messageId));
+    const context = await getMessageContext(Number(messageId));
+    await publishConversationUpdate(Number(context.conversation_id));
+    return {
+      messageId: Number(messageId),
+      attachments,
+    };
   },
 
   async markAsRead(userId, conversationId) {
@@ -886,6 +1181,7 @@ export const conversationService = {
       [messageId]
     );
     await pool.query('DELETE FROM message_reactions WHERE message_id = ?', [messageId]);
+    await removeAttachmentsForMessage(Number(messageId));
 
     await publishMessageUpdate(Number(messageId));
     await publishConversationUpdate(Number(context.conversation_id));

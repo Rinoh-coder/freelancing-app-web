@@ -95,7 +95,7 @@ function SidebarNav({
 }
 
 const DEFAULT_NAV_ITEMS = [
-  { id: 'news', label: 'Actualites', icon: HomeIcon },
+  { id: 'news', label: 'Accueil', icon: HomeIcon },
   { id: 'search', label: 'Recherche', icon: SearchIcon },
   { id: 'missions', label: 'Missions', icon: BriefcaseIcon },
   { id: 'messages', label: 'Messages', icon: MessageIcon },

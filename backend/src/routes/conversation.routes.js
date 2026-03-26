@@ -1,4 +1,7 @@
 import { Router } from 'express';
+import path from 'path';
+import fs from 'fs';
+import multer from 'multer';
 import {
   addConversationParticipant,
   attachMessageFiles,
@@ -6,6 +9,7 @@ import {
   deleteConversation,
   createMessage,
   deleteMessage,
+  downloadMessageAttachment,
   getConversationById,
   listConversationMessages,
   listConversations,
@@ -13,6 +17,7 @@ import {
   removeConversationParticipant,
   streamConversationEvents,
   toggleMessageReaction,
+  reportConversation,
   updateMessage,
 } from '../controllers/conversation.controller.js';
 import { requireAuth } from '../middlewares/require-auth.js';
@@ -22,6 +27,22 @@ import { conversationSchemas } from '../validators/conversation.validators.js';
 
 export const conversationRouter = Router();
 export const messageRouter = Router();
+
+const messageFilesDir = path.join(process.cwd(), 'private_uploads', 'message-files');
+fs.mkdirSync(messageFilesDir, { recursive: true });
+
+const messageUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, messageFilesDir),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname || '') || '';
+      const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}${ext}`;
+      cb(null, safeName);
+    },
+  }),
+  // Large temporary ceiling while we transition to true P2P signaling.
+  limits: { fileSize: 1024 * 1024 * 1024 },
+});
 
 conversationRouter.get('/stream', asyncHandler(streamConversationEvents));
 conversationRouter.use(requireAuth);
@@ -35,9 +56,11 @@ conversationRouter.post('/:id/participants', validateBody(conversationSchemas.ad
 conversationRouter.delete('/:id/participants/:userId', asyncHandler(removeConversationParticipant));
 conversationRouter.get('/:id/messages', asyncHandler(listConversationMessages));
 conversationRouter.post('/:id/read', asyncHandler(markConversationRead));
+conversationRouter.post('/:id/report', validateBody(conversationSchemas.reportConversation), asyncHandler(reportConversation));
 
 messageRouter.post('/', validateBody(conversationSchemas.createMessage), asyncHandler(createMessage));
 messageRouter.put('/:id', validateBody(conversationSchemas.updateMessage), asyncHandler(updateMessage));
 messageRouter.delete('/:id', asyncHandler(deleteMessage));
 messageRouter.post('/:id/reactions', validateBody(conversationSchemas.reactToMessage), asyncHandler(toggleMessageReaction));
-messageRouter.post('/:id/files', asyncHandler(attachMessageFiles));
+messageRouter.post('/:id/files', messageUpload.array('files', 5), asyncHandler(attachMessageFiles));
+messageRouter.get('/attachments/:fileId', asyncHandler(downloadMessageAttachment));

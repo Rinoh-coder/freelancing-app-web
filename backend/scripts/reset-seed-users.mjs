@@ -228,10 +228,11 @@ async function main() {
              description,
              tarif_horaire_min,
              tarif_journalier_min,
+             tarif_type,
              disponibilite
            )
-           VALUES (?, ?, ?, ?, ?, ?)`,
-          [userId, user.title, user.description, 60000 + userId * 2000, 180000 + userId * 5000, 'Disponible']
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          [userId, user.title, user.description, 60000 + userId * 2000, 180000 + userId * 5000, 'heure', 'disponible']
         );
 
         const freelanceProfileId = Number(profileResult.insertId);
