@@ -204,6 +204,8 @@ export default function App() {
   const [adminClients, setAdminClients] = useState([]);
   const [adminMissions, setAdminMissions] = useState([]);
   const [adminConversations, setAdminConversations] = useState([]);
+  const [adminStats, setAdminStats] = useState(null);
+  const [adminFocus, setAdminFocus] = useState(null);
   const [loading, setLoading] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -302,6 +304,7 @@ export default function App() {
       setFocusedFreelancer(null);
       setSelectedFreelancerReviews([]);
       setReviewForm(buildReviewForm([], user.id));
+      setAdminFocus(null);
       setView(role === 'admin' ? 'admin-dashboard' : 'news');
       if (role === 'freelance') {
         const dashboardResult = await api.getMyFreelancerDashboard(activeToken, dashboardPeriod);
@@ -364,20 +367,88 @@ export default function App() {
   async function refreshAdminData(activeToken = token) {
     if (!activeToken) return;
     try {
-      const [usersRes, freelancersRes, clientsRes, missionsRes, convRes] = await Promise.all([
+      const [usersRes, freelancersRes, clientsRes, missionsRes, convRes, statsRes] = await Promise.all([
         api.adminListUsers(activeToken),
         api.adminListFreelancers(activeToken),
         api.adminListClients(activeToken),
         api.adminListMissions(activeToken),
         api.adminListConversations(activeToken),
+        api.adminGetStats(activeToken),
       ]);
       setAdminUsers(usersRes.items || []);
       setAdminFreelancers(freelancersRes.items || []);
       setAdminClients(clientsRes.items || []);
       setAdminMissions(missionsRes.items || []);
       setAdminConversations(convRes.items || []);
+      setAdminStats(statsRes || null);
     } catch (err) {
       console.error('Admin data refresh failed', err);
+    }
+  }
+
+  async function handleAdminSetStatus(userId, statut) {
+    try {
+      await api.adminUpdateUserStatus(token, userId, statut);
+      await refreshAdminData();
+      setFeedback(`Statut mis à jour (${statut}).`);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleAdminDeleteUser(userId) {
+    try {
+      await api.adminDeleteUser(token, userId);
+      await refreshAdminData();
+      setFeedback('Profil supprimé.');
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleAdminOpenFreelancer(userId) {
+    try {
+      const detail = await api.adminGetFreelancer(token, userId);
+      setAdminFocus({ kind: 'freelancer', data: detail });
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleAdminOpenClient(userId) {
+    try {
+      const detail = await api.adminGetClient(token, userId);
+      setAdminFocus({ kind: 'client', data: detail });
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleAdminOpenMission(missionId) {
+    try {
+      const detail = await api.adminGetMission(token, missionId);
+      setAdminFocus({ kind: 'mission', data: detail });
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleAdminOpenConversationDetail(conversationId) {
+    try {
+      const detail = await api.adminGetConversation(token, conversationId);
+      setAdminFocus({ kind: 'conversation', data: detail });
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleAdminDeleteMission(missionId) {
+    try {
+      await api.adminDeleteMission(token, missionId);
+      await refreshAdminData();
+      setFeedback('Mission supprimee.');
+    } catch (err) {
+      setError(err.message);
     }
   }
 
@@ -756,6 +827,7 @@ export default function App() {
     setSession(null);
     setAdminUsers([]);
     setAdminLoginForm(initialAdminLogin);
+    setAdminFocus(null);
     setFollowedFreelancers([]);
     setFollowedClients([]);
   }
@@ -1213,6 +1285,8 @@ export default function App() {
         adminClients={adminClients}
         adminMissions={adminMissions}
         adminConversations={adminConversations}
+        adminStats={adminStats}
+        adminFocus={adminFocus}
         currentUser={currentUser}
         session={session}
         location={location}
@@ -1302,6 +1376,14 @@ export default function App() {
         news={news}
         refreshAdminData={refreshAdminData}
         onAdminOpenConversation={handleAdminOpenConversation}
+        adminOpenFreelancer={handleAdminOpenFreelancer}
+        adminOpenClient={handleAdminOpenClient}
+        adminOpenMission={handleAdminOpenMission}
+        adminOpenConversationDetail={handleAdminOpenConversationDetail}
+        adminCloseFocus={() => setAdminFocus(null)}
+        adminSetStatus={handleAdminSetStatus}
+        adminDeleteUser={handleAdminDeleteUser}
+        adminDeleteMission={handleAdminDeleteMission}
       >
         {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
       </AppWorkspace>

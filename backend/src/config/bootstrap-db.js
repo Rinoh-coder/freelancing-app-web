@@ -407,6 +407,47 @@ async function ensureUserPhotoColumn() {
   }
 }
 
+async function ensureUserArchiveColumns() {
+  const [statusRows] = await pool.query(
+    `SELECT COLUMN_TYPE
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'users'
+       AND column_name = 'statut_compte'`
+  );
+
+  if (statusRows.length > 0 && String(statusRows[0].COLUMN_TYPE || '').toLowerCase() !== "enum('actif','suspendu','archive')") {
+    await pool.query(
+      `ALTER TABLE users
+       MODIFY COLUMN statut_compte ENUM('actif', 'suspendu', 'archive') NOT NULL DEFAULT 'actif'`
+    );
+  }
+
+  const [archivedRows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'users'
+       AND column_name = 'archived_at'`
+  );
+
+  if (archivedRows[0].total === 0) {
+    await pool.query(
+      `ALTER TABLE users
+       ADD COLUMN archived_at TIMESTAMP NULL AFTER updated_at`
+    );
+  }
+}
+
+async function purgeArchivedUsers() {
+  await pool.query(
+    `DELETE FROM users
+     WHERE statut_compte = 'archive'
+       AND archived_at IS NOT NULL
+       AND archived_at < (NOW() - INTERVAL 30 DAY)`
+  );
+}
+
 async function ensureFileIntegrityColumn() {
   const [rows] = await pool.query(
     `SELECT COUNT(*) AS total
@@ -607,10 +648,12 @@ export async function bootstrapDatabase() {
   await ensurePortfolioReactionsTable();
   await ensurePortfolioColumns();
   await ensureUserPhotoColumn();
+  await ensureUserArchiveColumns();
   await ensureFileIntegrityColumn();
   await ensureMissionNewsVisibility();
   await ensureRefreshTokensTable();
   await ensurePrimaryAdmin();
   await purgeFreelanceAuthoredReviews();
   await purgeDeletedConversations();
+  await purgeArchivedUsers();
 }

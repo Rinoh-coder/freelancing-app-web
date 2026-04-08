@@ -186,6 +186,10 @@ export const authService = {
       await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [newHash, rows[0].id]);
     }
 
+    if (rows[0].statut_compte === 'archive') {
+      throw unauthorized('Compte archive');
+    }
+
     if (rows[0].statut_compte !== 'actif') {
       throw unauthorized('Compte suspendu');
     }

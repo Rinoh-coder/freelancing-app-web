@@ -394,3 +394,32 @@ export function ScaleIcon(props) {
     </svg>
   );
 }
+
+export function LockIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <rect x="5.5" y="10" width="13" height="9" rx="2" />
+      <path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3" />
+      <path d="M12 14.5v2" />
+    </svg>
+  );
+}
+
+export function UnlockIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <rect x="5.5" y="10" width="13" height="9" rx="2" />
+      <path d="M15.5 10V8a3.5 3.5 0 0 0-6.9 0" />
+      <path d="M12 14.5v2" />
+    </svg>
+  );
+}
+
+export function RestoreIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M5 12a7 7 0 1 1 2.1 5" />
+      <path d="M5 8v4h4" />
+    </svg>
+  );
+}

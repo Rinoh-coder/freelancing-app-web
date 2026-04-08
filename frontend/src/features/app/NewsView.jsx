@@ -14,7 +14,7 @@ function formatUserName(person) {
 
 function excerpt(value, maxLength = 50) {
   const normalized = String(value || '').replace(/\s+/g, ' ').trim();
-  if (!normalized) return 'Non renseigne';
+  if (!normalized) return 'Nonn renseigne';
   if (normalized.length <= maxLength) return normalized;
   return `${normalized.slice(0, maxLength).trimEnd()}...`;
 }
@@ -138,22 +138,22 @@ function FreelancerCard({ freelancer, currentUserId, handleContactFreelancer, ha
           <p className="mt-1 text-sm text-slate-500">{freelancer.titre_professionnel}</p>
           </div>
         </div>
-        <StatChip icon={<StarIcon className="h-3.5 w-3.5 text-blue-500" />} label="Note" value={`${freelancer.note_moyenne || 0}/5`} tone="blue" />
+        <StatChip icon={<StarIcon className="h-3.5 w-3.5 text-blue-500" />} label="Nonte" value={`${freelancer.note_moyenne || 0}/5`} tone="blue" />
         <EngagementChip score={freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0} />
       </div>
       <p className="mt-4 text-sm leading-6 text-slate-600">{freelancer.description}</p>
       <div className="mt-4 grid gap-2 text-sm text-slate-700">
         <p className="inline-flex items-center gap-2">
           <SparkIcon className="h-4 w-4 text-blue-600" />
-          <span className="font-semibold text-slate-900">Domaines :</span> {domainsPreview || 'Non renseigne'}
+          <span className="font-semibold text-slate-900">Domainees :</span> {domainsPreview || 'Nonn renseigne'}
         </p>
         <p className="inline-flex items-center gap-2">
           <CheckIcon className="h-4 w-4 text-emerald-600" />
-          <span className="font-semibold text-slate-900">Competences :</span> {skillsPreview || 'Non renseigne'}
+          <span className="font-semibold text-slate-900">Competences :</span> {skillsPreview || 'Nonn renseigne'}
         </p>
         <p className="inline-flex items-center gap-2">
           <CoinIcon className="h-4 w-4 text-amber-600" />
-          <span className="font-semibold text-slate-900">Tarif min :</span> {rateValue > 0 ? `${rateValue} Ar / ${ratePeriodLabel}` : 'Non renseigne'}
+          <span className="font-semibold text-slate-900">Tarif min :</span> {rateValue > 0 ? `${rateValue} Ar / ${ratePeriodLabel}` : 'Nonn renseigne'}
         </p>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -274,7 +274,7 @@ function PortfolioNewsCard({ item, owner, handleViewPortfolio, handleTogglePortf
       <div className="grid gap-3 px-4 py-4 sm:px-5">
         <div className="flex flex-wrap gap-2 text-xs text-slate-600">
           {item.periode ? <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-semibold">Periode: {item.periode}</span> : null}
-          {item.domaine ? <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-semibold">Domaine: {item.domaine}</span> : null}
+          {item.domaine ? <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-semibold">Domainee: {item.domaine}</span> : null}
         </div>
         <div className="grid gap-1 text-xs text-slate-600">
           <p><span className="font-semibold text-slate-800">Contexte:</span> {excerpt(item.contexte, 50)}</p>
@@ -309,7 +309,7 @@ function PortfolioNewsCard({ item, owner, handleViewPortfolio, handleTogglePortf
   );
 }
 
-function MissionCard({ mission, setView, currentUser, workspaceKind, handleApplyToMission }) {
+function MissionCard({ mission, setView, currentUser, workspaceKind, handleApplyToMission, handleOuvrirMission }) {
   return (
     <Panel className="relative overflow-hidden border-rose-300/90 bg-[linear-gradient(145deg,rgba(255,241,242,0.96),rgba(255,255,255,0.98))] shadow-sm">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(244,63,94,0.14),transparent_40%)]" />
@@ -328,9 +328,9 @@ function MissionCard({ mission, setView, currentUser, workspaceKind, handleApply
               {mission.statut}
             </span>
             {workspaceKind === 'freelance' &&
-            mission.statut === 'ouverte' &&
-            Number(mission.owner?.id) !== Number(currentUser?.id) &&
-            !(mission.participants || []).some((participant) => Number(participant.id) === Number(currentUser?.id)) ? (
+              mission.statut === 'ouverte' &&
+              Number(mission.owner?.id) !== Number(currentUser?.id) &&
+              !(mission.participants || []).some((participant) => Number(participant.id) === Number(currentUser?.id)) ? (
               <IconButton
                 type="button"
                 title="Candidater"
@@ -343,6 +343,17 @@ function MissionCard({ mission, setView, currentUser, workspaceKind, handleApply
                 <SendIcon className="h-4.5 w-4.5" />
               </IconButton>
             ) : null}
+            {workspaceKind === 'admin' ? (
+              <IconButton
+                type="button"
+                title="Voir la mission"
+                aria-label="Voir la mission"
+                tone="neutral"
+                onClick={() => handleOuvrirMission?.(mission.id) || setView('missions')}
+              >
+                <EyeIcon className="h-4.5 w-4.5" />
+              </IconButton>
+            ) : null}
           </div>
         </div>
       </div>
@@ -350,7 +361,7 @@ function MissionCard({ mission, setView, currentUser, workspaceKind, handleApply
       <div className="relative p-5">
         <p className="text-sm leading-6 text-slate-700">{mission.description}</p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <StatChip icon={<BriefcaseIcon className="h-3.5 w-3.5" />} label="Domaine" value={mission.domaine || 'N/A'} tone="rose" />
+          <StatChip icon={<BriefcaseIcon className="h-3.5 w-3.5" />} label="Domainee" value={mission.domaine || 'N/A'} tone="rose" />
           <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Zone" value={mission.ville || mission.pays || 'Madagascar'} tone="rose" />
         </div>
         <div className="mt-4 text-sm text-slate-700">
@@ -367,12 +378,12 @@ function MissionCard({ mission, setView, currentUser, workspaceKind, handleApply
   );
 }
 
-export function NewsView({ news = [], freelancers, clients = [], missions, currentUser, workspaceKind, handleContactFreelancer, handleContactClient, handleViewFreelancerProfile, handleToggleFollow, handleToggleFollowClient, followedFreelancers, followedClients = [], handleApplyToMission, handleViewPortfolio, handleTogglePortfolioLike, setView }) {
-  const visibleFreelancers = freelancers.filter((item) => item.visible_dans_actualites);
-  const allFreelancers = Array.isArray(freelancers) ? freelancers : [];
+export function NewsView({ news = [], freelancers, clients = [], missions, currentUser, workspaceKind, handleContactFreelancer, handleContactClient, handleViewFreelancerProfile, handleToggleFollow, handleToggleFollowClient, followedFreelances, followedClients = [], handleApplyToMission, handleViewPortfolio, handleTogglePortfolioLike, handleOuvrirMission, setView }) {
+  const visibleFreelances = freelancers.filter((item) => item.visible_dans_actualites);
+  const allFreelances = Array.isArray(freelancers) ? freelancers : [];
   const visibleMissions = missions.filter((item) => item.visible_dans_actualites);
   const portfolioOwners = [
-    ...allFreelancers,
+    ...allFreelances,
     ...(currentUser?.freelanceProfile
       ? [{
           ...currentUser,
@@ -402,9 +413,9 @@ export function NewsView({ news = [], freelancers, clients = [], missions, curre
   for (const article of news) feedItems.push({ type: 'news', data: article });
   for (const entry of portfolioItems) feedItems.push({ type: 'portfolio', data: entry });
 
-  const maxLength = Math.max(visibleFreelancers.length, clients.length, visibleMissions.length);
+  const maxLength = Math.max(visibleFreelances.length, clients.length, visibleMissions.length);
   for (let index = 0; index < maxLength; index += 1) {
-    if (visibleFreelancers[index]) feedItems.push({ type: 'freelancer', data: visibleFreelancers[index] });
+    if (visibleFreelances[index]) feedItems.push({ type: 'freelancer', data: visibleFreelances[index] });
     if (clients[index]) feedItems.push({ type: 'client', data: clients[index] });
     if (visibleMissions[index]) feedItems.push({ type: 'mission', data: visibleMissions[index] });
   }
@@ -438,7 +449,7 @@ export function NewsView({ news = [], freelancers, clients = [], missions, curre
                 handleViewFreelancerProfile={handleViewFreelancerProfile}
                 handleToggleFollow={handleToggleFollow}
                 workspaceKind={workspaceKind}
-                isFollowed={followedFreelancers.some((followed) => followed.id === item.data.id)}
+                isFollowed={followedFreelances.some((followed) => followed.id === item.data.id)}
               />
             );
           }
@@ -462,6 +473,7 @@ export function NewsView({ news = [], freelancers, clients = [], missions, curre
               currentUser={currentUser}
               workspaceKind={workspaceKind}
               handleApplyToMission={handleApplyToMission}
+              handleOuvrirMission={handleOuvrirMission}
             />
           );
         }) : <EmptyState title="Aucun contenu" text="Aucune actualite, profil ou mission a afficher." />}

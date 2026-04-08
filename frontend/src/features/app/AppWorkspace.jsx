@@ -11,21 +11,22 @@ import {
   AdminClientsView,
   AdminConversationsView,
   AdminDashboardView,
+  AdminDetailPanel,
   AdminFreelancersView,
   AdminMissionsView,
   AdminSearchView,
-  AdminUsersView,
 } from './AdminViews.jsx';
 import { ADMIN_NAV_ITEMS, CLIENT_NAV_ITEMS, FREELANCE_NAV_ITEMS } from './workspaceNav.jsx';
 
 export function AppWorkspace(props) {
   const {
     workspaceKind,
-    adminUsers,
     adminFreelancers,
     adminClients,
     adminMissions,
     adminConversations,
+    adminStats,
+    adminFocus,
     currentUser,
     location,
     view,
@@ -116,6 +117,14 @@ export function AppWorkspace(props) {
     unreadMessageCount,
     refreshAdminData,
     onAdminOpenConversation,
+    adminOpenFreelancer,
+    adminOpenClient,
+    adminOpenMission,
+    adminOpenConversationDetail,
+    adminCloseFocus,
+    adminSetStatus,
+    adminDeleteUser,
+    adminDeleteMission,
   } = props;
 
   const navItems =
@@ -125,7 +134,6 @@ export function AppWorkspace(props) {
 
   const headerTitle =
     view === 'admin-dashboard' ? 'Administration' :
-    view === 'admin-users' ? 'Utilisateurs' :
     view === 'admin-freelancers' ? 'Freelances' :
     view === 'admin-clients' ? 'Clients' :
     view === 'admin-conversations' ? 'Discussions' :
@@ -203,6 +211,7 @@ export function AppWorkspace(props) {
           setView={setView}
           handleViewPortfolio={handleViewPortfolio}
           handleTogglePortfolioLike={handleTogglePortfolioLike}
+          handleOpenMission={adminOpenMission}
         />
       ) : null}
       {!isAdmin && view === 'search' ? (
@@ -304,22 +313,27 @@ export function AppWorkspace(props) {
           variant={workspaceKind === 'freelance' ? 'freelance' : 'client'}
         />
       ) : null}
-      {isAdmin && view === 'admin-dashboard' ? <AdminDashboardView /> : null}
-      {isAdmin && view === 'admin-users' ? <AdminUsersView adminUsers={adminUsers} /> : null}
+      {isAdmin && adminFocus ? <AdminDetailPanel focus={adminFocus} onClose={adminCloseFocus} /> : null}
+      {isAdmin && view === 'admin-dashboard' ? <AdminDashboardView stats={adminStats || {}} /> : null}
       {isAdmin && view === 'admin-freelancers' ? (
-        <AdminFreelancersView freelancers={adminFreelancers} onRefresh={refreshAdminData} />
+        <AdminFreelancersView freelancers={adminFreelancers} onRefresh={refreshAdminData} onSetStatus={adminSetStatus} onDelete={adminDeleteUser} onOpenProfile={adminOpenFreelancer} />
       ) : null}
       {isAdmin && view === 'admin-clients' ? (
-        <AdminClientsView clients={adminClients} onRefresh={refreshAdminData} />
+        <AdminClientsView clients={adminClients} onRefresh={refreshAdminData} onSetStatus={adminSetStatus} onDelete={adminDeleteUser} onOpenProfile={adminOpenClient} />
       ) : null}
       {isAdmin && view === 'admin-conversations' ? (
-        <AdminConversationsView conversations={adminConversations} onRefresh={refreshAdminData} onOpenConversation={onAdminOpenConversation} />
+        <AdminConversationsView
+          conversations={adminConversations}
+          onRefresh={refreshAdminData}
+          onOpenConversation={onAdminOpenConversation}
+          onOpenConversationDetail={adminOpenConversationDetail}
+        />
       ) : null}
       {isAdmin && view === 'admin-missions' ? (
-        <AdminMissionsView missions={adminMissions} onRefresh={refreshAdminData} />
+        <AdminMissionsView missions={adminMissions} onRefresh={refreshAdminData} onOpenMission={adminOpenMission} onDeleteMission={adminDeleteMission} />
       ) : null}
       {isAdmin && view === 'admin-search' ? (
-        <AdminSearchView freelancers={adminFreelancers} clients={adminClients} missions={adminMissions} />
+        <AdminSearchView freelancers={adminFreelancers} clients={adminClients} missions={adminMissions} onOpenFreelancer={adminOpenFreelancer} onOpenClient={adminOpenClient} onOpenMission={adminOpenMission} />
       ) : null}
     </AppShell>
   );

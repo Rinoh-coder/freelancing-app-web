@@ -2,6 +2,10 @@ import { Router } from 'express';
 import {
   adminDeleteMission,
   adminDeleteUser,
+  adminGetClientById,
+  adminGetConversationById,
+  adminGetFreelancerById,
+  adminGetMissionById,
   adminGetUserById,
   adminListClients,
   adminListConversations,
@@ -10,6 +14,7 @@ import {
   adminListLogs,
   adminListReports,
   adminListUsers,
+  adminGetStats,
   adminSendMessage,
   adminUpdateReport,
   adminUpdateUserStatus,
@@ -30,9 +35,14 @@ adminRouter.put('/users/:id/status', validateBody(adminSchemas.updateUserStatus)
 adminRouter.delete('/users/:id', asyncHandler(adminDeleteUser));
 adminRouter.post('/messages', validateBody(adminSchemas.sendMessage), asyncHandler(adminSendMessage));
 adminRouter.get('/freelancers', asyncHandler(adminListFreelancers));
+adminRouter.get('/freelancers/:id', asyncHandler(adminGetFreelancerById));
 adminRouter.get('/clients', asyncHandler(adminListClients));
+adminRouter.get('/clients/:id', asyncHandler(adminGetClientById));
 adminRouter.get('/missions', asyncHandler(adminListMissions));
+adminRouter.get('/missions/:id', asyncHandler(adminGetMissionById));
 adminRouter.get('/conversations', asyncHandler(adminListConversations));
+adminRouter.get('/conversations/:id', asyncHandler(adminGetConversationById));
+adminRouter.get('/stats', asyncHandler(adminGetStats));
 adminRouter.get('/reports', asyncHandler(adminListReports));
 adminRouter.put('/reports/:id', validateBody(adminSchemas.updateReport), asyncHandler(adminUpdateReport));
 adminRouter.delete('/missions/:id', asyncHandler(adminDeleteMission));

@@ -19,6 +19,14 @@ export const realtimeService = {
     return Boolean(connections && connections.size > 0);
   },
 
+  getOnlineUserIds() {
+    return [...userStreams.keys()];
+  },
+
+  getOnlineUserCount() {
+    return userStreams.size;
+  },
+
   register(userId, res) {
     const connections = getUserConnections(userId);
     connections.add(res);
