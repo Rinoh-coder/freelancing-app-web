@@ -3,6 +3,10 @@ import {
   adminDeleteMission,
   adminDeleteUser,
   adminGetUserById,
+  adminListClients,
+  adminListConversations,
+  adminListFreelancers,
+  adminListMissions,
   adminListLogs,
   adminListReports,
   adminListUsers,
@@ -25,6 +29,10 @@ adminRouter.get('/users/:id', asyncHandler(adminGetUserById));
 adminRouter.put('/users/:id/status', validateBody(adminSchemas.updateUserStatus), asyncHandler(adminUpdateUserStatus));
 adminRouter.delete('/users/:id', asyncHandler(adminDeleteUser));
 adminRouter.post('/messages', validateBody(adminSchemas.sendMessage), asyncHandler(adminSendMessage));
+adminRouter.get('/freelancers', asyncHandler(adminListFreelancers));
+adminRouter.get('/clients', asyncHandler(adminListClients));
+adminRouter.get('/missions', asyncHandler(adminListMissions));
+adminRouter.get('/conversations', asyncHandler(adminListConversations));
 adminRouter.get('/reports', asyncHandler(adminListReports));
 adminRouter.put('/reports/:id', validateBody(adminSchemas.updateReport), asyncHandler(adminUpdateReport));
 adminRouter.delete('/missions/:id', asyncHandler(adminDeleteMission));

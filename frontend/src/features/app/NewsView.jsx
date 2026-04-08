@@ -35,11 +35,11 @@ function StatChip({ icon, label, value, tone = 'slate' }) {
   );
 }
 
-function ProfileActions({ freelancer, currentUserId, isFollowed, handleContactFreelancer, handleViewFreelancerProfile, handleToggleFollow }) {
+function ProfileActions({ freelancer, currentUserId, isFollowed, handleContactFreelancer, handleViewFreelancerProfile, handleToggleFollow, workspaceKind }) {
   const isSelf = Number(freelancer.id) === Number(currentUserId);
   return (
     <div className="mt-5 flex flex-wrap items-center gap-2">
-      {isSelf ? null : (
+      {isSelf || workspaceKind === 'admin' ? null : (
         <button
           type="button"
           title="Message"
@@ -59,7 +59,7 @@ function ProfileActions({ freelancer, currentUserId, isFollowed, handleContactFr
       >
         <UserIcon className="h-5 w-5" />
       </button>
-      {isSelf ? null : (
+      {isSelf || workspaceKind === 'admin' ? null : (
         <button
           type="button"
           title={isFollowed ? 'Ne plus suivre' : 'Suivre'}
@@ -117,7 +117,7 @@ function EngagementChip({ score = 0 }) {
   );
 }
 
-function FreelancerCard({ freelancer, currentUserId, handleContactFreelancer, handleViewFreelancerProfile, isFollowed, handleToggleFollow }) {
+function FreelancerCard({ freelancer, currentUserId, handleContactFreelancer, handleViewFreelancerProfile, isFollowed, handleToggleFollow, workspaceKind }) {
   const domainsPreview = (freelancer.domaines || []).slice(0, 2).join(', ');
   const skillsPreview = (freelancer.competences || []).slice(0, 3).join(', ');
   const fullName = `${freelancer.prenom || ''} ${freelancer.nom || ''}`.trim();
@@ -166,12 +166,13 @@ function FreelancerCard({ freelancer, currentUserId, handleContactFreelancer, ha
         handleContactFreelancer={handleContactFreelancer}
         handleViewFreelancerProfile={handleViewFreelancerProfile}
         handleToggleFollow={handleToggleFollow}
+        workspaceKind={workspaceKind}
       />
     </Panel>
   );
 }
 
-function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContactClient }) {
+function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContactClient, workspaceKind }) {
   const displayName = client.clientProfile?.nom_affichage || `${client.prenom || ''} ${client.nom || ''}`.trim();
 
   return (
@@ -194,26 +195,28 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
         <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Ville" value={client.location?.ville || 'Privee'} tone="violet" />
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          title="Message"
-          aria-label="Message"
-          onClick={() => handleContactClient(client.id, displayName)}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white transition hover:bg-blue-700"
-        >
-          <MessageIcon className="h-5 w-5" />
-        </button>
-        <button
-          type="button"
-          title={isFollowed ? 'Ne plus suivre' : 'Suivre'}
-          aria-label={isFollowed ? 'Ne plus suivre' : 'Suivre'}
-          onClick={() => handleToggleFollowClient(client)}
-          className={isFollowed ? 'flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition hover:bg-emerald-200' : 'flex h-11 w-11 items-center justify-center rounded-full bg-rose-100 text-rose-700 transition hover:bg-rose-200'}
-        >
-          <BookmarkIcon className="h-5 w-5" />
-        </button>
-      </div>
+      {workspaceKind === 'admin' ? null : (
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            title="Message"
+            aria-label="Message"
+            onClick={() => handleContactClient(client.id, displayName)}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white transition hover:bg-blue-700"
+          >
+            <MessageIcon className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            title={isFollowed ? 'Ne plus suivre' : 'Suivre'}
+            aria-label={isFollowed ? 'Ne plus suivre' : 'Suivre'}
+            onClick={() => handleToggleFollowClient(client)}
+            className={isFollowed ? 'flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition hover:bg-emerald-200' : 'flex h-11 w-11 items-center justify-center rounded-full bg-rose-100 text-rose-700 transition hover:bg-rose-200'}
+          >
+            <BookmarkIcon className="h-5 w-5" />
+          </button>
+        </div>
+      )}
     </Panel>
   );
 }
@@ -434,6 +437,7 @@ export function NewsView({ news = [], freelancers, clients = [], missions, curre
                 handleContactFreelancer={handleContactFreelancer}
                 handleViewFreelancerProfile={handleViewFreelancerProfile}
                 handleToggleFollow={handleToggleFollow}
+                workspaceKind={workspaceKind}
                 isFollowed={followedFreelancers.some((followed) => followed.id === item.data.id)}
               />
             );
@@ -445,6 +449,7 @@ export function NewsView({ news = [], freelancers, clients = [], missions, curre
                 client={item.data}
                 handleContactClient={handleContactClient}
                 handleToggleFollowClient={handleToggleFollowClient}
+                workspaceKind={workspaceKind}
                 isFollowed={followedClients.some((followed) => followed.id === item.data.id)}
               />
             );

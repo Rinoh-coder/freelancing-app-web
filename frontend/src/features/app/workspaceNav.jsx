@@ -22,5 +22,12 @@ export const FREELANCE_NAV_ITEMS = [
 
 export const ADMIN_NAV_ITEMS = [
   { id: 'admin-dashboard', label: 'Tableau de bord', icon: HomeIcon },
+  { id: 'news', label: 'Accueil', icon: SparkIcon },
   { id: 'admin-users', label: 'Utilisateurs', icon: UserIcon },
+  { id: 'admin-freelancers', label: 'Freelances', icon: ChartIcon },
+  { id: 'admin-clients', label: 'Clients', icon: BookmarkIcon },
+  { id: 'admin-conversations', label: 'Discussions', icon: MessageIcon },
+  { id: 'admin-missions', label: 'Missions', icon: BriefcaseIcon },
+  { id: 'admin-search', label: 'Recherche', icon: SearchIcon },
+  { id: 'messages', label: 'Messages (admin)', icon: MessageIcon },
 ];

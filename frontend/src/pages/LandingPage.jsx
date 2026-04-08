@@ -17,6 +17,7 @@ export function LandingPage({ setPublicView }) {
           <div className="mt-8 flex flex-wrap gap-3">
             <PrimaryButton type="button" onClick={() => setPublicView('login')}>Connexion</PrimaryButton>
             <SecondaryButton type="button" onClick={() => setPublicView('register')}>Inscription</SecondaryButton>
+            <SecondaryButton type="button" onClick={() => setPublicView('admin-login')}>Acces admin</SecondaryButton>
           </div>
         </Panel>
 

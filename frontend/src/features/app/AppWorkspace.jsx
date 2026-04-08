@@ -7,13 +7,25 @@ import { NewsView } from '../app/NewsView.jsx';
 import { FreelanceDashboardView } from '../app/FreelanceDashboardView.jsx';
 import { PortfolioView } from '../app/PortfolioView.jsx';
 import { FollowingView } from './FollowingView.jsx';
-import { AdminDashboardView, AdminUsersView } from './AdminViews.jsx';
+import {
+  AdminClientsView,
+  AdminConversationsView,
+  AdminDashboardView,
+  AdminFreelancersView,
+  AdminMissionsView,
+  AdminSearchView,
+  AdminUsersView,
+} from './AdminViews.jsx';
 import { ADMIN_NAV_ITEMS, CLIENT_NAV_ITEMS, FREELANCE_NAV_ITEMS } from './workspaceNav.jsx';
 
 export function AppWorkspace(props) {
   const {
     workspaceKind,
     adminUsers,
+    adminFreelancers,
+    adminClients,
+    adminMissions,
+    adminConversations,
     currentUser,
     location,
     view,
@@ -102,6 +114,8 @@ export function AppWorkspace(props) {
     news,
     children,
     unreadMessageCount,
+    refreshAdminData,
+    onAdminOpenConversation,
   } = props;
 
   const navItems =
@@ -112,6 +126,11 @@ export function AppWorkspace(props) {
   const headerTitle =
     view === 'admin-dashboard' ? 'Administration' :
     view === 'admin-users' ? 'Utilisateurs' :
+    view === 'admin-freelancers' ? 'Freelances' :
+    view === 'admin-clients' ? 'Clients' :
+    view === 'admin-conversations' ? 'Discussions' :
+    view === 'admin-missions' ? 'Missions' :
+    view === 'admin-search' ? 'Recherche' :
     view === 'dashboard' ? 'Tableau de bord' :
     view === 'portfolio' ? 'Portfolio' :
     view === 'search' ? 'Recherche' :
@@ -165,7 +184,7 @@ export function AppWorkspace(props) {
           handleClosePortfolioForm={handleClosePortfolioForm}
         />
       ) : null}
-      {!isAdmin && view === 'news' ? (
+      {view === 'news' ? (
         <NewsView
           news={news}
           freelancers={freelancers}
@@ -234,7 +253,7 @@ export function AppWorkspace(props) {
           allowMissionCreate={workspaceKind === 'client'}
         />
       ) : null}
-      {!isAdmin && view === 'messages' ? (
+      {view === 'messages' ? (
         <MessagesView
           conversations={conversations}
           selectedConversationId={selectedConversationId}
@@ -287,6 +306,21 @@ export function AppWorkspace(props) {
       ) : null}
       {isAdmin && view === 'admin-dashboard' ? <AdminDashboardView /> : null}
       {isAdmin && view === 'admin-users' ? <AdminUsersView adminUsers={adminUsers} /> : null}
+      {isAdmin && view === 'admin-freelancers' ? (
+        <AdminFreelancersView freelancers={adminFreelancers} onRefresh={refreshAdminData} />
+      ) : null}
+      {isAdmin && view === 'admin-clients' ? (
+        <AdminClientsView clients={adminClients} onRefresh={refreshAdminData} />
+      ) : null}
+      {isAdmin && view === 'admin-conversations' ? (
+        <AdminConversationsView conversations={adminConversations} onRefresh={refreshAdminData} onOpenConversation={onAdminOpenConversation} />
+      ) : null}
+      {isAdmin && view === 'admin-missions' ? (
+        <AdminMissionsView missions={adminMissions} onRefresh={refreshAdminData} />
+      ) : null}
+      {isAdmin && view === 'admin-search' ? (
+        <AdminSearchView freelancers={adminFreelancers} clients={adminClients} missions={adminMissions} />
+      ) : null}
     </AppShell>
   );
 }

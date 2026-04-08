@@ -14,7 +14,7 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
         <h1 className="mt-2 text-2xl font-semibold text-slate-900 sm:text-3xl">{isLogin ? 'Connexion' : 'Inscription'}</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">
           {isLogin
-            ? 'Chaque adresse email correspond a un seul type de compte. Choisissez bien Client, Freelance ou Administrateur avant de vous connecter.'
+            ? 'Chaque adresse email correspond a un seul type de compte. Choisissez bien Client ou Freelance avant de vous connecter.'
             : 'Un compte ne peut pas etre a la fois client et freelance : choisissez le profil qui correspond a votre usage principal.'}
         </p>
       </div>
@@ -31,7 +31,6 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
               <>
                 <option value="client">Client</option>
                 <option value="freelance">Freelance</option>
-                <option value="admin">Administrateur</option>
               </>
             ) : (
               <>
@@ -63,6 +62,11 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
         <SecondaryButton type="button" onClick={() => setPublicView(isLogin ? 'register' : 'login')}>
           {isLogin ? 'Aller a l inscription' : 'Aller a la connexion'}
         </SecondaryButton>
+        {isLogin ? (
+          <SecondaryButton type="button" onClick={() => setPublicView('admin-login')}>
+            Acces administrateur
+          </SecondaryButton>
+        ) : null}
       </div>
 
       {error ? <p className="text-sm font-medium text-red-700">{error}</p> : null}

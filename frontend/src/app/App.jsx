@@ -3,12 +3,14 @@ import { api } from './api.js';
 import { LandingPage } from '../pages/LandingPage.jsx';
 import { LoginPage } from '../pages/LoginPage.jsx';
 import { RegisterPage } from '../pages/RegisterPage.jsx';
+import { AdminLoginPage } from '../pages/AdminLoginPage.jsx';
 import { AppWorkspace } from '../features/app/AppWorkspace.jsx';
 import { ADMIN_NAV_ITEMS, CLIENT_NAV_ITEMS, FREELANCE_NAV_ITEMS } from '../features/app/workspaceNav.jsx';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog.jsx';
 
 const TOKEN_KEY = 'bridge_token';
 const initialLogin = { email: '', password: '', accountType: 'client' };
+const initialAdminLogin = { email: '', password: '', accountType: 'admin' };
 const initialRegister = { fullName: '', email: '', password: '', accountType: 'client' };
 const initialMission = { titre: '', description: '', domaine: '', ville: '', code_postal: '', pays: 'Madagascar', budget: '', date_debut_prevue: '', date_fin_prevue: '', applications_open: true, visible_dans_actualites: true };
 const initialProfile = { fullName: '', telephone: '', bio: '', photoUrl: '' };
@@ -164,6 +166,7 @@ export default function App() {
   const [token, setToken] = useBridgeToken();
   const [publicView, setPublicView] = useState('landing');
   const [loginForm, setLoginForm] = useState(initialLogin);
+  const [adminLoginForm, setAdminLoginForm] = useState(initialAdminLogin);
   const [registerForm, setRegisterForm] = useState(initialRegister);
   const [session, setSession] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
@@ -197,6 +200,10 @@ export default function App() {
   const [followedFreelancers, setFollowedFreelancers] = useState([]);
   const [followedClients, setFollowedClients] = useState([]);
   const [adminUsers, setAdminUsers] = useState([]);
+  const [adminFreelancers, setAdminFreelancers] = useState([]);
+  const [adminClients, setAdminClients] = useState([]);
+  const [adminMissions, setAdminMissions] = useState([]);
+  const [adminConversations, setAdminConversations] = useState([]);
   const [loading, setLoading] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -259,6 +266,7 @@ export default function App() {
         } catch {
           adminList = [];
         }
+        await refreshAdminData(activeToken);
       }
 
       setSession(auth);
@@ -346,6 +354,31 @@ export default function App() {
     const result = await api.listMyFollows(activeToken);
     setFollowedFreelancers(result.freelancers || []);
     setFollowedClients(result.clients || []);
+  }
+
+  function handleAdminOpenConversation(conversationId) {
+    setSelectedConversationId(conversationId);
+    setView('messages');
+  }
+
+  async function refreshAdminData(activeToken = token) {
+    if (!activeToken) return;
+    try {
+      const [usersRes, freelancersRes, clientsRes, missionsRes, convRes] = await Promise.all([
+        api.adminListUsers(activeToken),
+        api.adminListFreelancers(activeToken),
+        api.adminListClients(activeToken),
+        api.adminListMissions(activeToken),
+        api.adminListConversations(activeToken),
+      ]);
+      setAdminUsers(usersRes.items || []);
+      setAdminFreelancers(freelancersRes.items || []);
+      setAdminClients(clientsRes.items || []);
+      setAdminMissions(missionsRes.items || []);
+      setAdminConversations(convRes.items || []);
+    } catch (err) {
+      console.error('Admin data refresh failed', err);
+    }
   }
 
   async function refreshFreelanceDashboard(activeToken = token, period = dashboardPeriod) {
@@ -618,9 +651,11 @@ export default function App() {
       .listMessages(token, selectedConversationId)
       .then(async (result) => {
         setMessages((result.items || []).map(normalizeMessage));
-        const summary = await api.markConversationRead(token, selectedConversationId);
-        if (summary) {
-          upsertConversation(summary);
+        if (workspaceKind !== 'admin') {
+          const summary = await api.markConversationRead(token, selectedConversationId);
+          if (summary) {
+            upsertConversation(summary);
+          }
         }
       })
       .catch((requestError) => setError(requestError.message));
@@ -720,6 +755,7 @@ export default function App() {
     setCurrentUser(null);
     setSession(null);
     setAdminUsers([]);
+    setAdminLoginForm(initialAdminLogin);
     setFollowedFreelancers([]);
     setFollowedClients([]);
   }
@@ -1146,6 +1182,9 @@ export default function App() {
   }
 
   if (!token) {
+    if (publicView === 'admin-login') {
+      return <AdminLoginPage form={adminLoginForm} setForm={setAdminLoginForm} submitAuth={submitAuth} api={api} error={error} setPublicView={setPublicView} />;
+    }
     if (publicView === 'login') {
       return <LoginPage form={loginForm} setForm={setLoginForm} submitAuth={submitAuth} api={api} error={error} setPublicView={setPublicView} />;
     }
@@ -1170,6 +1209,10 @@ export default function App() {
       <AppWorkspace
         workspaceKind={workspaceKind}
         adminUsers={adminUsers}
+        adminFreelancers={adminFreelancers}
+        adminClients={adminClients}
+        adminMissions={adminMissions}
+        adminConversations={adminConversations}
         currentUser={currentUser}
         session={session}
         location={location}
@@ -1257,6 +1300,8 @@ export default function App() {
         followedFreelancers={followedFreelancers}
         followedClients={followedClients}
         news={news}
+        refreshAdminData={refreshAdminData}
+        onAdminOpenConversation={handleAdminOpenConversation}
       >
         {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
       </AppWorkspace>
