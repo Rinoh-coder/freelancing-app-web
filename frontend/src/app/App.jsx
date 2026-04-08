@@ -612,7 +612,7 @@ export default function App() {
   }, [token, currentUser, workspaceKind, dashboardPeriod]);
 
   useEffect(() => {
-    if (!token || !selectedConversationId) return;
+    if (!token || !selectedConversationId || view !== 'messages') return;
 
     api
       .listMessages(token, selectedConversationId)
@@ -624,7 +624,7 @@ export default function App() {
         }
       })
       .catch((requestError) => setError(requestError.message));
-  }, [token, selectedConversationId]);
+  }, [token, selectedConversationId, view]);
 
   useEffect(() => {
     if (!token || !currentUser?.id) return undefined;
@@ -637,7 +637,7 @@ export default function App() {
       if (Number(incomingMessage.conversation_id) === Number(selectedConversationId)) {
         upsertIncomingMessage(incomingMessage);
 
-        if (incomingMessage.author?.id !== currentUser.id) {
+        if (incomingMessage.author?.id !== currentUser.id && view === 'messages') {
           try {
             const summary = await api.markConversationRead(token, incomingMessage.conversation_id);
             if (summary) upsertConversation(summary);
@@ -685,7 +685,19 @@ export default function App() {
       source.removeEventListener('conversation_deleted', handleConversationDeleted);
       source.close();
     };
-  }, [token, currentUser?.id, selectedConversationId]);
+  }, [token, currentUser?.id, selectedConversationId, view]);
+
+  useEffect(() => {
+    const baseTitle = 'Bridge';
+    if (unreadMessageCount > 0) {
+      document.title = `(${unreadMessageCount > 99 ? '99+' : unreadMessageCount}) ${baseTitle}`;
+      return () => {
+        document.title = baseTitle;
+      };
+    }
+    document.title = baseTitle;
+    return undefined;
+  }, [unreadMessageCount]);
 
   async function submitAuth(action, form) {
     setError('');
@@ -699,7 +711,7 @@ export default function App() {
       return null;
     });
     if (result) {
-      setToken(result.token);
+      setToken(result.accessToken || result.token || '');
     }
   }
 

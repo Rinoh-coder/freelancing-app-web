@@ -108,7 +108,7 @@ export async function buildAttachmentDto(fileId, viewerUserId) {
   const ownerOnline = realtimeService.isUserOnline(Number(row.utilisateur_id));
   const checksum = exists ? await computeSha256(storedPath) : null;
   const verified = Boolean(exists && (!row.checksum_sha256 || row.checksum_sha256 === checksum));
-  const downloadable = Boolean(verified && ownerOnline && row.message_id && !row.message_deleted_at && !row.conversation_deleted_at);
+  const downloadable = Boolean(verified && row.message_id && !row.message_deleted_at && !row.conversation_deleted_at);
 
   let visible = downloadable;
   if (await isAdminUser(viewerUserId)) {
@@ -165,7 +165,7 @@ export async function registerUploadedAttachment(userId, messageId, file) {
     owner_id: Number(userId),
     owner_online: realtimeService.isUserOnline(Number(userId)),
     verified: true,
-    available: realtimeService.isUserOnline(Number(userId)),
+    available: true,
     message_id: Number(messageId),
     download_url: `/api/messages/attachments/${result.insertId}`,
   };
@@ -232,11 +232,6 @@ export async function getAttachmentDownloadInfo(userId, fileId) {
   const filePath = resolveStoredPath(attachment.chemin_stockage);
   const exists = await fileExists(filePath);
   if (!exists) throw notFound('Attachment file not found');
-
-  const online = realtimeService.isUserOnline(Number(attachment.utilisateur_id));
-  if (!online && !(await isAdminUser(userId))) {
-    throw forbidden('Attachment is only available while the sender is online');
-  }
 
   const checksum = await computeSha256(filePath);
   if (attachment.checksum_sha256 && attachment.checksum_sha256 !== checksum) {

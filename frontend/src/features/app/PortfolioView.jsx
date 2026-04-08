@@ -7,7 +7,7 @@ import { SecondaryButton } from '../../components/ui/SecondaryButton.jsx';
 import { TextInput } from '../../components/ui/TextInput.jsx';
 import { TextArea } from '../../components/ui/TextArea.jsx';
 import { IconButton } from '../../components/ui/IconButton.jsx';
-import { BriefcaseIcon, CloseIcon, EyeIcon, EyeOffIcon, FireIcon, LinkIcon, LocationIcon, PencilIcon, PlusIcon } from '../../components/ui/icons.jsx';
+import { BriefcaseIcon, CloseIcon, EyeIcon, EyeOffIcon, LinkIcon, LocationIcon, PencilIcon, PlusIcon } from '../../components/ui/icons.jsx';
 import { resolvePhotoUrl } from '../../utils/url.js';
 
 function parsePortfolioLinks(value) {
@@ -662,20 +662,17 @@ export function PortfolioView({
                     />
 
                     <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                      <span className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-sm font-semibold text-orange-700">
-                        <FireIcon className="h-4 w-4" />
-                        <span>{Number(item.likes_count || 0)}</span>
-                      </span>
-                      {!canEdit ? (
-                        <SecondaryButton
-                          type="button"
-                          onClick={() => handleTogglePortfolioLike?.(item.id, owner?.id)}
-                          className={item.liked_by_me ? 'border-orange-300 bg-orange-100 text-orange-800 hover:bg-orange-100' : 'border-slate-200 bg-white text-slate-700'}
-                        >
-                          <FireIcon className="mr-2 h-4 w-4" />
-                          {item.liked_by_me ? 'Retirer le feu' : 'Envoyer le feu'}
-                        </SecondaryButton>
-                      ) : null}
+                      <button
+                        type="button"
+                        title={item.liked_by_me ? 'Retirer le feu' : 'Envoyer le feu'}
+                        aria-label={item.liked_by_me ? 'Retirer le feu' : 'Envoyer le feu'}
+                        aria-pressed={Boolean(item.liked_by_me)}
+                        onClick={() => handleTogglePortfolioLike?.(item.id, owner?.id)}
+                        className={item.liked_by_me ? 'inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-2 py-1 text-sm font-semibold text-slate-700 transition hover:bg-blue-200' : 'inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2 py-1 text-sm font-semibold text-slate-700 transition hover:bg-slate-200'}
+                      >
+                        <span className={item.liked_by_me ? 'text-lg leading-none' : 'text-lg leading-none opacity-60'}>🔥</span>
+                        <span className={item.liked_by_me ? 'text-blue-700' : 'text-slate-600'}>{Number(item.likes_count || 0)}</span>
+                      </button>
                     </div>
 
                   <div className="grid min-w-0 gap-5">

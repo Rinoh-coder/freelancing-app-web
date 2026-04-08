@@ -21,4 +21,7 @@ export const authSchemas = {
   verify2fa: {
     code: { required: true, type: 'string', minLength: 6 },
   },
+  refresh: {
+    refresh_token: { required: false, type: 'string', minLength: 20 },
+  },
 };

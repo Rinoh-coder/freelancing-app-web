@@ -503,6 +503,33 @@ async function ensureMissionNewsVisibility() {
   await pool.query('UPDATE missions SET visible_dans_actualites = TRUE');
 }
 
+async function ensureRefreshTokensTable() {
+  const [rows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.tables
+     WHERE table_schema = DATABASE()
+       AND table_name = 'refresh_tokens'`
+  );
+
+  if (rows[0].total > 0) return;
+
+  await pool.query(
+    `CREATE TABLE refresh_tokens (
+       id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+       utilisateur_id BIGINT UNSIGNED NOT NULL,
+       token_hash VARCHAR(64) NOT NULL,
+       user_agent VARCHAR(255) NULL,
+       ip VARCHAR(45) NULL,
+       expires_at TIMESTAMP NOT NULL,
+       revoked_at TIMESTAMP NULL,
+       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+       CONSTRAINT fk_refresh_tokens_user FOREIGN KEY (utilisateur_id) REFERENCES users(id) ON DELETE CASCADE,
+       INDEX idx_refresh_token_user (utilisateur_id),
+       UNIQUE KEY uq_refresh_token_hash (token_hash)
+     )`
+  );
+}
+
 async function ensureFollowsTable() {
   const [rows] = await pool.query(
     `SELECT COUNT(*) AS total
@@ -582,6 +609,7 @@ export async function bootstrapDatabase() {
   await ensureUserPhotoColumn();
   await ensureFileIntegrityColumn();
   await ensureMissionNewsVisibility();
+  await ensureRefreshTokensTable();
   await ensurePrimaryAdmin();
   await purgeFreelanceAuthoredReviews();
   await purgeDeletedConversations();
