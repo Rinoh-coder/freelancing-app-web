@@ -1,4 +1,4 @@
-import { BookmarkIcon, BriefcaseIcon, ChartIcon, HomeIcon, MessageIcon, PlusIcon, SearchIcon, UserIcon } from '../../components/ui/icons.jsx';
+import { BookmarkIcon, BriefcaseIcon, ChartIcon, HomeIcon, MessageIcon, PlusIcon, SearchIcon, SparkIcon, UserIcon } from '../../components/ui/icons.jsx';
 
 export const CLIENT_NAV_ITEMS = [
   { id: 'news', label: 'Accueil', icon: HomeIcon },

@@ -708,8 +708,9 @@ export const conversationService = {
          LEFT JOIN messages m ON m.id = (
            SELECT id FROM messages WHERE conversation_id = c.id ORDER BY created_at DESC LIMIT 1
          )
-         WHERE c.deleted_at IS NULL OR c.deleted_at >= (NOW() - INTERVAL 24 HOUR)
-         ORDER BY c.updated_at DESC, c.id DESC`
+        WHERE c.deleted_at IS NULL OR c.deleted_at >= (NOW() - INTERVAL 24 HOUR)
+        ORDER BY c.updated_at DESC, c.id DESC`
+        , [userId, userId]
       );
 
       return {
