@@ -30,3 +30,20 @@ export const ADMIN_NAV_ITEMS = [
   { id: 'admin-search', label: 'Recherche', icon: SearchIcon },
   { id: 'messages', label: 'Messages (admin)', icon: MessageIcon },
 ];
+
+export function buildAdminNavItems(adminFocus = null) {
+  if (!adminFocus) return ADMIN_NAV_ITEMS;
+
+  const label =
+    adminFocus.kind === 'portfolio' ? 'Projet ouvert' :
+    adminFocus.kind === 'mission' ? 'Mission ouverte' :
+    adminFocus.kind === 'freelancer' ? 'Profil freelance ouvert' :
+    adminFocus.kind === 'client' ? 'Profil client ouvert' :
+    adminFocus.kind === 'conversation' ? 'Conversation ouverte' :
+    'Vue temporaire';
+
+  return [
+    ...ADMIN_NAV_ITEMS,
+    { id: 'admin-focus', label, icon: SparkIcon },
+  ];
+}

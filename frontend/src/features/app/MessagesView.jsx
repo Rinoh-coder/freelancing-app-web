@@ -229,7 +229,7 @@ function MessageBubble({ message, currentUser, onStartEdit, onDelete, onReact, o
                 ) : null}
               </>
             )}
-            {message.edited ? <p className={isOwn ? 'mt-1 text-[11px] text-blue-100' : 'mt-1 text-[11px] text-slate-400'}>Modifie</p> : null}
+            {message.edited ? <p className={isOwn ? 'mt-1 text-[11px] text-blue-100' : 'mt-1 text-[11px] text-slate-400'}>Modifié</p> : null}
           </div>
           <div className={isOwn ? 'mt-1 flex items-center justify-end gap-2 pr-1' : 'mt-1 flex items-center gap-2 pl-1'}>
             {reactions.length > 0 ? (
@@ -251,7 +251,7 @@ function MessageBubble({ message, currentUser, onStartEdit, onDelete, onReact, o
             {isOwn ? (
               <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
                 {message.seenByOthers ? <CheckDoubleIcon className="h-3.5 w-3.5 text-blue-400" /> : <CheckIcon className="h-3.5 w-3.5" />}
-                {message.deleted ? 'Supprime' : message.seenByOthers ? null : 'Envoye'}
+                {message.deleted ? 'Supprimé' : message.seenByOthers ? null : 'Envoyé'}
               </span>
             ) : null}
           </div>
@@ -260,13 +260,13 @@ function MessageBubble({ message, currentUser, onStartEdit, onDelete, onReact, o
         <div className={isOwn ? 'flex items-center gap-1 opacity-0 transition group-hover:opacity-100' : 'flex items-center gap-1 opacity-0 transition group-hover:opacity-100'}>
           {canReact ? (
             <div className="relative">
-              <button type="button" title="Reagir au message" aria-label="Reagir au message" onClick={toggleReactions} className={showReactions ? 'flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-700 shadow-sm ring-1 ring-blue-200' : 'flex h-8 w-8 items-center justify-center rounded-full bg-white text-slate-500 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50'}>
+              <button type="button" title="Réagir au message" aria-label="Réagir au message" onClick={toggleReactions} className={showReactions ? 'flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-700 shadow-sm ring-1 ring-blue-200' : 'flex h-8 w-8 items-center justify-center rounded-full bg-white text-slate-500 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50'}>
                 <SmileIcon className="h-4 w-4" />
               </button>
               {showReactions ? (
                 <div className="absolute bottom-10 right-0 z-10 flex items-center gap-1 rounded-2xl bg-white p-2 shadow-lg ring-1 ring-slate-200">
                   {QUICK_REACTIONS.map((emoji) => (
-                    <button key={emoji} type="button" title={`Reagir avec ${emoji}`} aria-label={`Reagir avec ${emoji}`} onClick={() => handleReactionClick(emoji)} className="flex h-9 w-9 items-center justify-center rounded-full text-lg transition hover:bg-slate-100">
+                    <button key={emoji} type="button" title={`Réagir avec ${emoji}`} aria-label={`Réagir avec ${emoji}`} onClick={() => handleReactionClick(emoji)} className="flex h-9 w-9 items-center justify-center rounded-full text-lg transition hover:bg-slate-100">
                       {emoji}
                     </button>
                   ))}
@@ -514,7 +514,7 @@ export function MessagesView({ conversations, selectedConversationId, setSelecte
       setIsRecording(false);
       stopRecordingStream();
       clearRecordingTimer();
-      setRecordingStatus(error?.message || 'Impossible de demarrer l enregistrement.');
+      setRecordingStatus(error?.message || "Impossible de démarrer l'enregistrement.");
     }
   }
 
@@ -583,7 +583,7 @@ export function MessagesView({ conversations, selectedConversationId, setSelecte
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   {selectedConversation?.type_conversation === 'directe' ? <PresenceDot online={Boolean(selectedConversation?.other_online)} /> : null}
-                  <h3 className="truncate text-base font-bold text-slate-900 sm:text-lg">{selectedConversation?.titre || 'Selectionnez une conversation'}</h3>
+                  <h3 className="truncate text-base font-bold text-slate-900 sm:text-lg">{selectedConversation?.titre || 'Sélectionnez une conversation'}</h3>
                 </div>
                 <p className="truncate text-sm text-slate-500">
                   {selectedConversation?.type_conversation || 'Messagerie'}
@@ -696,8 +696,8 @@ export function MessagesView({ conversations, selectedConversationId, setSelecte
                 <button
                   type="button"
                   onClick={isRecording ? stopRecording : startRecording}
-                  title={isRecording ? 'Arreter l enregistrement' : 'Enregistrer un message audio'}
-                  aria-label={isRecording ? 'Arreter l enregistrement' : 'Enregistrer un message audio'}
+                  title={isRecording ? "Arrêter l'enregistrement" : 'Enregistrer un message audio'}
+                  aria-label={isRecording ? "Arrêter l'enregistrement" : 'Enregistrer un message audio'}
                   className={isRecording ? 'flex h-11 w-11 items-center justify-center rounded-full bg-rose-600 text-white transition hover:bg-rose-700' : 'flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white transition hover:bg-blue-700'}
                 >
                   {isRecording ? <StopIcon className="h-4.5 w-4.5" /> : <MicIcon className="h-4.5 w-4.5" />}

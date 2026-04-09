@@ -16,7 +16,7 @@ import {
   AdminMissionsView,
   AdminSearchView,
 } from './AdminViews.jsx';
-import { ADMIN_NAV_ITEMS, CLIENT_NAV_ITEMS, FREELANCE_NAV_ITEMS } from './workspaceNav.jsx';
+import { CLIENT_NAV_ITEMS, FREELANCE_NAV_ITEMS, buildAdminNavItems } from './workspaceNav.jsx';
 
 export function AppWorkspace(props) {
   const {
@@ -131,11 +131,12 @@ export function AppWorkspace(props) {
   } = props;
 
   const navItems =
-    workspaceKind === 'admin' ? ADMIN_NAV_ITEMS :
+    workspaceKind === 'admin' ? buildAdminNavItems(adminFocus) :
     workspaceKind === 'freelance' ? FREELANCE_NAV_ITEMS :
     CLIENT_NAV_ITEMS;
 
   const headerTitle =
+    view === 'admin-focus' ? (adminFocus?.kind === 'portfolio' ? 'Projet ouvert' : adminFocus?.kind === 'mission' ? 'Mission ouverte' : adminFocus?.kind === 'freelancer' ? 'Profil freelance' : adminFocus?.kind === 'client' ? 'Profil client' : adminFocus?.kind === 'conversation' ? 'Conversation' : 'Vue temporaire') :
     view === 'admin-dashboard' ? 'Administration' :
     view === 'admin-freelancers' ? 'Freelances' :
     view === 'admin-clients' ? 'Clients' :
@@ -319,7 +320,7 @@ export function AppWorkspace(props) {
           variant={workspaceKind === 'freelance' ? 'freelance' : 'client'}
         />
       ) : null}
-      {isAdmin && adminFocus ? <AdminDetailPanel focus={adminFocus} onClose={adminCloseFocus} /> : null}
+      {isAdmin && view === 'admin-focus' && adminFocus ? <AdminDetailPanel focus={adminFocus} onClose={adminCloseFocus} /> : null}
       {isAdmin && view === 'admin-dashboard' ? <AdminDashboardView stats={adminStats || {}} users={adminUsers} freelancers={adminFreelancers} clients={adminClients} missions={adminMissions} conversations={adminConversations} /> : null}
       {isAdmin && view === 'admin-freelancers' ? (
         <AdminFreelancersView freelancers={adminFreelancers} onRefresh={refreshAdminData} onSetStatus={adminSetStatus} onDelete={adminDeleteUser} onOpenProfile={adminOpenFreelancer} />

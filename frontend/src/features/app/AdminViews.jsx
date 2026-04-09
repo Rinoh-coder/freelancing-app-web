@@ -77,13 +77,13 @@ function StatCard({ label, value, hint, tone = 'blue', icon = null }) {
   };
 
   return (
-    <div className={`relative overflow-hidden rounded-[28px] border p-4 shadow-[0_14px_34px_rgba(15,23,42,0.04)] ${tones[tone] || tones.blue}`}>
-      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 via-violet-500 to-fuchsia-500" />
+    <div className={`relative overflow-hidden rounded-[28px] border pl-5 pr-4 py-4 shadow-[0_14px_34px_rgba(15,23,42,0.04)] ${tones[tone] || tones.blue}`}>
+      <div className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-blue-500 via-violet-500 to-fuchsia-500" />
       <div className="flex items-start justify-between gap-3">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">{label}</p>
         {icon ? <span className="rounded-2xl bg-white/80 p-2 text-slate-500 shadow-sm ring-1 ring-slate-200/80">{icon}</span> : null}
       </div>
-      <p className="mt-3 text-3xl font-semibold tracking-tight">{value}</p>
+      <p className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">{value}</p>
       {hint ? <p className="mt-1 text-xs text-slate-500">{hint}</p> : null}
     </div>
   );
@@ -160,7 +160,7 @@ function InfoRow({ label, value }) {
   return (
     <div className="flex items-start justify-between gap-3 rounded-xl border border-slate-100 px-3 py-2">
       <span className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">{label}</span>
-      <span className="max-w-[65%] text-right text-sm text-slate-700">{String(value ?? '—')}</span>
+      <span className="max-w-[65%] text-right text-sm text-slate-700">{String(value ?? '?')}</span>
     </div>
   );
 }
@@ -264,66 +264,44 @@ export function AdminDashboardView({ stats = {}, users = [], freelancers = [], c
   const [viewMode, setViewMode] = useState('users');
   const [criterion, setCriterion] = useState('status');
   const [period, setPeriod] = useState('month');
-  const [continent, setContinent] = useState('');
   const [country, setCountry] = useState('');
-  const [accountType, setAccountType] = useState('');
-  const [sortMode, setSortMode] = useState('recent');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [visibilityFilter, setVisibilityFilter] = useState('');
 
   const accountRows = useMemo(() => (users.length ? users : [...freelancers, ...clients]), [users, freelancers, clients]);
   const countryOptions = useMemo(() => buildCountryOptions([...accountRows, ...missions]), [accountRows, missions]);
-  const continentOptions = useMemo(() => buildContinentOptions([...accountRows, ...missions]), [accountRows, missions]);
 
   const derived = useMemo(() => {
     const accounts = accountRows.map((row) => ({
       ...row,
-      continent: getContinentName(getRowCountry(row)),
       country: getRowCountry(row),
       city: getRowCity(row),
       kind: getRowType(row),
     }));
 
     const usePeriod = (viewMode === 'users' && criterion === 'dates') || (viewMode === 'activities' && criterion === 'period');
+    const useStatus = viewMode === 'users' && criterion === 'status' && statusFilter;
+    const useVisibility = viewMode === 'networks' && criterion === 'visibility' && visibilityFilter;
 
     const filteredAccounts = accounts.filter((row) => (
-      (!accountType || row.kind === accountType) &&
       (!country || row.country === country) &&
-      (!continent || row.continent === continent) &&
-      (!usePeriod || isWithinPeriod(row.created_at || row.updated_at, period))
+      (!usePeriod || isWithinPeriod(row.created_at || row.updated_at, period)) &&
+      (!useStatus || row.statut_compte === statusFilter) &&
+      (!useVisibility || String(Boolean(row.visible_dans_actualites)) === visibilityFilter)
     ));
 
-    const rankedAccounts = [...filteredAccounts].sort((left, right) => {
-      if (sortMode === 'alpha') return (buildFullName(left) || left.email || '').localeCompare(buildFullName(right) || right.email || '', 'fr');
-      if (sortMode === 'oldest') return Number(new Date(left.created_at || left.updated_at || 0)) - Number(new Date(right.created_at || right.updated_at || 0));
-      if (sortMode === 'pertinent') return accountScore(right) - accountScore(left);
-      return Number(new Date(right.created_at || right.updated_at || 0)) - Number(new Date(left.created_at || left.updated_at || 0));
-    });
+    const rankedAccounts = [...filteredAccounts].sort((left, right) => Number(new Date(right.created_at || right.updated_at || 0)) - Number(new Date(left.created_at || left.updated_at || 0)));
 
     const filteredMissions = missions
       .filter((row) => (
         (!country || String(row.pays || '').trim() === country) &&
-        (!continent || getContinentName(row.pays) === continent) &&
-        (!accountType || true) &&
         (!usePeriod || isWithinPeriod(row.date_publication || row.updated_at, period))
       ))
-      .sort((left, right) => {
-        if (sortMode === 'alpha') return (left.titre || '').localeCompare(right.titre || '', 'fr');
-        if (sortMode === 'oldest') return Number(new Date(left.date_publication || left.updated_at || 0)) - Number(new Date(right.date_publication || right.updated_at || 0));
-        if (sortMode === 'pertinent') return Number(right.participants_count || 0) - Number(left.participants_count || 0);
-        return Number(new Date(right.date_publication || right.updated_at || 0)) - Number(new Date(left.date_publication || left.updated_at || 0));
-      });
+      .sort((left, right) => Number(new Date(right.date_publication || right.updated_at || 0)) - Number(new Date(left.date_publication || left.updated_at || 0)));
 
     const filteredConversations = conversations
       .filter((row) => (!usePeriod || isWithinPeriod(row.updated_at, period)))
-      .sort((left, right) => {
-        if (sortMode === 'alpha') return (left.titre || '').localeCompare(right.titre || '', 'fr');
-        if (sortMode === 'oldest') return Number(new Date(left.updated_at || 0)) - Number(new Date(right.updated_at || 0));
-        if (sortMode === 'pertinent') {
-          const leftScore = Number(Boolean(left.blocked || left.blocked_at)) + Number(Boolean(left.hidden || left.hidden_at)) + Number(left.participants || 0);
-          const rightScore = Number(Boolean(right.blocked || right.blocked_at)) + Number(Boolean(right.hidden || right.hidden_at)) + Number(right.participants || 0);
-          return rightScore - leftScore;
-        }
-        return Number(new Date(right.updated_at || 0)) - Number(new Date(left.updated_at || 0));
-      });
+      .sort((left, right) => Number(new Date(right.updated_at || 0)) - Number(new Date(left.updated_at || 0)));
 
     return {
       accounts,
@@ -340,65 +318,46 @@ export function AdminDashboardView({ stats = {}, users = [], freelancers = [], c
       topMission: filteredMissions[0] || stats.top_mission || null,
       topConversation: filteredConversations[0] || null,
     };
-  }, [accountRows, missions, conversations, country, continent, accountType, criterion, period, sortMode, stats.top_followed_profile, stats.top_mission]);
+  }, [accountRows, missions, conversations, country, statusFilter, visibilityFilter, criterion, period, stats.top_followed_profile, stats.top_mission]);
 
   const viewOptions = [
     { value: 'users', label: 'Utilisateurs' },
-    { value: 'networks', label: 'R?seaux' },
-    { value: 'activities', label: 'Activit?s' },
+    { value: 'networks', label: 'Réseaux' },
+    { value: 'activities', label: 'Activités' },
   ];
 
   const criterionOptions = {
     users: [
       { value: 'status', label: 'Statut' },
-      { value: 'geo', label: 'G?ographie' },
       { value: 'dates', label: 'Dates' },
       { value: 'pertinence', label: 'Pertinence' },
     ],
     networks: [
-      { value: 'visibility', label: 'Visibilit?' },
-      { value: 'geo', label: 'G?ographie' },
-      { value: 'activity', label: 'Activit? r?seau' },
+      { value: 'visibility', label: 'Visibilité' },
       { value: 'pertinence', label: 'Pertinence' },
     ],
     activities: [
-      { value: 'period', label: 'P?riode' },
-      { value: 'geo', label: 'G?ographie' },
-      { value: 'order', label: 'Ordre' },
+      { value: 'period', label: 'Période' },
       { value: 'pertinence', label: 'Pertinence' },
     ],
   }[viewMode];
-
-  const sortOptions = [
-    { value: 'recent', label: 'R?cent' },
-    { value: 'oldest', label: 'Ancien' },
-    { value: 'pertinent', label: 'Pertinent' },
-    { value: 'alpha', label: 'Alphab?tique' },
-  ];
 
   const summaryCards = [
     { label: 'Comptes', value: Number(stats.total_users || derived.accounts.length), tone: 'blue', icon: <UserIcon className="h-4 w-4" /> },
     { label: 'Freelances', value: Number(stats.freelancer_accounts || freelancers.length), tone: 'emerald', icon: <SparkIcon className="h-4 w-4" /> },
     { label: 'Clients', value: Number(stats.client_accounts || clients.length), tone: 'violet', icon: <BriefcaseIcon className="h-4 w-4" /> },
     { label: 'Actifs', value: derived.activeAccounts, tone: 'emerald', icon: <CheckIcon className="h-4 w-4" /> },
-    { label: 'Bloqu?s', value: derived.blockedAccounts, tone: 'amber', icon: <LockIcon className="h-4 w-4" /> },
-    { label: 'Archiv?s', value: derived.archivedAccounts, tone: 'slate', icon: <TrashIcon className="h-4 w-4" /> },
-    { label: 'R?seau visible', value: derived.visibleProfiles, tone: 'blue', icon: <TrendingIcon className="h-4 w-4" /> },
-    { label: 'Double r?le', value: derived.doubleRoles, tone: 'amber', icon: <ChartIcon className="h-4 w-4" /> },
-    { label: 'Missions', value: Number(stats.total_missions || missions.length), tone: 'blue', icon: <BriefcaseIcon className="h-4 w-4" /> },
-    { label: 'Discussions', value: Number(stats.total_conversations || conversations.length), tone: 'violet', icon: <MessageIcon className="h-4 w-4" /> },
+    { label: 'Bloqués', value: derived.blockedAccounts, tone: 'amber', icon: <LockIcon className="h-4 w-4" /> },
+    { label: 'Archivés', value: derived.archivedAccounts, tone: 'slate', icon: <TrashIcon className="h-4 w-4" /> },
     { label: 'Follows', value: Number(stats.total_follows || 0), tone: 'emerald', icon: <FireIcon className="h-4 w-4" /> },
-    { label: 'Avis', value: Number(stats.reviews_count || 0), tone: 'emerald', icon: <StarIcon className="h-4 w-4" /> },
+    { label: 'Avis', value: Number(stats.reviews_count || 0), tone: 'blue', icon: <StarIcon className="h-4 w-4" /> },
   ];
-
-  const activeCriterionLabel = criterionOptions.find((option) => option.value === criterion)?.label || 'Statut';
-  const activeViewLabel = viewOptions.find((option) => option.value === viewMode)?.label || 'Utilisateurs';
 
   return (
     <PageSection
       eyebrow="Administration"
       title="Centre de pilotage"
-      description="Vue simple, utile et fluide pour piloter les utilisateurs, les r?seaux et les activit?s sans surcharger l??cran."
+      description="Vue simple, utile et fluide pour piloter les utilisateurs, les réseaux et les activités sans surcharger l'écran."
     >
       <Panel className="space-y-4 p-5 shadow-sm">
         <div className="grid gap-3 xl:grid-cols-4">
@@ -409,33 +368,20 @@ export function AdminDashboardView({ stats = {}, users = [], freelancers = [], c
             </SelectInput>
           </div>
           <div className="grid gap-2">
-            <label className="text-sm font-medium text-slate-700">Crit?re</label>
+            <label className="text-sm font-medium text-slate-700">Critère</label>
             <SelectInput value={criterion} onChange={(event) => setCriterion(event.target.value)}>
               {criterionOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </SelectInput>
           </div>
           <div className="grid gap-2">
-            <label className="text-sm font-medium text-slate-700">P?riode</label>
+            <label className="text-sm font-medium text-slate-700">Période</label>
             <SelectInput value={period} onChange={(event) => setPeriod(event.target.value)}>
               {PERIODS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </SelectInput>
           </div>
-          <div className="grid gap-2">
-            <label className="text-sm font-medium text-slate-700">Tri</label>
-            <SelectInput value={sortMode} onChange={(event) => setSortMode(event.target.value)}>
-              {sortOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-            </SelectInput>
-          </div>
         </div>
 
-        <div className="grid gap-3 xl:grid-cols-4">
-          <div className="grid gap-2">
-            <label className="text-sm font-medium text-slate-700">Continent</label>
-            <SelectInput value={continent} onChange={(event) => setContinent(event.target.value)}>
-              <option value="">Tous</option>
-              {continentOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-            </SelectInput>
-          </div>
+        <div className="grid gap-3 xl:grid-cols-2">
           <div className="grid gap-2">
             <label className="text-sm font-medium text-slate-700">Pays</label>
             <SelectInput value={country} onChange={(event) => setCountry(event.target.value)}>
@@ -443,20 +389,27 @@ export function AdminDashboardView({ stats = {}, users = [], freelancers = [], c
               {countryOptions.map((option) => <option key={option} value={option}>{option}</option>)}
             </SelectInput>
           </div>
-          <div className="grid gap-2">
-            <label className="text-sm font-medium text-slate-700">Type de compte</label>
-            <SelectInput value={accountType} onChange={(event) => setAccountType(event.target.value)}>
-              <option value="">Tous</option>
-              <option value="freelance">Freelance</option>
-              <option value="client">Client</option>
-            </SelectInput>
-          </div>
-          <div className="grid gap-2">
-            <label className="text-sm font-medium text-slate-700">Lecture active</label>
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-              {activeViewLabel} ? {activeCriterionLabel}
+          {viewMode === 'users' && criterion === 'status' ? (
+            <div className="grid gap-2">
+              <label className="text-sm font-medium text-slate-700">Statut</label>
+              <SelectInput value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+                <option value="">Tous</option>
+                <option value="actif">Actif</option>
+                <option value="suspendu">Bloqué</option>
+                <option value="archive">Archivé</option>
+              </SelectInput>
             </div>
-          </div>
+          ) : null}
+          {viewMode === 'networks' && criterion === 'visibility' ? (
+            <div className="grid gap-2">
+              <label className="text-sm font-medium text-slate-700">Visibilité</label>
+              <SelectInput value={visibilityFilter} onChange={(event) => setVisibilityFilter(event.target.value)}>
+                <option value="">Toutes</option>
+                <option value="true">Visibles</option>
+                <option value="false">Masquées</option>
+              </SelectInput>
+            </div>
+          ) : null}
         </div>
       </Panel>
 
@@ -468,56 +421,56 @@ export function AdminDashboardView({ stats = {}, users = [], freelancers = [], c
         <SectionCard title="Utilisateurs" icon={<UserIcon className="h-4 w-4" />}>
           <div className="grid gap-3">
             <InfoRow label="Actifs" value={derived.activeAccounts} />
-            <InfoRow label="Bloqu?s" value={derived.blockedAccounts} />
-            <InfoRow label="Archiv?s" value={derived.archivedAccounts} />
-            <InfoRow label="P?riode" value={PERIODS.find((item) => item.value === period)?.label} />
+            <InfoRow label="Bloqués" value={derived.blockedAccounts} />
+            <InfoRow label="Archivés" value={derived.archivedAccounts} />
+            <InfoRow label="Période" value={PERIODS.find((item) => item.value === period)?.label} />
           </div>
         </SectionCard>
 
-        <SectionCard title="R?seaux" icon={<TrendingIcon className="h-4 w-4" />}>
+        <SectionCard title="Réseaux" icon={<TrendingIcon className="h-4 w-4" />}>
           <div className="grid gap-3">
             <InfoRow label="Profils visibles" value={derived.visibleProfiles} />
             <InfoRow label="Suivis total" value={Number(stats.total_follows || 0)} />
             <InfoRow label="Profils suivis" value={Number(stats.followed_profiles || 0)} />
-            <InfoRow label="Top suivi" value={derived.topFollowedProfile ? (derived.topFollowedProfile.nom_affichage || [derived.topFollowedProfile.prenom, derived.topFollowedProfile.nom].filter(Boolean).join(' ')) : '?'} />
+            <InfoRow label="Top suivi" value={derived.topFollowedProfile ? (derived.topFollowedProfile.nom_affichage || [derived.topFollowedProfile.prenom, derived.topFollowedProfile.nom].filter(Boolean).join(' ')) : '—'} />
           </div>
         </SectionCard>
 
-        <SectionCard title="Activit?s" icon={<MessageIcon className="h-4 w-4" />}>
+        <SectionCard title="Activités" icon={<MessageIcon className="h-4 w-4" />}>
           <div className="grid gap-3">
             <InfoRow label="Messages" value={Number(stats.direct_conversations || 0)} />
             <InfoRow label="Discussions mission" value={Number(stats.mission_conversations || 0)} />
             <InfoRow label="Avis" value={Number(stats.reviews_count || 0)} />
-            <InfoRow label="Follows r?cents" value={Number(stats.follows_30d || 0)} />
+            <InfoRow label="Follows récents" value={Number(stats.follows_30d || 0)} />
           </div>
         </SectionCard>
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
-        <SectionCard title="S?lection utilisateurs" icon={<SparkIcon className="h-4 w-4" />}>
+        <SectionCard title="Sélection utilisateurs" icon={<SparkIcon className="h-4 w-4" />}>
           <div className="grid gap-3">
             {derived.filteredAccounts.slice(0, 6).map((row) => (
               <div key={row.id} className="rounded-2xl border border-slate-100 p-4 text-sm text-slate-700">
                 <p className="font-semibold text-slate-900">{buildFullName(row) || row.email || `Compte #${row.id}`}</p>
-                <p className="mt-1 text-slate-500">{row.kind} ? {row.statut_compte || 'actif'} ? {row.country || '?'}{row.city ? ` ? ${row.city}` : ''}</p>
-                <p className="mt-1 text-slate-500">{row.created_at ? `Cr?? le ${formatDate(row.created_at)}` : 'Date non renseign?e'}</p>
+                <p className="mt-1 text-slate-500">{row.kind} · {row.statut_compte || 'actif'} · {row.country || '?'}{row.city ? ` · ${row.city}` : ''}</p>
+                <p className="mt-1 text-slate-500">{row.created_at ? `Créé le ${formatDate(row.created_at)}` : 'Date non renseignée'}</p>
               </div>
             ))}
           </div>
         </SectionCard>
 
-        <SectionCard title="S?lection activit?s" icon={<ClockIcon className="h-4 w-4" />}>
+        <SectionCard title="Sélection activités" icon={<ClockIcon className="h-4 w-4" />}>
           <div className="grid gap-3">
             {derived.filteredConversations.slice(0, 4).map((row) => (
               <div key={row.id} className="rounded-2xl border border-slate-100 p-4 text-sm text-slate-700">
                 <p className="font-semibold text-slate-900">{row.titre || `Conversation #${row.id}`}</p>
-                <p className="mt-1 text-slate-500">{row.type_conversation} ? {row.hidden || row.hidden_at ? 'Masqu?e' : 'Visible'} ? {row.blocked || row.blocked_at ? 'Bloqu?e' : 'Libre'}</p>
+                <p className="mt-1 text-slate-500">{row.type_conversation} · {row.hidden || row.hidden_at ? 'Masquée' : 'Visible'} · {row.blocked || row.blocked_at ? 'Bloquée' : 'Libre'}</p>
               </div>
             ))}
             {derived.filteredMissions.slice(0, 3).map((row) => (
               <div key={`mission-${row.id}`} className="rounded-2xl border border-slate-100 p-4 text-sm text-slate-700">
                 <p className="font-semibold text-slate-900">{row.titre}</p>
-                <p className="mt-1 text-slate-500">{row.statut || 'ouverte'} ? {row.pays || 'Pays non renseign?'} ? {Number(row.budget_max || row.budget_min || 0)} Ar</p>
+                <p className="mt-1 text-slate-500">{row.statut || 'ouverte'} · {row.pays || 'Pays non renseigné'} · {Number(row.budget_max || row.budget_min || 0)} Ar</p>
               </div>
             ))}
           </div>
@@ -525,7 +478,7 @@ export function AdminDashboardView({ stats = {}, users = [], freelancers = [], c
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
-        <SectionCard title="R?partition g?ographique" icon={<LocationIcon className="h-4 w-4" />}>
+        <SectionCard title="Répartition géographique" icon={<LocationIcon className="h-4 w-4" />}>
           <div className="grid gap-3">
             {CONTINENT_NAMES.map((name) => {
               const count = derived.accounts.filter((row) => getContinentName(row.country) === name).length;
@@ -540,18 +493,6 @@ export function AdminDashboardView({ stats = {}, users = [], freelancers = [], c
           </div>
         </SectionCard>
 
-        <SectionCard title="Lecture rapide" icon={<InfoIcon className="h-4 w-4" />}>
-          <div className="grid gap-3">
-            <div className="rounded-2xl border border-slate-100 p-4 text-sm text-slate-700">
-              <p className="font-semibold text-slate-900">Vue choisie</p>
-              <p className="mt-2 leading-6">{activeViewLabel} ? {activeCriterionLabel} ? p?riode {PERIODS.find((item) => item.value === period)?.label}</p>
-            </div>
-            <div className="rounded-2xl border border-slate-100 p-4 text-sm text-slate-700">
-              <p className="font-semibold text-slate-900">Signal global</p>
-              <p className="mt-2 leading-6">Note moyenne globale: {Number(stats.avg_rating || 0).toFixed(1)} / 5 ? Top suivi: {derived.topFollowedProfile ? (derived.topFollowedProfile.nom_affichage || [derived.topFollowedProfile.prenom, derived.topFollowedProfile.nom].filter(Boolean).join(' ')) : '?'}.</p>
-            </div>
-          </div>
-        </SectionCard>
       </div>
     </PageSection>
   );
@@ -589,7 +530,7 @@ export function AdminFreelancersView({ freelancers = [], onRefresh, onSetStatus,
                       <div className="text-xs text-slate-500">{row.email}</div>
                     </td>
                     <td className="px-4 py-3 text-slate-700">{row.titre_professionnel || '—'}</td>
-                    <td className="px-4 py-3 text-slate-700">{Number(row.note_moyenne || 0).toFixed(1)} / 5 ({row.total_avis ?? 0})</td>
+                    <td className="px-4 py-3 text-slate-700">{Number(row.note_moyenne || 0).toFixed(1)} / 5 ({row.total_avis || 0})</td>
                     <td className="px-4 py-3 text-slate-500">{row.ville || '—'}</td>
                     <td className="px-4 py-3 text-slate-500">{row.roles || 'freelance'}</td>
                     <td className="px-4 py-3"><StatusPill statut={row.statut_compte} /></td>
@@ -751,7 +692,7 @@ export function AdminConversationsView({ conversations = [], onRefresh, onOpenCo
 
 export function AdminMissionsView({ missions = [], onRefresh, onOpenMission, onDeleteMission }) {
   return (
-    <PageSection eyebrow="Administration" title="Missions" description="Catalogue complet des missions pour contr?le et mod?ration.">
+    <PageSection eyebrow="Administration" title="Missions" description="Catalogue complet des missions pour contrôle et modération.">
       <Panel className="overflow-x-auto p-0 shadow-sm">
         <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 text-xs text-slate-500">
           <span>{missions.length} missions</span>
@@ -950,7 +891,7 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
   }
 
   return (
-    <PageSection eyebrow="Administration" title="Recherche avanc?e" description="Filtrage sobre par interface, avec pays en liste d?roulante et uniquement les crit?res utiles.">
+    <PageSection eyebrow="Administration" title="Recherche avancée" description="Filtrage sobre par interface, avec pays en liste d?roulante et uniquement les crit?res utiles.">
       <Panel className="space-y-4 p-5 shadow-sm">
         <div className="grid gap-3 lg:grid-cols-4">
           <div className="grid gap-2 lg:col-span-2">
@@ -973,8 +914,8 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
             <SelectInput value={filters.status} onChange={(event) => updateFilter('status', event.target.value)}>
               <option value="">Tous</option>
               <option value="actif">Actif</option>
-              <option value="suspendu">Bloqu?</option>
-              <option value="archive">Archiv?</option>
+              <option value="suspendu">Bloqué</option>
+              <option value="archive">Archivé</option>
               <option value="ouverte">Mission ouverte</option>
               <option value="en_cours">Mission en cours</option>
               <option value="terminee">Mission termin?e</option>
@@ -1001,7 +942,7 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
         {filters.scope === 'freelance' ? (
           <div className="grid gap-3 lg:grid-cols-4">
             <div className="grid gap-2">
-              <label className="text-sm font-medium text-slate-700">Disponibilit?</label>
+              <label className="text-sm font-medium text-slate-700">Disponibilité</label>
               <SelectInput value={filters.availability} onChange={(event) => updateFilter('availability', event.target.value)}>
                 <option value="">Tous</option>
                 <option value="disponible">Disponible</option>
@@ -1040,7 +981,7 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
               <SelectInput value={filters.newsVisible} onChange={(event) => updateFilter('newsVisible', event.target.value)}>
                 <option value="">Tous</option>
                 <option value="true">Visible</option>
-                <option value="false">Masqu?e</option>
+                <option value="false">Masquée</option>
               </SelectInput>
             </div>
           </div>
@@ -1065,7 +1006,7 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
               <SelectInput value={filters.newsVisible} onChange={(event) => updateFilter('newsVisible', event.target.value)}>
                 <option value="">Tous</option>
                 <option value="true">Visible</option>
-                <option value="false">Masqu?e</option>
+                <option value="false">Masquée</option>
               </SelectInput>
             </div>
           </div>
@@ -1135,7 +1076,7 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
                     onOpen={onOpenClient ? () => onOpenClient(row.id) : null}
                     actions={[
                       <Badge key="status" tone="violet">{row.statut_compte || 'actif'}</Badge>,
-                      <Badge key="news" tone={row.visible_dans_actualites ? 'emerald' : 'slate'}>{row.visible_dans_actualites ? 'Visible' : 'Masqu?e'}</Badge>,
+                      <Badge key="news" tone={row.visible_dans_actualites ? 'emerald' : 'slate'}>{row.visible_dans_actualites ? 'Visible' : 'Masquée'}</Badge>,
                     ]}
                   />
                 ))}
@@ -1151,14 +1092,14 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
                   <ResultCard
                     key={row.id}
                     title={row.titre}
-                    subtitle={row.owner_name || 'Propri?taire'}
-                    meta={`${[row.pays, row.ville].filter(Boolean).join(' / ') || 'Localisation inconnue'} ? ${Number(row.budget_max || row.budget_min || row.budget || 0)} Ar`}
+                    subtitle={row.owner_name || 'Propriétaire'}
+                    meta={`${[row.pays, row.ville].filter(Boolean).join(' / ') || 'Localisation inconnue'} · ${Number(row.budget_max || row.budget_min || row.budget || 0)} Ar`}
                     tone="emerald"
                     icon={<BriefcaseIcon className="h-4 w-4" />}
                     onOpen={onOpenMission ? () => onOpenMission(row.id) : null}
                     actions={[
                       <Badge key="status" tone="emerald">{row.statut || 'ouverte'}</Badge>,
-                      <Badge key="news" tone={row.visible_dans_actualites ? 'blue' : 'slate'}>{row.visible_dans_actualites ? 'Visible' : 'Masqu?e'}</Badge>,
+                      <Badge key="news" tone={row.visible_dans_actualites ? 'blue' : 'slate'}>{row.visible_dans_actualites ? 'Visible' : 'Masquée'}</Badge>,
                     ]}
                   />
                 ))}
@@ -1175,7 +1116,8 @@ export function AdminDetailPanel({ focus, onClose }) {
 
   const data = focus.data || {};
   const kind = focus.kind;
-  const title = kind === 'freelancer' ? 'Détails freelance' : kind === 'client' ? 'Détails client' : kind === 'mission' ? 'Détails mission' : 'Détails conversation';
+  const title = kind === 'freelancer' ? 'Détails freelance' : kind === 'client' ? 'Détails client' : kind === 'mission' ? 'Détails mission' : kind === 'portfolio' ? 'Détails projet' : 'Détails conversation';
+  const portfolioImageUrl = resolvePhotoUrl(data.item?.image_url || data.item?.media_url || '');
 
   return (
     <Panel className="mb-4 border-blue-200 bg-white p-5 shadow-sm">
@@ -1190,6 +1132,59 @@ export function AdminDetailPanel({ focus, onClose }) {
           </button>
         ) : null}
       </div>
+      {kind === 'portfolio' ? (
+        <div className="mt-4 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="space-y-4">
+            <SectionCard title="Aperçu visuel" icon={<EyeIcon className="h-4 w-4" />}>
+              {portfolioImageUrl ? (
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                  <img
+                    src={portfolioImageUrl}
+                    alt={data.item?.titre || 'Image du projet'}
+                    className="h-[320px] w-full object-cover"
+                  />
+                </div>
+              ) : (
+                <EmptyState
+                  title="Aucune image liée"
+                  text="Ce projet n’a pas encore d’image principale à afficher dans cette vue."
+                />
+              )}
+            </SectionCard>
+            <SectionCard title="Auteur" icon={<UserIcon className="h-4 w-4" />}>
+              {data.owner ? (
+                <div className="space-y-3 text-sm text-slate-700">
+                  <InfoRow label="Nom" value={buildFullName(data.owner) || data.owner.email || '?'} />
+                  <InfoRow label="Email" value={data.owner.email || '?'} />
+                  <InfoRow label="Statut" value={data.owner.statut_compte || 'actif'} />
+                </div>
+              ) : (
+                <p className="text-sm text-slate-500">Auteur introuvable.</p>
+              )}
+            </SectionCard>
+          </div>
+
+          <div className="space-y-4">
+            <SectionCard title="Projet complet" icon={<BriefcaseIcon className="h-4 w-4" />}>
+              <div className="grid gap-2 text-sm text-slate-700">
+                <InfoRow label="Domaine" value={data.item?.domaine || '?'} />
+                <InfoRow label="Période" value={data.item?.periode || '?'} />
+                <InfoRow label="Rôle précis" value={data.item?.role_precis || '?'} />
+                <InfoRow label="Titre" value={data.item?.titre || '?'} />
+                <InfoRow label="Contexte" value={data.item?.contexte || '?'} />
+                <InfoRow label="Mission" value={data.item?.mission_detail || '?'} />
+                <InfoRow label="Solution" value={data.item?.solution_apportee || '?'} />
+                <InfoRow label="Réalisation" value={data.item?.realisation_concrete || '?'} />
+                <InfoRow label="Résultats" value={data.item?.resultats_impact || '?'} />
+                <InfoRow label="Compétences" value={data.item?.outils_competences || '?'} />
+                <InfoRow label="Difficultés" value={data.item?.difficultes_solutions || '?'} />
+                <InfoRow label="Lien externe" value={data.item?.lien_externe || data.item?.external_url || '?'} />
+              </div>
+            </SectionCard>
+          </div>
+        </div>
+      ) : null}
+
       {kind === 'freelancer' || kind === 'client' ? (
         <div className="mt-4 grid gap-4 lg:grid-cols-[1.3fr_0.9fr]">
           <div className="space-y-4">
@@ -1211,7 +1206,7 @@ export function AdminDetailPanel({ focus, onClose }) {
               </div>
             </div>
             <div className="grid gap-3 md:grid-cols-2">
-              <InfoRow label="T?l?phone" value={data.telephone || '—'} />
+              <InfoRow label="Téléphone" value={data.telephone || '—'} />
               <InfoRow label="Date de naissance" value={data.date_naissance ? formatDate(data.date_naissance) : '—'} />
               <InfoRow label="Ville" value={data.location?.ville || '—'} />
               <InfoRow label="Pays" value={data.location?.pays || '—'} />
@@ -1226,15 +1221,15 @@ export function AdminDetailPanel({ focus, onClose }) {
               <div className="grid gap-2 text-sm text-slate-700">
                 <InfoRow label="Adresse" value={data.location?.adresse || '—'} />
                 <InfoRow label="Code postal" value={data.location?.code_postal || '—'} />
-                <InfoRow label="Latitude" value={data.location?.latitude ?? '—'} />
-                <InfoRow label="Longitude" value={data.location?.longitude ?? '—'} />
+                <InfoRow label="Latitude" value={data.location?.latitude || '—'} />
+                <InfoRow label="Longitude" value={data.location?.longitude || '—'} />
               </div>
             </SectionCard>
 
             {data.clientProfile ? (
               <SectionCard title="Profil client" icon={<BriefcaseIcon className="h-4 w-4" />}>
                 <div className="grid gap-2 text-sm text-slate-700">
-                  <InfoRow label="Nom affich?" value={data.clientProfile.nom_affichage || '—'} />
+                  <InfoRow label="Nom affiché" value={data.clientProfile.nom_affichage || '—'} />
                   <InfoRow label="Entreprise" value={data.clientProfile.entreprise || '—'} />
                   <InfoRow label="Visibilité actualités" value={data.clientProfile.visible_dans_actualites ? 'Oui' : 'Non'} />
                 </div>
@@ -1245,9 +1240,9 @@ export function AdminDetailPanel({ focus, onClose }) {
               <SectionCard title="Profil freelance" icon={<SparkIcon className="h-4 w-4" />}>
                 <div className="grid gap-2 text-sm text-slate-700">
                   <InfoRow label="Titre" value={data.freelanceProfile.titre_professionnel || '—'} />
-                  <InfoRow label="Disponibilit?" value={data.freelanceProfile.disponibilite || '—'} />
+                  <InfoRow label="Disponibilité" value={data.freelanceProfile.disponibilite || '—'} />
                   <InfoRow label="Domaines" value={(data.freelanceProfile.domaines || []).join(', ') || '—'} />
-                  <InfoRow label="Comp?tences" value={(data.freelanceProfile.competences || []).join(', ') || '—'} />
+                  <InfoRow label="Compétences" value={(data.freelanceProfile.competences || []).join(', ') || '—'} />
                   <InfoRow label="Note moyenne" value={Number(data.freelanceProfile.note_moyenne || 0).toFixed(1)} />
                   <InfoRow label="Engagement" value={Number(data.freelanceProfile.engagement_score || 0)} />
                   <InfoRow label="Type de tarif" value={data.freelanceProfile.tarif_type || 'heure'} />

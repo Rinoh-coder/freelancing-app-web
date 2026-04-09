@@ -48,7 +48,7 @@ function PortfolioMetric({ icon: Icon, label, value }) {
       </span>
       <div className="min-w-0">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">{label}</p>
-        <p className="mt-1 break-words text-sm leading-6 text-slate-900">{value || 'Non renseigne'}</p>
+        <p className="mt-1 break-words text-sm leading-6 text-slate-900">{value || 'Non renseigné'}</p>
       </div>
     </div>
   );
@@ -58,7 +58,7 @@ function PortfolioField({ label, value }) {
   return (
     <div className="border-b border-slate-200/70 py-3 last:border-b-0">
       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">{label}</p>
-      <p className="mt-1 break-words text-sm leading-6 text-slate-900">{value || 'Non renseigne'}</p>
+      <p className="mt-1 break-words text-sm leading-6 text-slate-900">{value || 'Non renseigné'}</p>
     </div>
   );
 }
@@ -305,7 +305,7 @@ function PortfolioFormDialog({ open, form, setForm, onClose, onSubmit, modeLabel
 
     if (currentStep === 3) {
       if (!form.solution_apportee.trim()) return 'La solution apportee est obligatoire.';
-      if (!form.realisation_concrete.trim()) return 'La realisation concrete est obligatoire.';
+      if (!form.realisation_concrete.trim()) return 'La réalisation concrète est obligatoire.';
       if (!form.outils_competences.trim()) return 'Les outils et competences sont obligatoires.';
     }
 
@@ -397,13 +397,13 @@ function PortfolioFormDialog({ open, form, setForm, onClose, onSubmit, modeLabel
         ) : null}
 
         {step === 1 ? (
-          <PortfolioSection title="Contexte du projet" hint="Texte long obligatoire. Decris la situation de depart, le client ou la cible, le besoin et le probleme.">
-            <TextArea value={form.contexte} onChange={(event) => updateField('contexte', event.target.value)} rows="10" placeholder="Qui est le client ou la cible ? Quel etait le besoin ? Quel probleme existait ?" required />
+          <PortfolioSection title="Contexte du projet" hint="Texte long obligatoire. Décris la situation de départ, le client ou la cible, le besoin et le problème.">
+            <TextArea value={form.contexte} onChange={(event) => updateField('contexte', event.target.value)} rows="10" placeholder="Qui est le client ou la cible ? Quel était le besoin ? Quel problème existait ?" required />
           </PortfolioSection>
         ) : null}
 
         {step === 2 ? (
-          <PortfolioSection title="Mission" hint="Texte long obligatoire. Decris ce que tu devais faire exactement.">
+          <PortfolioSection title="Mission" hint="Texte long obligatoire. Décris ce que tu devais faire exactement.">
             <TextArea value={form.mission_detail} onChange={(event) => updateField('mission_detail', event.target.value)} rows="10" placeholder="Objectif principal, taches confiees, role attendu..." required />
           </PortfolioSection>
         ) : null}
@@ -414,8 +414,8 @@ function PortfolioFormDialog({ open, form, setForm, onClose, onSubmit, modeLabel
               <TextArea value={form.solution_apportee} onChange={(event) => updateField('solution_apportee', event.target.value)} rows="8" placeholder="Approche utilisee, etapes principales, raisons des choix..." required />
             </PortfolioSection>
 
-            <PortfolioSection title="Realisation concrete" hint="Texte long obligatoire. Decris ce que le client a recu.">
-              <TextArea value={form.realisation_concrete} onChange={(event) => updateField('realisation_concrete', event.target.value)} rows="8" placeholder="Livrables remis : site web, API, maquette, video finale..." required />
+            <PortfolioSection title="Réalisation concrète" hint="Texte long obligatoire. Décris ce que le client a reçu.">
+              <TextArea value={form.realisation_concrete} onChange={(event) => updateField('realisation_concrete', event.target.value)} rows="8" placeholder="Livrables remis : site web, API, maquette, vidéo finale..." required />
             </PortfolioSection>
 
             <PortfolioSection title="Outils et competences" hint="Champ texte obligatoire. Reste precis et pertinent.">
@@ -435,10 +435,10 @@ function PortfolioFormDialog({ open, form, setForm, onClose, onSubmit, modeLabel
             </PortfolioSection>
 
             <div className="grid gap-4 xl:grid-cols-2">
-              <PortfolioSection title="Image" hint="Une seule image principale pour cette realisation.">
+              <PortfolioSection title="Image" hint="Une seule image principale pour cette réalisation.">
                 <div className="grid gap-3">
                   <input type="file" accept="image/*" className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700" onChange={(event) => updateField('image_file', event.target.files?.[0] || null)} />
-                  {form.image_file ? <p className="text-xs text-slate-500">Image selectionnee: {form.image_file.name}</p> : form.image_url ? <p className="text-xs text-slate-500">Image deja liee au portfolio.</p> : <p className="text-xs text-slate-500">Ajoute une capture, une maquette ou une photo du resultat.</p>}
+                  {form.image_file ? <p className="text-xs text-slate-500">Image sélectionnée : {form.image_file.name}</p> : form.image_url ? <p className="text-xs text-slate-500">Image déjà liée au portfolio.</p> : <p className="text-xs text-slate-500">Ajoute une capture, une maquette ou une photo du résultat.</p>}
                   {imagePreview ? (
                     <div className="overflow-hidden rounded-[18px] border border-slate-200 bg-slate-50">
                       <img src={imagePreview} alt="Aperçu de la preuve image" className="max-h-56 w-full object-contain" />
@@ -558,7 +558,7 @@ export function PortfolioView({
   const owner = portfolioOwner || currentUser;
   const items = owner?.freelanceProfile?.portfolio || [];
   const canEdit = !portfolioOwner || Number(portfolioOwner.id) === Number(currentUser?.id);
-  const headingTitle = canEdit ? 'Mes realisations' : 'Portfolio du freelance';
+  const headingTitle = canEdit ? 'Mes réalisations' : 'Portfolio du freelance';
   const [showAllItems, setShowAllItems] = useState(false);
   const sortedItems = useMemo(() => [...items].sort((left, right) => new Date(right.created_at || 0) - new Date(left.created_at || 0)), [items]);
   const focusedItem = useMemo(
@@ -575,7 +575,7 @@ export function PortfolioView({
     <PageSection
       eyebrow="Portfolio"
       title={headingTitle}
-      description={canEdit ? 'Vue continue, du plus recent au plus ancien, pour montrer les preuves de votre travail.' : `Portfolio de ${[owner?.prenom, owner?.nom].filter(Boolean).join(' ').trim() || 'ce freelance'}.`}
+      description={canEdit ? 'Vue continue, du plus récent au plus ancien, pour montrer les preuves de votre travail.' : `Portfolio de ${[owner?.prenom, owner?.nom].filter(Boolean).join(' ').trim() || 'ce freelance'}.`}
       actions={
         canEdit ? (
           <IconButton type="button" tone="primary" title="Ajouter un portfolio" aria-label="Ajouter un portfolio" onClick={() => handleOpenPortfolioForm?.()}>
@@ -590,7 +590,7 @@ export function PortfolioView({
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
               <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Portfolio freelance</p>
-                <h3 className="mt-1 text-xl font-semibold text-slate-900">Preuves, cas concrets et realisations</h3>
+                <h3 className="mt-1 text-xl font-semibold text-slate-900">Preuves, cas concrets et réalisations</h3>
                 <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">Chaque projet est affiche en sequence, avec une structure proche d'un article de journal: un titre, un résumé, des repères et le détail.</p>
               </div>
               <div className="grid gap-2 text-right text-xs text-slate-500">
@@ -606,7 +606,7 @@ export function PortfolioView({
                 <section key={item.id} className="min-w-0 border-t border-slate-200/70 py-8 first:border-t-0 first:pt-0">
                   <div className="flex min-w-0 flex-wrap items-start justify-between gap-3 py-2 sm:py-3">
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">{focusedItem && !showAllItems ? 'Realisation mise en avant' : `Realisation ${displayItems.length - index}`}</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">{focusedItem && !showAllItems ? 'Réalisation mise en avant' : `Réalisation ${displayItems.length - index}`}</p>
                       <h3 className="mt-1 break-words text-2xl font-semibold text-slate-900">{item.titre}</h3>
                       <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-600">
                         {item.type_projet ? (
@@ -625,7 +625,7 @@ export function PortfolioView({
                       </div>
                     </div>
                     {canEdit ? (
-                      <IconButton type="button" title="Modifier cette realisation" aria-label="Modifier cette realisation" onClick={() => handleEditPortfolioItem?.(item)}>
+                      <IconButton type="button" title="Modifier cette réalisation" aria-label="Modifier cette réalisation" onClick={() => handleEditPortfolioItem?.(item)}>
                         <PencilIcon className="h-4.5 w-4.5" />
                       </IconButton>
                     ) : null}
@@ -649,7 +649,7 @@ export function PortfolioView({
                               </a>
                             ))
                         ) : (
-                          <p className="break-words">Non renseigne</p>
+                          <p className="break-words">Non renseigné</p>
                         )}
                       </div>
                     </PortfolioArticleSection>
@@ -677,28 +677,28 @@ export function PortfolioView({
 
                   <div className="grid min-w-0 gap-5">
                     <PortfolioArticleSection title="Contexte">
-                      <p className="break-words">{item.contexte || 'Non renseigne'}</p>
+                      <p className="break-words">{item.contexte || 'Non renseigné'}</p>
                     </PortfolioArticleSection>
                     <PortfolioArticleSection title="Mission">
-                      <p className="break-words">{item.mission_detail || 'Non renseigne'}</p>
+                      <p className="break-words">{item.mission_detail || 'Non renseigné'}</p>
                     </PortfolioArticleSection>
                     <PortfolioArticleSection title="Solution apportee">
-                      <p className="break-words">{item.solution_apportee || 'Non renseigne'}</p>
+                      <p className="break-words">{item.solution_apportee || 'Non renseignée'}</p>
                     </PortfolioArticleSection>
-                    <PortfolioArticleSection title="Realisation concrete">
-                      <p className="break-words">{item.realisation_concrete || 'Non renseigne'}</p>
+                    <PortfolioArticleSection title="Réalisation concrète">
+                      <p className="break-words">{item.realisation_concrete || 'Non renseignée'}</p>
                     </PortfolioArticleSection>
                     <PortfolioArticleSection title="Resultat">
-                      <p className="break-words">{item.resultats_impact || 'Non renseigne'}</p>
+                      <p className="break-words">{item.resultats_impact || 'Non renseignés'}</p>
                     </PortfolioArticleSection>
                     <PortfolioArticleSection title="Outils et competences">
-                      <p className="break-words">{item.outils_competences || 'Non renseigne'}</p>
+                      <p className="break-words">{item.outils_competences || 'Non renseignés'}</p>
                     </PortfolioArticleSection>
                     <PortfolioArticleSection title="Difficultes et solutions">
-                      <p className="break-words">{item.difficultes_solutions || 'Non renseigne'}</p>
+                      <p className="break-words">{item.difficultes_solutions || 'Non renseignées'}</p>
                     </PortfolioArticleSection>
                     <PortfolioArticleSection title="Role precise">
-                      <p className="break-words">{item.role_precis || 'Non renseigne'}</p>
+                      <p className="break-words">{item.role_precis || 'Non renseigné'}</p>
                     </PortfolioArticleSection>
                   </div>
 
@@ -720,7 +720,7 @@ export function PortfolioView({
               ) : null}
             </div>
           ) : (
-            <EmptyState title="Aucun portfolio" text="Ajoutez votre premiere realisation pour commencer a montrer vos preuves de travail." />
+            <EmptyState title="Aucun portfolio" text="Ajoutez votre première réalisation pour commencer à montrer vos preuves de travail." />
           )}
         </div>
       </div>
@@ -732,7 +732,7 @@ export function PortfolioView({
           setForm={setPortfolioForm}
           onClose={() => handleClosePortfolioForm?.()}
           onSubmit={handleCreatePortfolioItem}
-          modeLabel={portfolioEditingItemId ? 'Modifier une realisation' : 'Ajouter un portfolio'}
+          modeLabel={portfolioEditingItemId ? 'Modifier une réalisation' : 'Ajouter un portfolio'}
         />
       ) : null}
     </PageSection>

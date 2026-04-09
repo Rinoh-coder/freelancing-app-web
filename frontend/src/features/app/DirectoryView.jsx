@@ -172,21 +172,21 @@ function FreelancerSearchCard({ freelancer, currentUserId, isFollowed, handleCon
       <div className="mt-4 grid gap-2 text-sm text-slate-700">
         <p className="inline-flex items-center gap-2">
           <SparkIcon className="h-4 w-4 text-blue-600" />
-          <span className="font-semibold text-slate-900">Domaines :</span> {domainsPreview || 'Non renseign?'}
+          <span className="font-semibold text-slate-900">Domaines :</span> {domainsPreview || 'Non renseigné'}
         </p>
         <p className="inline-flex items-center gap-2">
           <CheckIcon className="h-4 w-4 text-emerald-600" />
-          <span className="font-semibold text-slate-900">Comp?tences :</span> {skillsPreview || 'Non renseign?'}
+          <span className="font-semibold text-slate-900">Compétences :</span> {skillsPreview || 'Non renseigné'}
         </p>
         <p className="inline-flex items-center gap-2">
           <CoinIcon className="h-4 w-4 text-amber-600" />
-          <span className="font-semibold text-slate-900">Tarif min :</span> {rateValue > 0 ? `${rateValue} Ar / ${rateLabel}` : 'Non renseign?'}
+          <span className="font-semibold text-slate-900">Tarif min :</span> {rateValue > 0 ? `${rateValue} Ar / ${rateLabel}` : 'Non renseigné'}
         </p>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/80 px-3 py-1 text-xs font-semibold text-blue-700">
           <LocationIcon className="h-3.5 w-3.5" />
-          {freelancer.location?.ville || 'Priv?e'}
+          {freelancer.location?.ville || 'Privée'}
         </span>
         <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/80 px-3 py-1 text-xs font-semibold text-blue-700">
           <StarIcon className="h-3.5 w-3.5" />
@@ -315,10 +315,10 @@ function SelectedFreelancerPanel({
 
           <p className="mt-5 text-sm leading-6 text-slate-600">{focusedFreelancer.freelanceProfile?.description || focusedFreelancer.description}</p>
           <div className="mt-4 grid gap-2 text-sm text-slate-700">
-            <p><span className="font-medium text-slate-900">Ville :</span> {focusedFreelancer.location?.ville || 'Priv?e'}</p>
+            <p><span className="font-medium text-slate-900">Ville :</span> {focusedFreelancer.location?.ville || 'Privée'}</p>
             <p><span className="font-medium text-slate-900">Pays :</span> {focusedFreelancer.location?.pays || 'Madagascar'}</p>
             <p><span className="font-medium text-slate-900">Domaines :</span> {(focusedFreelancer.freelanceProfile?.domaines || focusedFreelancer.domaines || []).join(', ')}</p>
-            <p><span className="font-medium text-slate-900">Comp?tences :</span> {(focusedFreelancer.freelanceProfile?.competences || focusedFreelancer.competences || []).join(', ')}</p>
+            <p><span className="font-medium text-slate-900">Compétences :</span> {(focusedFreelancer.freelanceProfile?.competences || focusedFreelancer.competences || []).join(', ')}</p>
             <p><span className="font-medium text-slate-900">Note moyenne :</span> {focusedFreelancer.freelanceProfile?.note_moyenne || focusedFreelancer.note_moyenne || 0} / 5</p>
           </div>
         </div>
@@ -401,7 +401,7 @@ function MissionCard({ mission, workspaceKind, currentUser, handleApplyToMission
         <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
           <span className="inline-flex items-center gap-2 rounded-full border border-rose-200/80 bg-white/80 px-3 py-1 text-rose-700">
             <BriefcaseIcon className="h-3.5 w-3.5" />
-            {mission.domaine || 'Non renseign?'}
+            {mission.domaine || 'Non renseigné'}
           </span>
           <span className="inline-flex items-center gap-2 rounded-full border border-rose-200/80 bg-white/80 px-3 py-1 text-rose-700">
             <LocationIcon className="h-3.5 w-3.5" />
@@ -411,7 +411,7 @@ function MissionCard({ mission, workspaceKind, currentUser, handleApplyToMission
         <div className="mt-4 rounded-2xl border border-white/70 bg-white/65 p-4 text-sm text-slate-700">
           <p><span className="font-semibold text-slate-900">Date de publication :</span> {formatDate(mission.date_publication, 'Date non definie')}</p>
           <p className="mt-1"><span className="font-semibold text-slate-900">Date limite :</span> {formatDate(mission.date_fin_prevue, 'A definir')}</p>
-          <p className="mt-1"><span className="font-semibold text-slate-900">P?riode :</span> {formatDateRange(mission.date_debut_prevue, mission.date_fin_prevue)}</p>
+          <p className="mt-1"><span className="font-semibold text-slate-900">Période :</span> {formatDateRange(mission.date_debut_prevue, mission.date_fin_prevue)}</p>
         </div>
       </div>
     </Panel>

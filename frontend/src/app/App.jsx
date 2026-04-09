@@ -206,6 +206,7 @@ export default function App() {
   const [adminConversations, setAdminConversations] = useState([]);
   const [adminStats, setAdminStats] = useState(null);
   const [adminFocus, setAdminFocus] = useState(null);
+  const [adminReturnView, setAdminReturnView] = useState('admin-dashboard');
   const [loading, setLoading] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -236,13 +237,19 @@ export default function App() {
     setError(getFriendlyErrorMessage(error, fallback));
   }
 
+  function openAdminFocus(kind, data) {
+    setAdminReturnView((current) => (view === 'admin-focus' ? current : view));
+    setAdminFocus({ kind, data });
+    setView('admin-focus');
+  }
+
   const workspaceKind = currentUser?.roles?.[0] || null;
   const allowedNavIds = useMemo(() => {
-    if (workspaceKind === 'admin') return ADMIN_NAV_ITEMS.map((item) => item.id);
+    if (workspaceKind === 'admin') return [...ADMIN_NAV_ITEMS.map((item) => item.id), ...(adminFocus ? ['admin-focus'] : [])];
     if (workspaceKind === 'freelance') return FREELANCE_NAV_ITEMS.map((item) => item.id);
     if (workspaceKind === 'client') return CLIENT_NAV_ITEMS.map((item) => item.id);
     return [];
-  }, [workspaceKind]);
+  }, [workspaceKind, adminFocus]);
 
   const selectedConversation = useMemo(
     () => conversations.find((conversation) => conversation.id === selectedConversationId) || null,
@@ -425,7 +432,7 @@ export default function App() {
   async function handleAdminOpenFreelancer(userId) {
     try {
       const detail = await api.adminGetFreelancer(token, userId);
-      setAdminFocus({ kind: 'freelancer', data: detail });
+      openAdminFocus('freelancer', detail);
     } catch (err) {
       reportUiError('admin action failed', err);
     }
@@ -434,7 +441,7 @@ export default function App() {
   async function handleAdminOpenClient(userId) {
     try {
       const detail = await api.adminGetClient(token, userId);
-      setAdminFocus({ kind: 'client', data: detail });
+      openAdminFocus('client', detail);
     } catch (err) {
       reportUiError('admin action failed', err);
     }
@@ -443,7 +450,7 @@ export default function App() {
   async function handleAdminOpenMission(missionId) {
     try {
       const detail = await api.adminGetMission(token, missionId);
-      setAdminFocus({ kind: 'mission', data: detail });
+      openAdminFocus('mission', detail);
     } catch (err) {
       reportUiError('admin action failed', err);
     }
@@ -452,7 +459,7 @@ export default function App() {
   async function handleAdminOpenConversationDetail(conversationId) {
     try {
       const detail = await api.adminGetConversation(token, conversationId);
-      setAdminFocus({ kind: 'conversation', data: detail });
+      openAdminFocus('conversation', detail);
     } catch (err) {
       reportUiError('admin action failed', err);
     }
@@ -1008,6 +1015,18 @@ export default function App() {
   }
 
   async function handleViewPortfolio(userId, portfolioItemId = null) {
+    if (workspaceKind === 'admin') {
+      try {
+        const detail = await api.adminGetFreelancer(token, userId);
+        const portfolioItems = detail?.freelanceProfile?.portfolio || detail?.portfolio || [];
+        const portfolioItem = portfolioItems.find((item) => Number(item.id) === Number(portfolioItemId)) || portfolioItems[0] || null;
+        openAdminFocus('portfolio', { owner: detail, item: portfolioItem });
+      } catch (err) {
+        reportUiError('admin portfolio open failed', err);
+      }
+      return;
+    }
+
     if (Number(userId) === Number(currentUser?.id)) {
       setFocusedFreelancer(null);
       setFocusedFreelancerView('profile');
@@ -1420,7 +1439,10 @@ export default function App() {
         adminOpenClient={handleAdminOpenClient}
         adminOpenMission={handleAdminOpenMission}
         adminOpenConversationDetail={handleAdminOpenConversationDetail}
-        adminCloseFocus={() => setAdminFocus(null)}
+        adminCloseFocus={() => {
+          setView(adminReturnView || 'admin-dashboard');
+          setAdminFocus(null);
+        }}
         adminSetStatus={handleAdminSetStatus}
         adminDeleteUser={handleAdminDeleteUser}
         adminDeleteMission={handleAdminDeleteMission}

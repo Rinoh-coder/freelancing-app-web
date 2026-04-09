@@ -124,7 +124,7 @@ export function FollowingView({ followedFreelancers, followedClients = [], curre
     <PageSection title="Profils suivis">
       {followedFreelancers.length === 0 && followedClients.length === 0 ? (
         <Panel className="p-6 shadow-sm">
-          <EmptyState title="Aucun profil suivi" text="Utilisez les boutons de suivi depuis la page d'actualit?s ou la recherche pour remplir cet espace." />
+          <EmptyState title="Aucun profil suivi" text="Utilisez les boutons de suivi depuis la page d'actualités ou la recherche pour remplir cet espace." />
         </Panel>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -149,7 +149,7 @@ export function FollowingView({ followedFreelancers, followedClients = [], curre
                 <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
                   <span className="inline-flex items-center gap-2 rounded-full border border-violet-200/80 bg-white/80 px-3 py-1 text-violet-700">
                     <LocationIcon className="h-3.5 w-3.5" />
-                    {client.location?.ville || 'Priv?e'}
+                    {client.location?.ville || 'Privée'}
                   </span>
                   <span className="inline-flex items-center gap-2 rounded-full border border-violet-200/80 bg-white/80 px-3 py-1 text-violet-700">
                     <UserIcon className="h-3.5 w-3.5" />
@@ -168,7 +168,7 @@ export function FollowingView({ followedFreelancers, followedClients = [], curre
             const rateType = profile.tarif_type || freelancer.tarif_type || 'heure';
             const rateMin = getFreelanceRateValue(profile, rateType) || getFreelanceRateValue(freelancer, rateType);
             const rateLabel = getFreelanceRateLabel(rateType);
-            const note = profile.note_moyenne ?? freelancer.note_moyenne ?? 0;
+            const note = profile.note_moyenne || freelancer.note_moyenne || 0;
 
             return (
               <Panel key={freelancer.id} className="border-blue-300/90 bg-[linear-gradient(145deg,rgba(219,234,254,0.85),rgba(255,255,255,0.98))] p-5 shadow-sm">
@@ -192,22 +192,22 @@ export function FollowingView({ followedFreelancers, followedClients = [], curre
                 <p className="mt-4 text-sm leading-6 text-slate-600">{profile.description || freelancer.description}</p>
                 <p className="mt-2 inline-flex items-center gap-2 text-sm text-slate-700">
                   <CoinIcon className="h-4 w-4 text-amber-600" />
-                  <span className="font-semibold text-slate-900">Tarif min :</span> {rateMin > 0 ? `${rateMin} Ar / ${rateLabel}` : 'Non renseign?'}
+                    <span className="font-semibold text-slate-900">Tarif min :</span> {rateMin > 0 ? `${rateMin} Ar / ${rateLabel}` : 'Non renseigné'}
                 </p>
                 <div className="mt-4 grid gap-2 text-sm text-slate-700">
                   <p className="inline-flex items-center gap-2">
                     <SparkIcon className="h-4 w-4 text-blue-600" />
-                    <span className="font-semibold text-slate-900">Domaines :</span> {domains.slice(0, 2).join(', ') || 'Non renseign?'}
+                    <span className="font-semibold text-slate-900">Domaines :</span> {domains.slice(0, 2).join(', ') || 'Non renseignés'}
                   </p>
                   <p className="inline-flex items-center gap-2">
                     <CheckIcon className="h-4 w-4 text-emerald-600" />
-                    <span className="font-semibold text-slate-900">Comp?tences :</span> {skills.slice(0, 3).join(', ') || 'Non renseign?'}
+                    <span className="font-semibold text-slate-900">Compétences :</span> {skills.slice(0, 3).join(', ') || 'Non renseigné'}
                   </p>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
                   <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/80 px-3 py-1 text-blue-700">
                     <LocationIcon className="h-3.5 w-3.5" />
-                    {freelancer.location?.ville || profile.location?.ville || 'Priv?e'}
+                    {freelancer.location?.ville || profile.location?.ville || 'Privée'}
                   </span>
                   <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/80 px-3 py-1 text-blue-700">
                     <UserIcon className="h-3.5 w-3.5" />

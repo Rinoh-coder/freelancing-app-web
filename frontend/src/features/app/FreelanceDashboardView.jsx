@@ -228,7 +228,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
                   <div className="mt-3 grid gap-2">
                     {network.recent_followers?.length > 0 ? network.recent_followers.map((person) => (
                       <PersonRow key={`follower-${person.id}-${person.created_at}`} person={person} label="Follower" />
-                    )) : <EmptyState title="Aucun follower" text="Aucun nouveau follower sur cette periode." />}
+                    )) : <EmptyState title="Aucun follower" text="Aucun nouveau follower sur cette période." />}
                   </div>
                 </div>
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
@@ -236,7 +236,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
                   <div className="mt-3 grid gap-2">
                     {network.recent_following?.length > 0 ? network.recent_following.map((person) => (
                       <PersonRow key={`following-${person.id}-${person.created_at}`} person={person} label="Suivi" />
-                    )) : <EmptyState title="Aucun suivi" text="Aucune action de suivi sur cette periode." />}
+                    )) : <EmptyState title="Aucun suivi" text="Aucune action de suivi sur cette période." />}
                   </div>
                 </div>
               </div>
@@ -253,10 +253,10 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
               </div>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 <MetricCard icon={<UserIcon className="h-5 w-5" />} label="Abonnés récents" value={dashboard?.periodMetrics?.followers_gained || 0} detail="Nouveaux abonnés sur la période" />
-                <MetricCard icon={<BookmarkIcon className="h-5 w-5" />} label="Suivis recents" value={dashboard?.periodMetrics?.following_added || 0} detail="Nouveaux suivis sur la periode" tone="violet" />
+                <MetricCard icon={<BookmarkIcon className="h-5 w-5" />} label="Suivis récents" value={dashboard?.periodMetrics?.following_added || 0} detail="Nouveaux suivis sur la période" tone="violet" />
               </div>
               <div className="mt-5 grid gap-3">
-                <p className="text-sm font-semibold text-slate-900">Sources geographiques des followers</p>
+                <p className="text-sm font-semibold text-slate-900">Sources géographiques des followers</p>
                 {(network.follower_sources || []).length > 0 ? network.follower_sources.map((row) => (
                   <BarRow key={row.label} label={row.label} value={row.total} max={Math.max(...(network.follower_sources || []).map((item) => item.total), 1)} />
                 )) : <EmptyState title="Aucune source" text="Les followers apparaitront ici avec leur ville de provenance." />}
@@ -272,7 +272,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
                   icon={<ChartIcon className="h-5 w-5" />}
                   label="Score"
                   value={network.engagement_score || 0}
-                  detail="Meme score que sur vos cartes de profil"
+                  detail="Même score que sur vos cartes de profil"
                   tone="emerald"
                 />
                 <MetricCard icon={<TrendingIcon className="h-5 w-5" />} label="Ratio followers/suivis" value={network.follower_ratio || 0} detail="Plus le ratio est haut, plus le profil attire" tone="rose" />
@@ -290,11 +290,11 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
               </div>
               <div className="mt-4 grid gap-4 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
                 <MissionMetricCard icon={<BriefcaseIcon className="h-5 w-5" />} value={missions.total_participated || 0} detail="Missions actives ou vous participez" tone="rose" />
-                <MissionMetricCard icon={<CheckIcon className="h-5 w-5" />} value={missions.completed_total || 0} detail="Missions terminees au total" tone="emerald" />
+                <MissionMetricCard icon={<CheckIcon className="h-5 w-5" />} value={missions.completed_total || 0} detail="Missions terminées au total" tone="emerald" />
                 <MissionMetricCard icon={<ClockIcon className="h-5 w-5" />} value={missions.ongoing_total || 0} detail="Missions en cours actuellement" tone="blue" />
               </div>
               <div className="mt-5 grid gap-3">
-                <p className="text-sm font-semibold text-slate-900">Dernieres missions terminees</p>
+                <p className="text-sm font-semibold text-slate-900">Dernières missions terminées</p>
                 {(missions.recent_completed || []).length > 0 ? missions.recent_completed.map((mission) => (
                   <div key={mission.id} className="flex min-w-0 flex-col gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
@@ -303,7 +303,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
                     </div>
                     <p className="text-xs text-slate-500">{formatDate(mission.updated_at, 'Date non definie')}</p>
                   </div>
-                )) : <EmptyState title="Aucune mission terminee" text="Les missions terminees apparaitront ici." />}
+                )) : <EmptyState title="Aucune mission terminée" text="Les missions terminées apparaîtront ici." />}
               </div>
             </Panel>
             <Panel className="p-5 shadow-sm">
@@ -314,7 +314,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
               <div className="mt-4 grid gap-3">
                 <BarRow label="Missions terminees" value={missions.completed_total || 0} max={Math.max(missions.total_participated || 0, 1)} />
                 <BarRow label="Missions en cours" value={missions.ongoing_total || 0} max={Math.max(missions.total_participated || 0, 1)} />
-                <BarRow label="Missions sur la periode" value={missions.completed_period || 0} max={Math.max(missions.total_participated || 0, 1)} />
+                <BarRow label="Missions sur la période" value={missions.completed_period || 0} max={Math.max(missions.total_participated || 0, 1)} />
               </div>
             </Panel>
           </div>
@@ -333,7 +333,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
               </div>
               <div className="mt-5 grid gap-3">
                 {[5, 4, 3, 2, 1].map((rating) => (
-                  <BarRow key={rating} label={`${rating} etoiles`} value={reviews.distribution?.[rating] || 0} max={Math.max(reviews.total || 0, 1)} />
+                  <BarRow key={rating} label={`${rating} ?toiles`} value={reviews.distribution?.[rating] || 0} max={Math.max(reviews.total || 0, 1)} />
                 ))}
               </div>
             </Panel>
