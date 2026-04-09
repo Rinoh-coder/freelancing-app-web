@@ -169,7 +169,7 @@ function WizardFrame({ step, totalSteps, title, subtitle, children, onPrevious, 
 
         <form className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6 [scrollbar-width:thin] [scrollbar-color:rgb(96_165_250)_rgb(226_232_240)] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-blue-300 hover:[&::-webkit-scrollbar-thumb]:bg-blue-400" onSubmit={onNext}>
           <div className="rounded-[28px] border border-slate-200 bg-white/80 p-4 shadow-[0_10px_30px_rgba(15,23,42,0.04)] sm:p-6">
-            {error ? <p className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p> : null}
+            {error ? <p className="mb-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">{error}</p> : null}
             {children}
           </div>
 
@@ -738,3 +738,4 @@ export function PortfolioView({
     </PageSection>
   );
 }
+

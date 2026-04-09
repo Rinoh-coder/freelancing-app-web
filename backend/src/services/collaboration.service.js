@@ -76,15 +76,16 @@ async function ensureConversationAccess(conversationId, userId) {
   }
 
   const [rows] = await pool.query(
-    `SELECT cp.id
-     FROM conversation_participants cp
-     INNER JOIN conversations c ON c.id = cp.conversation_id
-     WHERE cp.conversation_id = ?
-       AND cp.utilisateur_id = ?
-       AND cp.deleted_at IS NULL
-       AND c.deleted_at IS NULL`,
-    [conversationId, userId]
-  );
+      `SELECT cp.id
+       FROM conversation_participants cp
+       INNER JOIN conversations c ON c.id = cp.conversation_id
+       WHERE cp.conversation_id = ?
+         AND cp.utilisateur_id = ?
+         AND cp.deleted_at IS NULL
+         AND c.deleted_at IS NULL
+         AND c.hidden_at IS NULL`,
+      [conversationId, userId]
+    );
 
   if (rows.length === 0) throw forbidden('You are not a participant in this conversation');
   return { isAdmin: false };
@@ -140,9 +141,27 @@ async function getConversationParticipantIds(conversationId) {
   return rows.map((row) => Number(row.utilisateur_id));
 }
 
+function formatAdminConversationTitle(row) {
+  if (row.type_conversation !== 'directe') {
+    return row.titre || `Conversation ${row.type_conversation}`;
+  }
+
+  const names = String(row.non_admin_names || row.participant_names || row.titre || '')
+    .split(' / ')
+    .map((value) => value.trim())
+    .filter(Boolean);
+
+  if (names.length === 0) {
+    return row.titre || 'Conversation privée';
+  }
+
+  return names.join(' - ');
+}
+
 async function buildConversationSummary(userId, conversationId) {
+  const adminViewer = await isAdminUser(userId);
   const [rows] = await pool.query(
-    `SELECT c.id, c.type_conversation, c.titre,
+    `SELECT c.id, c.type_conversation, c.titre, c.mission_id, c.updated_at, c.blocked_at, c.hidden_at,
             CASE
               WHEN c.type_conversation = 'directe' THEN COALESCE(
                 (
@@ -156,7 +175,7 @@ async function buildConversationSummary(userId, conversationId) {
                   LIMIT 1
                 ),
                 c.titre,
-                'Conversation privee'
+                'Conversation privée'
               )
               ELSE c.titre
             END AS display_titre,
@@ -200,11 +219,36 @@ async function buildConversationSummary(userId, conversationId) {
               )
               ELSE NULL
             END AS other_role_code,
+            CASE
+              WHEN c.type_conversation = 'directe' THEN (
+                SELECT GROUP_CONCAT(DISTINCT CONCAT_WS(' ', u2.prenom, u2.nom) ORDER BY cp2.id SEPARATOR ' / ')
+                FROM conversation_participants cp2
+                INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
+                WHERE cp2.conversation_id = c.id
+                  AND cp2.deleted_at IS NULL
+              )
+              ELSE NULL
+            END AS participant_names,
+            CASE
+              WHEN c.type_conversation = 'directe' THEN (
+                SELECT GROUP_CONCAT(DISTINCT
+                  CASE WHEN r2.code = 'admin' THEN NULL ELSE CONCAT_WS(' ', u2.prenom, u2.nom) END
+                  ORDER BY cp2.id SEPARATOR ' / '
+                )
+                FROM conversation_participants cp2
+                INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
+                LEFT JOIN user_roles ur2 ON ur2.utilisateur_id = u2.id
+                LEFT JOIN roles r2 ON r2.id = ur2.role_id
+                WHERE cp2.conversation_id = c.id
+                  AND cp2.deleted_at IS NULL
+              )
+              ELSE NULL
+            END AS non_admin_names,
             c.mission_id,
             c.updated_at AS updated_at,
             lm.contenu AS last_content,
             lm.created_at AS last_created_at,
-            MAX(CASE WHEN c.type_conversation = 'directe' AND cp_other.deleted_at IS NOT NULL THEN 1 ELSE 0 END) AS blocked,
+            COALESCE(MAX(CASE WHEN c.type_conversation = 'directe' AND cp_other.deleted_at IS NOT NULL THEN 1 ELSE 0 END), 0) AS blocked,
             COALESCE(SUM(
               CASE
                 WHEN m.id > COALESCE(cp.last_read_message_id, 0) AND m.expediteur_id <> ?
@@ -229,7 +273,7 @@ async function buildConversationSummary(userId, conversationId) {
        AND cp.deleted_at IS NULL
        AND c.id = ?
        AND c.deleted_at IS NULL
-     GROUP BY c.id, c.type_conversation, c.titre, c.mission_id, c.updated_at, lm.contenu, lm.created_at`,
+     GROUP BY c.id, c.type_conversation, c.titre, c.mission_id, c.updated_at, c.blocked_at, c.hidden_at, lm.contenu, lm.created_at`,
     [userId, userId, userId, userId, userId, userId, conversationId]
   );
 
@@ -238,21 +282,23 @@ async function buildConversationSummary(userId, conversationId) {
   }
 
   const row = rows[0];
+  const title = adminViewer ? formatAdminConversationTitle(row) : (row.display_titre || row.titre);
 
     return {
       id: row.id,
       type_conversation: row.type_conversation,
-      titre: row.display_titre || row.titre,
+      titre: title,
       avatar_url: row.display_avatar_url || null,
       mission_id: row.mission_id,
       updated_at: row.updated_at,
       other_user_id: row.other_user_id ? Number(row.other_user_id) : null,
       other_role_code: row.other_role_code || null,
       other_online: row.other_user_id ? realtimeService.isUserOnline(Number(row.other_user_id)) : false,
-    lastMessage: row.last_content ? { contenu: row.last_content, created_at: row.last_created_at } : null,
-    unreadCount: Number(row.unreadCount || 0),
-    blocked: Boolean(row.blocked),
-  };
+      lastMessage: row.last_content ? { contenu: row.last_content, created_at: row.last_created_at } : null,
+      unreadCount: Number(row.unreadCount || 0),
+      blocked: Boolean(row.blocked || row.blocked_at),
+      hidden: Boolean(row.hidden_at),
+    };
 }
 
 async function buildReactionSummary(messageId, viewerUserId) {
@@ -644,7 +690,7 @@ export const conversationService = {
 
     if (adminRoleRows.length > 0) {
       const [rows] = await pool.query(
-        `SELECT c.id, c.type_conversation, c.titre,
+        `SELECT c.id, c.type_conversation, c.titre, c.mission_id, c.updated_at, c.blocked_at, c.hidden_at,
                 CASE
                   WHEN c.type_conversation = 'directe' THEN COALESCE(
                     (
@@ -657,7 +703,7 @@ export const conversationService = {
                       LIMIT 1
                     ),
                     c.titre,
-                    'Conversation privee'
+                    'Conversation privée'
                   )
                   ELSE c.titre
                 END AS display_titre,
@@ -673,18 +719,17 @@ export const conversationService = {
                   )
                   ELSE NULL
                 END AS display_avatar_url,
-              CASE
-                WHEN c.type_conversation = 'directe' THEN (
-                  SELECT u2.id
-                  FROM conversation_participants cp2
-                  INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
-                  WHERE cp2.conversation_id = c.id
-                    AND cp2.utilisateur_id <> ?
-                    AND cp2.deleted_at IS NULL
-                  ORDER BY cp2.id ASC
-                  LIMIT 1
-                )
-                ELSE NULL
+                CASE
+                  WHEN c.type_conversation = 'directe' THEN (
+                    SELECT u2.id
+                    FROM conversation_participants cp2
+                    INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
+                    WHERE cp2.conversation_id = c.id
+                      AND cp2.deleted_at IS NULL
+                    ORDER BY cp2.id ASC
+                    LIMIT 1
+                  )
+                  ELSE NULL
                 END AS other_user_id,
                 CASE
                   WHEN c.type_conversation = 'directe' THEN (
@@ -693,31 +738,52 @@ export const conversationService = {
                     INNER JOIN user_roles ur2 ON ur2.utilisateur_id = cp2.utilisateur_id
                     INNER JOIN roles r ON r.id = ur2.role_id
                     WHERE cp2.conversation_id = c.id
-                      AND cp2.utilisateur_id <> ?
                       AND cp2.deleted_at IS NULL
                     ORDER BY cp2.id ASC
                     LIMIT 1
                   )
                   ELSE NULL
                 END AS other_role_code,
-                c.mission_id,
-                c.updated_at AS updated_at,
+                CASE
+                  WHEN c.type_conversation = 'directe' THEN (
+                    SELECT GROUP_CONCAT(DISTINCT CONCAT_WS(' ', u2.prenom, u2.nom) ORDER BY cp2.id SEPARATOR ' / ')
+                    FROM conversation_participants cp2
+                    INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
+                    WHERE cp2.conversation_id = c.id
+                      AND cp2.deleted_at IS NULL
+                  )
+                  ELSE NULL
+                END AS participant_names,
+                CASE
+                  WHEN c.type_conversation = 'directe' THEN (
+                    SELECT GROUP_CONCAT(DISTINCT CASE WHEN r2.code = 'admin' THEN NULL ELSE CONCAT_WS(' ', u2.prenom, u2.nom) END ORDER BY cp2.id SEPARATOR ' / ')
+                    FROM conversation_participants cp2
+                    INNER JOIN users u2 ON u2.id = cp2.utilisateur_id
+                    LEFT JOIN user_roles ur2 ON ur2.utilisateur_id = u2.id
+                    LEFT JOIN roles r2 ON r2.id = ur2.role_id
+                    WHERE cp2.conversation_id = c.id
+                      AND cp2.deleted_at IS NULL
+                  )
+                  ELSE NULL
+                END AS non_admin_names,
+                COUNT(DISTINCT cp.id) AS participants,
                 m.contenu AS last_content,
                 m.created_at AS last_created_at
          FROM conversations c
+         LEFT JOIN conversation_participants cp ON cp.conversation_id = c.id AND cp.deleted_at IS NULL
          LEFT JOIN messages m ON m.id = (
            SELECT id FROM messages WHERE conversation_id = c.id ORDER BY created_at DESC LIMIT 1
          )
         WHERE c.deleted_at IS NULL OR c.deleted_at >= (NOW() - INTERVAL 24 HOUR)
+        GROUP BY c.id, c.type_conversation, c.titre, c.mission_id, c.updated_at, c.blocked_at, c.hidden_at, m.contenu, m.created_at
         ORDER BY c.updated_at DESC, c.id DESC`
-        , [userId, userId]
       );
 
       return {
         items: rows.map((row) => ({
           id: row.id,
           type_conversation: row.type_conversation,
-          titre: row.display_titre || row.titre,
+          titre: formatAdminConversationTitle(row),
           avatar_url: row.display_avatar_url || null,
           other_user_id: row.other_user_id ? Number(row.other_user_id) : null,
           other_role_code: row.other_role_code || null,
@@ -725,14 +791,17 @@ export const conversationService = {
           mission_id: row.mission_id,
           updated_at: row.updated_at,
           lastMessage: row.last_content ? { contenu: row.last_content, created_at: row.last_created_at } : null,
+          participants: Number(row.participants || 0),
           unreadCount: 0,
-          blocked: false,
+          blocked: Boolean(row.blocked_at),
+          hidden: Boolean(row.hidden_at),
+          participant_labels: row.participant_names || '',
         })),
       };
     }
 
     const [rows] = await pool.query(
-      `SELECT c.id, c.type_conversation, c.titre,
+      `SELECT c.id, c.type_conversation, c.titre, c.blocked_at, c.hidden_at,
               CASE
                 WHEN c.type_conversation = 'directe' THEN COALESCE(
                   (
@@ -817,7 +886,8 @@ export const conversationService = {
         updated_at: row.updated_at,
         lastMessage: row.last_content ? { contenu: row.last_content, created_at: row.last_created_at } : null,
         unreadCount: Number(row.unreadCount || 0),
-        blocked: Boolean(row.blocked),
+        blocked: Boolean(row.blocked || row.blocked_at),
+        hidden: Boolean(row.hidden_at),
       })),
     };
   },
@@ -1082,6 +1152,30 @@ export const conversationService = {
     return this.getById(userId, conversationId);
   },
 
+  async setBlocked(userId, conversationId, blocked) {
+    if (!(await isAdminUser(userId))) throw forbidden('Only admins can moderate conversations');
+    await pool.query(
+      `UPDATE conversations
+       SET blocked_at = ?, updated_at = NOW()
+       WHERE id = ?`,
+      [blocked ? new Date() : null, conversationId]
+    );
+    await publishConversationUpdate(Number(conversationId));
+    return this.getById(userId, conversationId);
+  },
+
+  async setHidden(userId, conversationId, hidden) {
+    if (!(await isAdminUser(userId))) throw forbidden('Only admins can moderate conversations');
+    await pool.query(
+      `UPDATE conversations
+       SET hidden_at = ?, updated_at = NOW()
+       WHERE id = ?`,
+      [hidden ? new Date() : null, conversationId]
+    );
+    await publishConversationUpdate(Number(conversationId));
+    return this.getById(userId, conversationId);
+  },
+
   async listMessages(userId, conversationId) {
     await ensureConversationAccess(conversationId, userId);
     const [rows] = await pool.query(
@@ -1100,6 +1194,15 @@ export const conversationService = {
 
   async createMessage(userId, payload) {
     await ensureConversationAccess(payload.conversation_id, userId);
+    const [conversationRows] = await pool.query(
+      `SELECT blocked_at
+       FROM conversations
+       WHERE id = ?`,
+      [payload.conversation_id]
+    );
+    if (conversationRows.length > 0 && conversationRows[0].blocked_at && !(await isAdminUser(userId))) {
+      throw forbidden('This conversation is blocked');
+    }
     const [result] = await pool.query(
       `INSERT INTO messages (conversation_id, expediteur_id, contenu)
        VALUES (?, ?, ?)`,

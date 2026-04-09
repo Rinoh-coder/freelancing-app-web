@@ -39,9 +39,9 @@ function SidebarNav({
 }) {
   return (
     <div id={id} className="flex h-full min-h-0 flex-col">
-      <div className={`shrink-0 border-b border-slate-200 py-4 ${collapsed ? 'px-2' : 'px-4'}`}>
+      <div className={`shrink-0 border-b border-slate-200/80 py-4 ${collapsed ? 'px-2' : 'px-4'}`}>
         <div className={`flex items-center gap-3 ${collapsed ? 'flex-col' : ''}`}>
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-500 text-white">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 via-violet-600 to-fuchsia-500 text-white shadow-sm">
             <UserIcon className="h-5 w-5" />
           </div>
           {!collapsed ? (
@@ -75,14 +75,14 @@ function SidebarNav({
               }}
               className={
                 active
-                  ? `relative flex w-full items-center rounded-lg bg-blue-50 py-2.5 text-sm font-semibold text-blue-700 ${collapsed ? 'justify-center px-2' : 'gap-3 px-3'}`
-                  : `relative flex w-full items-center rounded-lg py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 ${collapsed ? 'justify-center px-2' : 'gap-3 px-3'}`
+                  ? `relative flex w-full items-center rounded-2xl bg-gradient-to-r from-blue-600 to-violet-600 py-2.5 text-sm font-semibold text-white shadow-sm ${collapsed ? 'justify-center px-2' : 'gap-3 px-3'}`
+                  : `relative flex w-full items-center rounded-2xl py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 ${collapsed ? 'justify-center px-2' : 'gap-3 px-3'}`
               }
             >
               <Icon className="h-5 w-5 shrink-0 opacity-90" />
               {!collapsed ? <span className="truncate">{item.label}</span> : null}
               {badgeCount > 0 ? (
-                <span className={collapsed ? 'absolute right-1 top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 py-0.5 text-[11px] font-bold text-white' : 'ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 py-0.5 text-[11px] font-bold text-white'}>
+                <span className={collapsed ? 'absolute right-1 top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 py-0.5 text-[11px] font-bold text-white' : 'ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 py-0.5 text-[11px] font-bold text-white'}>
                   {badgeCount > 99 ? '99+' : badgeCount}
                 </span>
               ) : null}
@@ -137,8 +137,8 @@ export function AppShell({ currentUser, location, view, setView, onLogout, child
     : (mobileNavOpen ? 'Fermer le menu' : 'Ouvrir le menu');
 
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-slate-50/40 pb-6 sm:pb-8">
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+    <div className="min-h-screen min-h-[100dvh] pb-6 sm:pb-8">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-3 sm:gap-3 lg:px-5">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 sm:flex-initial">
             <button
@@ -147,15 +147,15 @@ export function AppShell({ currentUser, location, view, setView, onLogout, child
               aria-label={menuLabel}
               aria-expanded={isLg ? !sidebarCollapsed : mobileNavOpen}
               aria-controls={isLg ? 'app-sidebar' : mobileNavOpen ? 'app-sidebar-mobile' : undefined}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50"
             >
               <MenuIcon className="h-5 w-5" />
             </button>
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-violet-600 text-white shadow-sm sm:h-11 sm:w-11">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 via-violet-600 to-fuchsia-500 text-white shadow-sm sm:h-11 sm:w-11">
               <SparkIcon className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">Bridge</p>
+              <p className="font-display truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">Bridge</p>
               <p className="truncate text-xs text-slate-500">Plateforme locale</p>
             </div>
           </div>
@@ -226,7 +226,7 @@ export function AppShell({ currentUser, location, view, setView, onLogout, child
           sidebarCollapsed ? 'lg:grid-cols-[4.5rem_minmax(0,1fr)]' : 'lg:grid-cols-[16.25rem_minmax(0,1fr)]'
         }`}
       >
-        <aside className="hidden border-r border-slate-200 bg-white lg:block">
+        <aside className="hidden rounded-[28px] border border-slate-200/80 bg-white lg:block">
           <div className="sticky top-[5.5rem] flex max-h-[calc(100dvh-5.5rem)] flex-col">
             <SidebarNav
               collapsed={sidebarCollapsed}

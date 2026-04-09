@@ -23,6 +23,7 @@ export function AppWorkspace(props) {
     workspaceKind,
     adminFreelancers,
     adminClients,
+    adminUsers,
     adminMissions,
     adminConversations,
     adminStats,
@@ -125,6 +126,8 @@ export function AppWorkspace(props) {
     adminSetStatus,
     adminDeleteUser,
     adminDeleteMission,
+    adminToggleConversationBlock,
+    adminToggleConversationVisibility,
   } = props;
 
   const navItems =
@@ -269,6 +272,7 @@ export function AppWorkspace(props) {
           setSelectedConversationId={setSelectedConversationId}
           selectedConversation={selectedConversation}
           messages={messages}
+          workspaceKind={workspaceKind}
           currentUser={currentUser}
           messageText={messageText}
           setMessageText={setMessageText}
@@ -281,6 +285,8 @@ export function AppWorkspace(props) {
           handleReportConversation={handleReportConversation}
           handleReactMessage={handleReactMessage}
           handleViewFreelancerProfile={handleViewFreelancerProfile}
+          handleToggleConversationBlock={adminToggleConversationBlock}
+          handleToggleConversationVisibility={adminToggleConversationVisibility}
         />
       ) : null}
       {!isAdmin && view === 'following' ? (
@@ -314,7 +320,7 @@ export function AppWorkspace(props) {
         />
       ) : null}
       {isAdmin && adminFocus ? <AdminDetailPanel focus={adminFocus} onClose={adminCloseFocus} /> : null}
-      {isAdmin && view === 'admin-dashboard' ? <AdminDashboardView stats={adminStats || {}} /> : null}
+      {isAdmin && view === 'admin-dashboard' ? <AdminDashboardView stats={adminStats || {}} users={adminUsers} freelancers={adminFreelancers} clients={adminClients} missions={adminMissions} conversations={adminConversations} /> : null}
       {isAdmin && view === 'admin-freelancers' ? (
         <AdminFreelancersView freelancers={adminFreelancers} onRefresh={refreshAdminData} onSetStatus={adminSetStatus} onDelete={adminDeleteUser} onOpenProfile={adminOpenFreelancer} />
       ) : null}
@@ -327,6 +333,8 @@ export function AppWorkspace(props) {
           onRefresh={refreshAdminData}
           onOpenConversation={onAdminOpenConversation}
           onOpenConversationDetail={adminOpenConversationDetail}
+          onToggleBlockConversation={adminToggleConversationBlock}
+          onToggleVisibilityConversation={adminToggleConversationVisibility}
         />
       ) : null}
       {isAdmin && view === 'admin-missions' ? (

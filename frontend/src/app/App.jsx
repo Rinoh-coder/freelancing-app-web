@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { api } from './api.js';
 import { LandingPage } from '../pages/LandingPage.jsx';
 import { LoginPage } from '../pages/LoginPage.jsx';
@@ -220,6 +220,22 @@ export default function App() {
     resolve: null,
   });
 
+  function getFriendlyErrorMessage(error, fallback = 'Une erreur est survenue. Réessayez.') {
+    const rawMessage = String(error?.message || '').trim();
+    if (!rawMessage) return fallback;
+    if (/^(Request failed|HTTP \d+|SyntaxError|ReferenceError|TypeError|RangeError|ValidationError)/i.test(rawMessage)) {
+      return fallback;
+    }
+    if (/^ER_[A-Z_]+/i.test(rawMessage)) return fallback;
+    if (rawMessage.length > 180) return fallback;
+    return rawMessage;
+  }
+
+  function reportUiError(context, error, fallback) {
+    console.error(context, error);
+    setError(getFriendlyErrorMessage(error, fallback));
+  }
+
   const workspaceKind = currentUser?.roles?.[0] || null;
   const allowedNavIds = useMemo(() => {
     if (workspaceKind === 'admin') return ADMIN_NAV_ITEMS.map((item) => item.id);
@@ -315,7 +331,7 @@ export default function App() {
         setSelectedConversationId((current) => current || conversationResult.items[0].id);
       }
     } catch (requestError) {
-      setError(requestError.message);
+      reportUiError('bootstrap failed', requestError);
       setToken('');
     } finally {
       setLoading(false);
@@ -392,7 +408,7 @@ export default function App() {
       await refreshAdminData();
       setFeedback(`Statut mis à jour (${statut}).`);
     } catch (err) {
-      setError(err.message);
+      reportUiError('admin action failed', err);
     }
   }
 
@@ -400,9 +416,9 @@ export default function App() {
     try {
       await api.adminDeleteUser(token, userId);
       await refreshAdminData();
-      setFeedback('Profil supprimé.');
+      setFeedback('Profil supprim�.');
     } catch (err) {
-      setError(err.message);
+      reportUiError('admin action failed', err);
     }
   }
 
@@ -411,7 +427,7 @@ export default function App() {
       const detail = await api.adminGetFreelancer(token, userId);
       setAdminFocus({ kind: 'freelancer', data: detail });
     } catch (err) {
-      setError(err.message);
+      reportUiError('admin action failed', err);
     }
   }
 
@@ -420,7 +436,7 @@ export default function App() {
       const detail = await api.adminGetClient(token, userId);
       setAdminFocus({ kind: 'client', data: detail });
     } catch (err) {
-      setError(err.message);
+      reportUiError('admin action failed', err);
     }
   }
 
@@ -429,7 +445,7 @@ export default function App() {
       const detail = await api.adminGetMission(token, missionId);
       setAdminFocus({ kind: 'mission', data: detail });
     } catch (err) {
-      setError(err.message);
+      reportUiError('admin action failed', err);
     }
   }
 
@@ -438,7 +454,7 @@ export default function App() {
       const detail = await api.adminGetConversation(token, conversationId);
       setAdminFocus({ kind: 'conversation', data: detail });
     } catch (err) {
-      setError(err.message);
+      reportUiError('admin action failed', err);
     }
   }
 
@@ -446,9 +462,33 @@ export default function App() {
     try {
       await api.adminDeleteMission(token, missionId);
       await refreshAdminData();
-      setFeedback('Mission supprimee.');
+      setFeedback('Mission supprim�e.');
     } catch (err) {
-      setError(err.message);
+      reportUiError('admin action failed', err);
+    }
+  }
+
+  async function handleAdminToggleConversationBlock(conversation) {
+    if (!conversation?.id) return;
+    try {
+      const blocked = !Boolean(conversation.blocked || conversation.blocked_at);
+      await api.adminSetConversationBlock(token, conversation.id, blocked);
+      await Promise.all([refreshAdminData(), refreshConversations()]);
+      setFeedback(blocked ? 'Discussion bloqu�e.' : 'Discussion d�bloqu�e.');
+    } catch (err) {
+      reportUiError('admin action failed', err);
+    }
+  }
+
+  async function handleAdminToggleConversationVisibility(conversation) {
+    if (!conversation?.id) return;
+    try {
+      const hidden = !Boolean(conversation.hidden || conversation.hidden_at);
+      await api.adminSetConversationVisibility(token, conversation.id, hidden);
+      await Promise.all([refreshAdminData(), refreshConversations()]);
+      setFeedback(hidden ? 'Discussion masqu�e.' : 'Discussion r�affich�e.');
+    } catch (err) {
+      reportUiError('admin action failed', err);
     }
   }
 
@@ -690,7 +730,7 @@ export default function App() {
 
   useEffect(() => {
     if (!token || workspaceKind !== 'freelance' || view !== 'dashboard') return;
-    refreshFreelanceDashboard(token, dashboardPeriod).catch((requestError) => setError(requestError.message));
+    refreshFreelanceDashboard(token, dashboardPeriod).catch((requestError) => reportUiError('freelance dashboard refresh failed', requestError));
   }, [token, workspaceKind, view, dashboardPeriod]);
 
   useEffect(() => {
@@ -729,7 +769,7 @@ export default function App() {
           }
         }
       })
-      .catch((requestError) => setError(requestError.message));
+      .catch((requestError) => reportUiError('request failed', requestError));
   }, [token, selectedConversationId, view]);
 
   useEffect(() => {
@@ -748,7 +788,7 @@ export default function App() {
             const summary = await api.markConversationRead(token, incomingMessage.conversation_id);
             if (summary) upsertConversation(summary);
           } catch (requestError) {
-            setError(requestError.message);
+            reportUiError('bootstrap failed', requestError);
           }
         }
       }
@@ -813,7 +853,7 @@ export default function App() {
         ? { ...form, ...splitFullName(form.fullName) }
         : form;
     const result = await action(payload).catch((requestError) => {
-      setError(requestError.message);
+      reportUiError('bootstrap failed', requestError);
       return null;
     });
     if (result) {
@@ -911,7 +951,7 @@ export default function App() {
   async function handleReportConversation(conversationId, description) {
     const cleanedDescription = String(description || '').trim();
     if (cleanedDescription.length < 10) {
-      setError('La raison du signalement doit contenir au moins 10 caracteres.');
+      setError('La raison du signalement doit contenir au moins 10 caract�res.');
       return null;
     }
 
@@ -920,7 +960,7 @@ export default function App() {
       setFeedback('Signalement envoye a l admin.');
       return report;
     } catch (requestError) {
-      setError(requestError.message);
+      reportUiError('bootstrap failed', requestError);
       return null;
     }
   }
@@ -931,7 +971,7 @@ export default function App() {
 
   async function handleContactFreelancer(userId, name) {
     if (Number(userId) === Number(currentUser?.id)) {
-      setError('Vous ne pouvez pas vous envoyer un message a vous-meme.');
+      setError('Vous ne pouvez pas vous envoyer un message � vous-m�me.');
       return;
     }
     const created = await api.createConversation(token, {
@@ -1009,7 +1049,7 @@ export default function App() {
 
   async function handleContactClient(userId, displayName) {
     if (Number(userId) === Number(currentUser?.id)) {
-      setError('Vous ne pouvez pas vous envoyer un message a vous-meme.');
+      setError('Vous ne pouvez pas vous envoyer un message � vous-m�me.');
       return;
     }
     const created = await api.createConversation(token, {
@@ -1069,7 +1109,7 @@ export default function App() {
       await api.createApplication(token, { mission_id: Number(missionId) });
       setFeedback('Candidature envoyee.');
     } catch (requestError) {
-      setError(requestError.message);
+      reportUiError('bootstrap failed', requestError);
     }
   }
 
@@ -1078,7 +1118,7 @@ export default function App() {
     try {
       return await api.listMissionApplications(token, missionId);
     } catch (requestError) {
-      setError(requestError.message);
+      reportUiError('bootstrap failed', requestError);
       return { missionId: Number(missionId), items: [] };
     }
   }
@@ -1101,7 +1141,7 @@ export default function App() {
       setFeedback(statut === 'retenue' ? 'Candidature acceptee.' : 'Candidature refusee.');
       return updated;
     } catch (requestError) {
-      setError(requestError.message);
+      reportUiError('bootstrap failed', requestError);
       return null;
     }
   }
@@ -1155,7 +1195,7 @@ export default function App() {
         setFeedback('Photo de profil mise a jour.');
       }
     } catch (requestError) {
-      setError(requestError.message);
+      reportUiError('bootstrap failed', requestError);
     } finally {
       setAvatarUploading(false);
     }
@@ -1384,8 +1424,10 @@ export default function App() {
         adminSetStatus={handleAdminSetStatus}
         adminDeleteUser={handleAdminDeleteUser}
         adminDeleteMission={handleAdminDeleteMission}
+        adminToggleConversationBlock={handleAdminToggleConversationBlock}
+        adminToggleConversationVisibility={handleAdminToggleConversationVisibility}
       >
-        {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p className="text-sm font-semibold text-slate-600">{error}</p> : null}
       </AppWorkspace>
 
       <ConfirmDialog
@@ -1401,3 +1443,6 @@ export default function App() {
     </>
   );
 }
+
+
+

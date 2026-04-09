@@ -14,7 +14,7 @@ function formatUserName(person) {
 
 function excerpt(value, maxLength = 50) {
   const normalized = String(value || '').replace(/\s+/g, ' ').trim();
-  if (!normalized) return 'Nonn renseigne';
+  if (!normalized) return 'Non renseigné';
   if (normalized.length <= maxLength) return normalized;
   return `${normalized.slice(0, maxLength).trimEnd()}...`;
 }
@@ -27,7 +27,7 @@ function StatChip({ icon, label, value, tone = 'slate' }) {
     'border-slate-200/80 bg-white/80 text-slate-700';
 
   return (
-    <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${toneClass}`}>
+    <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] ${toneClass}`}>
       {icon}
       <span>{label}</span>
       <span className="text-slate-900">{value}</span>
@@ -125,12 +125,14 @@ function FreelancerCard({ freelancer, currentUserId, handleContactFreelancer, ha
   const rateValue = getFreelanceRateValue(freelancer.freelanceProfile || freelancer, freelancer.tarif_type || freelancer.freelanceProfile?.tarif_type);
 
   return (
-    <Panel className="border-blue-300/90 bg-[linear-gradient(145deg,rgba(219,234,254,0.85),rgba(255,255,255,0.98))] p-5 shadow-sm">
+    <Panel className="overflow-hidden border-blue-200/80 bg-white p-0 shadow-[0_16px_40px_rgba(37,99,235,0.06)]">
+      <div className="h-1.5 bg-gradient-to-r from-blue-500 via-violet-500 to-cyan-400" />
+      <div className="p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <AvatarBadge name={fullName} photoUrl={freelancer.photo_profil_url} tone="blue" />
           <div className="min-w-0 flex-1">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/75 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-blue-700">
+          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/80 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-blue-700">
             <SparkIcon className="h-3.5 w-3.5" />
             Freelance
           </div>
@@ -138,26 +140,26 @@ function FreelancerCard({ freelancer, currentUserId, handleContactFreelancer, ha
           <p className="mt-1 text-sm text-slate-500">{freelancer.titre_professionnel}</p>
           </div>
         </div>
-        <StatChip icon={<StarIcon className="h-3.5 w-3.5 text-blue-500" />} label="Nonte" value={`${freelancer.note_moyenne || 0}/5`} tone="blue" />
+        <StatChip icon={<StarIcon className="h-3.5 w-3.5 text-blue-500" />} label="Note" value={`${freelancer.note_moyenne || 0}/5`} tone="blue" />
         <EngagementChip score={freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0} />
       </div>
       <p className="mt-4 text-sm leading-6 text-slate-600">{freelancer.description}</p>
       <div className="mt-4 grid gap-2 text-sm text-slate-700">
         <p className="inline-flex items-center gap-2">
           <SparkIcon className="h-4 w-4 text-blue-600" />
-          <span className="font-semibold text-slate-900">Domainees :</span> {domainsPreview || 'Nonn renseigne'}
+          <span className="font-semibold text-slate-900">Domaines :</span> {domainsPreview || 'Non renseigné'}
         </p>
         <p className="inline-flex items-center gap-2">
           <CheckIcon className="h-4 w-4 text-emerald-600" />
-          <span className="font-semibold text-slate-900">Competences :</span> {skillsPreview || 'Nonn renseigne'}
+          <span className="font-semibold text-slate-900">Compétences :</span> {skillsPreview || 'Non renseigné'}
         </p>
         <p className="inline-flex items-center gap-2">
           <CoinIcon className="h-4 w-4 text-amber-600" />
-          <span className="font-semibold text-slate-900">Tarif min :</span> {rateValue > 0 ? `${rateValue} Ar / ${ratePeriodLabel}` : 'Nonn renseigne'}
+          <span className="font-semibold text-slate-900">Tarif min :</span> {rateValue > 0 ? `${rateValue} Ar / ${ratePeriodLabel}` : 'Non renseigné'}
         </p>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Ville" value={freelancer.location.ville || 'Privee'} tone="blue" />
+        <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Ville" value={freelancer.location.ville || 'Privée'} tone="blue" />
       </div>
       <ProfileActions
         freelancer={freelancer}
@@ -168,6 +170,7 @@ function FreelancerCard({ freelancer, currentUserId, handleContactFreelancer, ha
         handleToggleFollow={handleToggleFollow}
         workspaceKind={workspaceKind}
       />
+      </div>
     </Panel>
   );
 }
@@ -176,12 +179,14 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
   const displayName = client.clientProfile?.nom_affichage || `${client.prenom || ''} ${client.nom || ''}`.trim();
 
   return (
-    <Panel className="border-violet-300/90 bg-[linear-gradient(145deg,rgba(245,243,255,0.88),rgba(255,255,255,0.98))] p-5 shadow-sm">
+    <Panel className="overflow-hidden border-violet-200/80 bg-white p-0 shadow-[0_16px_40px_rgba(124,58,237,0.06)]">
+      <div className="h-1.5 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-rose-400" />
+      <div className="p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <AvatarBadge name={displayName} photoUrl={client.photo_profil_url} tone="violet" />
           <div className="min-w-0 flex-1">
-          <div className="inline-flex items-center gap-2 rounded-full border border-violet-200/80 bg-white/75 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-violet-700">
+          <div className="inline-flex items-center gap-2 rounded-full border border-violet-200/80 bg-violet-50/80 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-violet-700">
             <UserIcon className="h-3.5 w-3.5" />
             Client
           </div>
@@ -192,7 +197,7 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
       </div>
       <p className="mt-4 text-sm leading-6 text-slate-600">{client.bio || 'Ce client est disponible pour presenter ses besoins et publier de nouvelles missions.'}</p>
       <div className="mt-4 flex flex-wrap gap-2">
-        <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Ville" value={client.location?.ville || 'Privee'} tone="violet" />
+        <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Ville" value={client.location?.ville || 'Privée'} tone="violet" />
       </div>
 
       {workspaceKind === 'admin' ? null : (
@@ -217,6 +222,7 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
           </button>
         </div>
       )}
+      </div>
     </Panel>
   );
 }
@@ -224,15 +230,18 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
 function NewsArticleCard({ article }) {
   const published = article.published_at ? formatDateTime(article.published_at) : '';
   return (
-    <Panel className="p-5 shadow-sm ring-1 ring-amber-100">
+    <Panel className="overflow-hidden bg-white p-0 shadow-[0_14px_34px_rgba(245,158,11,0.08)] ring-1 ring-amber-100/70">
+      <div className="h-1.5 bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400" />
+      <div className="p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium uppercase tracking-wide text-amber-700">Actualite</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">Actualité</p>
           <h3 className="mt-1 break-words text-lg font-semibold text-slate-900">{article.titre}</h3>
         </div>
         {published ? <span className="shrink-0 rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600">{published}</span> : null}
       </div>
       <p className="mt-3 line-clamp-6 whitespace-pre-wrap text-sm leading-6 text-slate-600">{article.contenu}</p>
+      </div>
     </Panel>
   );
 }
@@ -243,7 +252,8 @@ function PortfolioNewsCard({ item, owner, handleViewPortfolio, handleTogglePortf
   const liked = Boolean(item.liked_by_me);
 
   return (
-    <Panel className="overflow-hidden border-slate-200 bg-white p-0 shadow-sm">
+    <Panel className="overflow-hidden border-slate-200 bg-white p-0 shadow-[0_16px_40px_rgba(14,165,233,0.05)]">
+      <div className="h-1.5 bg-gradient-to-r from-rose-400 via-fuchsia-500 to-violet-500" />
       <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
         <div className="min-w-0">
           <p className="text-[11px] font-black uppercase tracking-[0.18em] text-rose-600">Portfolio</p>
@@ -273,13 +283,13 @@ function PortfolioNewsCard({ item, owner, handleViewPortfolio, handleTogglePortf
 
       <div className="grid gap-3 px-4 py-4 sm:px-5">
         <div className="flex flex-wrap gap-2 text-xs text-slate-600">
-          {item.periode ? <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-semibold">Periode: {item.periode}</span> : null}
-          {item.domaine ? <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-semibold">Domainee: {item.domaine}</span> : null}
+          {item.periode ? <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-semibold">Période : {item.periode}</span> : null}
+          {item.domaine ? <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-semibold">Domaine : {item.domaine}</span> : null}
         </div>
         <div className="grid gap-1 text-xs text-slate-600">
           <p><span className="font-semibold text-slate-800">Contexte:</span> {excerpt(item.contexte, 50)}</p>
-          <p><span className="font-semibold text-slate-800">Competences:</span> {excerpt(item.outils_competences, 50)}</p>
-          <p><span className="font-semibold text-slate-800">Role precis:</span> {excerpt(item.role_precis, 50)}</p>
+          <p><span className="font-semibold text-slate-800">Compétences :</span> {excerpt(item.outils_competences, 50)}</p>
+          <p><span className="font-semibold text-slate-800">Rôle précis :</span> {excerpt(item.role_precis, 50)}</p>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -309,21 +319,21 @@ function PortfolioNewsCard({ item, owner, handleViewPortfolio, handleTogglePortf
   );
 }
 
-function MissionCard({ mission, setView, currentUser, workspaceKind, handleApplyToMission, handleOuvrirMission }) {
+function MissionCard({ mission, setView, currentUser, workspaceKind, handleApplyToMission, handleOpenMission }) {
   return (
-    <Panel className="relative overflow-hidden border-rose-300/90 bg-[linear-gradient(145deg,rgba(255,241,242,0.96),rgba(255,255,255,0.98))] shadow-sm">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(244,63,94,0.14),transparent_40%)]" />
-      <div className="relative border-b border-rose-200/70 bg-[linear-gradient(135deg,rgba(30,41,59,0.72),rgba(51,65,85,0.72))] px-5 py-4 text-white">
+    <Panel className="relative overflow-hidden border-slate-200 bg-white shadow-[0_18px_42px_rgba(124,58,237,0.08)]">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,rgba(37,99,235,0.08),transparent_30%),radial-gradient(circle_at_100%_0%,rgba(236,72,153,0.08),transparent_28%)]" />
+      <div className="relative border-b border-slate-200/70 bg-[linear-gradient(135deg,rgba(255,255,255,0.98),rgba(239,246,255,0.95))] px-5 py-5 text-slate-900">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-rose-100">
-              <ScrollIcon className="h-3.5 w-3.5 text-rose-200" />
-              Quete
+            <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/80 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-blue-700">
+              <ScrollIcon className="h-3.5 w-3.5 text-blue-600" />
+              Mission
             </div>
-            <h3 className="mt-2 break-words text-lg font-semibold">{mission.titre}</h3>
+            <h3 className="mt-2 break-words text-lg font-semibold tracking-tight">{mission.titre}</h3>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-rose-300/30 bg-rose-500/15 px-3 py-1 text-xs font-semibold text-rose-100">
+            <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm">
               <SwordIcon className="h-3.5 w-3.5 text-rose-200" />
               {mission.statut}
             </span>
@@ -349,7 +359,7 @@ function MissionCard({ mission, setView, currentUser, workspaceKind, handleApply
                 title="Voir la mission"
                 aria-label="Voir la mission"
                 tone="neutral"
-                onClick={() => handleOuvrirMission?.(mission.id) || setView('missions')}
+                onClick={() => handleOpenMission?.(mission.id) || setView('missions')}
               >
                 <EyeIcon className="h-4.5 w-4.5" />
               </IconButton>
@@ -361,12 +371,12 @@ function MissionCard({ mission, setView, currentUser, workspaceKind, handleApply
       <div className="relative p-5">
         <p className="text-sm leading-6 text-slate-700">{mission.description}</p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <StatChip icon={<BriefcaseIcon className="h-3.5 w-3.5" />} label="Domainee" value={mission.domaine || 'N/A'} tone="rose" />
-          <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Zone" value={mission.ville || mission.pays || 'Madagascar'} tone="rose" />
+          <StatChip icon={<BriefcaseIcon className="h-3.5 w-3.5" />} label="Domaine" value={mission.domaine || 'N/A'} tone="blue" />
+          <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Zone" value={mission.ville || mission.pays || 'Madagascar'} tone="violet" />
         </div>
         <div className="mt-4 text-sm text-slate-700">
           <p><span className="font-semibold text-slate-900">Publication :</span> {formatDate(mission.date_publication, 'Date non definie')}</p>
-          <p className="mt-1"><span className="font-semibold text-slate-900">Periode :</span> {formatDateRange(mission.date_debut_prevue, mission.date_fin_prevue)}</p>
+          <p className="mt-1"><span className="font-semibold text-slate-900">Période :</span> {formatDateRange(mission.date_debut_prevue, mission.date_fin_prevue)}</p>
         </div>
         <div className="mt-5">
           <IconButton type="button" onClick={() => setView('missions')} title="Ouvrir les missions" aria-label="Ouvrir les missions">
@@ -378,7 +388,7 @@ function MissionCard({ mission, setView, currentUser, workspaceKind, handleApply
   );
 }
 
-export function NewsView({ news = [], freelancers, clients = [], missions, currentUser, workspaceKind, handleContactFreelancer, handleContactClient, handleViewFreelancerProfile, handleToggleFollow, handleToggleFollowClient, followedFreelances, followedClients = [], handleApplyToMission, handleViewPortfolio, handleTogglePortfolioLike, handleOuvrirMission, setView }) {
+export function NewsView({ news = [], freelancers, clients = [], missions, currentUser, workspaceKind, handleContactFreelancer, handleContactClient, handleViewFreelancerProfile, handleToggleFollow, handleToggleFollowClient, followedFreelancers, followedClients = [], handleApplyToMission, handleViewPortfolio, handleTogglePortfolioLike, handleOpenMission, setView }) {
   const visibleFreelances = freelancers.filter((item) => item.visible_dans_actualites);
   const allFreelances = Array.isArray(freelancers) ? freelancers : [];
   const visibleMissions = missions.filter((item) => item.visible_dans_actualites);
@@ -449,7 +459,7 @@ export function NewsView({ news = [], freelancers, clients = [], missions, curre
                 handleViewFreelancerProfile={handleViewFreelancerProfile}
                 handleToggleFollow={handleToggleFollow}
                 workspaceKind={workspaceKind}
-                isFollowed={followedFreelances.some((followed) => followed.id === item.data.id)}
+                isFollowed={followedFreelancers.some((followed) => followed.id === item.data.id)}
               />
             );
           }
@@ -473,10 +483,10 @@ export function NewsView({ news = [], freelancers, clients = [], missions, curre
               currentUser={currentUser}
               workspaceKind={workspaceKind}
               handleApplyToMission={handleApplyToMission}
-              handleOuvrirMission={handleOuvrirMission}
+              handleOpenMission={handleOpenMission}
             />
           );
-        }) : <EmptyState title="Aucun contenu" text="Aucune actualite, profil ou mission a afficher." />}
+        }) : <EmptyState title="Aucun contenu" text="Aucune actualité, profil ou mission à afficher." />}
       </div>
     </PageSection>
   );

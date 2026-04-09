@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { SelectInput } from '../../components/ui/SelectInput.jsx';
 import { TextInput } from '../../components/ui/TextInput.jsx';
+import { CountrySelect } from '../../components/ui/CountrySelect.jsx';
 import { TextArea } from '../../components/ui/TextArea.jsx';
 import { PrimaryButton } from '../../components/ui/PrimaryButton.jsx';
 import { PageSection } from '../../components/ui/PageSection.jsx';
@@ -88,18 +89,18 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
             </div>
 
             <div className="mt-5 grid gap-3 text-sm text-slate-700 md:grid-cols-2">
-              <p className="inline-flex items-center gap-2"><PhoneIcon className="h-4 w-4 text-blue-600" /><span className="font-semibold text-slate-900">Telephone :</span> {profileForm.telephone || currentUser?.telephone || 'Non renseigne'}</p>
-              <p className="inline-flex items-center gap-2"><LocationIcon className="h-4 w-4 text-violet-600" /><span className="font-semibold text-slate-900">Ville :</span> {location.ville || 'Non renseignee'}</p>
+              <p className="inline-flex items-center gap-2"><PhoneIcon className="h-4 w-4 text-blue-600" /><span className="font-semibold text-slate-900">Telephone :</span> {profileForm.telephone || currentUser?.telephone || 'Non renseign?'}</p>
+              <p className="inline-flex items-center gap-2"><LocationIcon className="h-4 w-4 text-violet-600" /><span className="font-semibold text-slate-900">Ville :</span> {location.ville || 'Non renseign?e'}</p>
               <p className="inline-flex items-center gap-2 md:col-span-2"><LocationIcon className="h-4 w-4 text-violet-600" /><span className="font-semibold text-slate-900">Pays :</span> {location.pays || 'Madagascar'}</p>
               <p className="md:col-span-2"><span className="font-semibold text-slate-900">Bio :</span> {profileForm.bio || currentUser?.bio || 'Aucune description.'}</p>
             </div>
 
             {isFreelanceAccount ? (
               <div className="mt-5 rounded-2xl border border-white/70 bg-white/65 p-4 text-sm text-slate-700">
-                <p className="inline-flex items-center gap-2"><BriefcaseIcon className="h-4 w-4 text-blue-600" /><span className="font-semibold text-slate-900">Titre :</span> {freelanceForm.titre_professionnel || 'Non renseigne'}</p>
+                <p className="inline-flex items-center gap-2"><BriefcaseIcon className="h-4 w-4 text-blue-600" /><span className="font-semibold text-slate-900">Titre :</span> {freelanceForm.titre_professionnel || 'Non renseign?'}</p>
                 {domainsPreview ? <p className="mt-2 inline-flex items-center gap-2"><SparkIcon className="h-4 w-4 text-blue-600" /><span className="font-semibold text-slate-900">Domaines :</span> {domainsPreview}</p> : null}
-                {skillsPreview ? <p className="mt-1 inline-flex items-center gap-2"><CheckIcon className="h-4 w-4 text-emerald-600" /><span className="font-semibold text-slate-900">Competences :</span> {skillsPreview}</p> : null}
-                <p className="mt-2 inline-flex items-center gap-2"><CoinIcon className="h-4 w-4 text-amber-600" /><span className="font-semibold text-slate-900">Tarif min :</span> {rateDisplay > 0 ? `${rateDisplay} Ar / ${ratePeriodLabel}` : 'Non renseigne'}</p>
+                {skillsPreview ? <p className="mt-1 inline-flex items-center gap-2"><CheckIcon className="h-4 w-4 text-emerald-600" /><span className="font-semibold text-slate-900">Comp?tences :</span> {skillsPreview}</p> : null}
+                <p className="mt-2 inline-flex items-center gap-2"><CoinIcon className="h-4 w-4 text-amber-600" /><span className="font-semibold text-slate-900">Tarif min :</span> {rateDisplay > 0 ? `${rateDisplay} Ar / ${ratePeriodLabel}` : 'Non renseign?'}</p>
                 {freelanceForm.site_web ? (
                   <p className="mt-1 inline-flex items-center gap-2">
                     <LinkIcon className="h-4 w-4 text-blue-600" />
@@ -175,7 +176,7 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
                       <label className="text-sm font-medium text-slate-700">Disponibilite</label>
                       <SelectInput value={freelanceForm.disponibilite} onChange={(event) => setFreelanceForm({ ...freelanceForm, disponibilite: event.target.value })}>
                         <option value="disponible">Disponible</option>
-                        <option value="occupe">Occupe</option>
+                        <option value="occupe">Occup?</option>
                       </SelectInput>
                     </div>
                     <div className="grid gap-2">
@@ -210,11 +211,11 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
                       <TextInput value={freelanceForm.domaines} onChange={(event) => setFreelanceForm({ ...freelanceForm, domaines: event.target.value })} placeholder="Domaines (separes par des virgules)" />
                     </div>
                     <div className="grid gap-2 md:col-span-2">
-                      <label className="text-sm font-medium text-slate-700">Competences</label>
-                      <TextInput value={freelanceForm.competences} onChange={(event) => setFreelanceForm({ ...freelanceForm, competences: event.target.value })} placeholder="Competences (separees par des virgules)" />
+                      <label className="text-sm font-medium text-slate-700">Comp?tences</label>
+                      <TextInput value={freelanceForm.competences} onChange={(event) => setFreelanceForm({ ...freelanceForm, competences: event.target.value })} placeholder="Comp?tences (separees par des virgules)" />
                     </div>
                     <div className="grid gap-2 md:col-span-2">
-                      <label className="text-sm font-medium text-slate-700">Afficher mon profil freelance dans les actualites</label>
+                      <label className="text-sm font-medium text-slate-700">Afficher mon profil freelance dans les actualit?s</label>
                       <SelectInput value={freelanceForm.visible_dans_actualites ? 'true' : 'false'} onChange={(event) => setFreelanceForm({ ...freelanceForm, visible_dans_actualites: event.target.value === 'true' })}>
                         <option value="false">Non</option>
                         <option value="true">Oui</option>
@@ -235,7 +236,7 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
                       <TextInput value={clientForm.entreprise} onChange={(event) => setClientForm({ ...clientForm, entreprise: event.target.value })} placeholder="Entreprise" />
                     </div>
                     <div className="grid gap-2 md:col-span-2">
-                      <label className="text-sm font-medium text-slate-700">Afficher mon profil client dans les actualites</label>
+                      <label className="text-sm font-medium text-slate-700">Afficher mon profil client dans les actualit?s</label>
                       <SelectInput value={clientForm.visible_dans_actualites ? 'true' : 'false'} onChange={(event) => setClientForm({ ...clientForm, visible_dans_actualites: event.target.value === 'true' })}>
                         <option value="false">Non</option>
                         <option value="true">Oui</option>
@@ -254,7 +255,7 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
                   </div>
                   <div className="grid gap-2">
                     <label className="text-sm font-medium text-slate-700">Pays</label>
-                    <TextInput value={location.pays} onChange={(event) => setLocation({ ...location, pays: event.target.value })} placeholder="Pays" />
+                    <CountrySelect value={location.pays || 'Madagascar'} onChange={(event) => setLocation({ ...location, pays: event.target.value })} />
                   </div>
                   <div className="grid gap-2 md:col-span-2">
                     <label className="text-sm font-medium text-slate-700">Adresse</label>

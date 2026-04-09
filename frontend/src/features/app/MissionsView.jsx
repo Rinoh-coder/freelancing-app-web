@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { TextInput } from '../../components/ui/TextInput.jsx';
+import { CountrySelect } from '../../components/ui/CountrySelect.jsx';
 import { TextArea } from '../../components/ui/TextArea.jsx';
 import { PrimaryButton } from '../../components/ui/PrimaryButton.jsx';
 import { PageSection } from '../../components/ui/PageSection.jsx';
@@ -178,7 +179,7 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
                   </div>
                   <div className="grid gap-2">
                     <label className="text-sm font-medium text-slate-700">Pays</label>
-                    <TextInput value={missionForm.pays} onChange={(event) => setMissionForm({ ...missionForm, pays: event.target.value })} placeholder="Pays" />
+                    <CountrySelect value={missionForm.pays || 'Madagascar'} onChange={(event) => setMissionForm({ ...missionForm, pays: event.target.value })} />
                   </div>
                   <div className="grid gap-2">
                     <label className="text-sm font-medium text-slate-700">Budget</label>
@@ -274,7 +275,7 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
                   </div>
                   <div className="grid gap-2">
                     <label className="text-sm font-medium text-slate-700">Pays</label>
-                    <TextInput value={editForm.pays} onChange={(event) => setEditForm({ ...editForm, pays: event.target.value })} placeholder="Pays" />
+                    <CountrySelect value={editForm.pays || 'Madagascar'} onChange={(event) => setEditForm({ ...editForm, pays: event.target.value })} />
                   </div>
                   <div className="grid gap-2">
                     <label className="text-sm font-medium text-slate-700">Budget</label>

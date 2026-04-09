@@ -126,13 +126,13 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
   const reviews = dashboard?.reviews || {};
   const periodLabel = dashboard?.periodLabel || '30 derniers jours';
   const totalBars = Math.max(network.followers_total || 0, network.following_total || 0, missions.total_participated || 0, reviews.total || 0, 1);
-  const availabilityLabel = profile.disponibilite === 'occupe' ? 'Occupe' : 'Disponible';
+  const availabilityLabel = profile.disponibilite === 'occupe' ? 'Occupé' : 'Disponible';
 
   return (
     <PageSection
-      eyebrow="Dashboard"
+      eyebrow="Tableau de bord"
       title="Tableau de bord freelance"
-      description="Vue synthetique de votre reseau, de vos missions et des avis recus, filtrable par periode."
+      description="Vue synthétique de votre réseau, de vos missions et des avis reçus, filtrable par période."
     >
       <div className="grid gap-4">
         <Panel className="p-5 shadow-sm">
@@ -140,24 +140,24 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
             <div className="flex min-w-0 items-start gap-4">
               <AvatarBadge name={[currentUser?.prenom, currentUser?.nom].filter(Boolean).join(' ')} photoUrl={profile.photo_profil_url || currentUser?.photo_profil_url} />
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Apercu rapide</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Aperçu rapide</p>
                 <h3 className="mt-1 break-words text-xl font-semibold text-slate-900">{[currentUser?.prenom, currentUser?.nom].filter(Boolean).join(' ')}</h3>
                 <p className="mt-1 text-sm text-slate-500">{profile.titre_professionnel || 'Profil freelance'}</p>
                 <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-slate-600">
                   <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/80 px-3 py-1">
                     <LocationIcon className="h-3.5 w-3.5 text-blue-600" />
-                    <span className="break-words">{currentUser?.location?.ville || 'Ville privee'}</span>
+                    <span className="break-words">{currentUser?.location?.ville || 'Ville privée'}</span>
                   </span>
                   <span className="inline-flex items-center gap-2 rounded-full border border-violet-200/80 bg-violet-50/80 px-3 py-1">
                     <SparkIcon className="h-3.5 w-3.5 text-violet-600" />
-                    <span className="break-words">{profile.disponibilite ? availabilityLabel : 'Disponibilite non renseignee'}</span>
+                    <span className="break-words">{profile.disponibilite ? availabilityLabel : 'Disponibilité non renseignée'}</span>
                   </span>
                 </div>
               </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
               <div className="grid gap-2">
-                <label className="text-sm font-medium text-slate-700">Periode d analyse</label>
+                <label className="text-sm font-medium text-slate-700">Période d'analyse</label>
                 <SelectInput value={dashboardPeriod} onChange={(event) => {
                   const value = event.target.value;
                   setDashboardPeriod(value);
@@ -170,10 +170,10 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
                 </SelectInput>
               </div>
               <div className="grid gap-2">
-                <label className="text-sm font-medium text-slate-700">Vue du dashboard</label>
+                <label className="text-sm font-medium text-slate-700">Vue du tableau de bord</label>
                 <SelectInput value={dashboardSection} onChange={(event) => setDashboardSection(event.target.value)}>
-                  <option value="overview">Apercu</option>
-                  <option value="network">Reseau</option>
+                  <option value="overview">Aperçu</option>
+                  <option value="network">Réseau</option>
                   <option value="missions">Missions</option>
                   <option value="reviews">Avis</option>
                 </SelectInput>
@@ -187,9 +187,9 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
         </Panel>
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <MetricCard icon={<UserIcon className="h-5 w-5" />} label="Followers" value={network.followers_total || 0} detail={`${dashboard?.periodMetrics?.followers_gained || 0} nouveaux sur la periode`} tone="blue" />
-          <MetricCard icon={<BookmarkIcon className="h-5 w-5" />} label="Suivis" value={network.following_total || 0} detail={`${dashboard?.periodMetrics?.following_added || 0} ajoutes sur la periode`} tone="violet" />
-          <MetricCard icon={<BriefcaseIcon className="h-5 w-5" />} label="Missions effectuees" value={missions.completed_total || 0} detail={`${missions.completed_period || 0} terminees sur la periode`} tone="rose" />
+          <MetricCard icon={<UserIcon className="h-5 w-5" />} label="Abonnés" value={network.followers_total || 0} detail={`${dashboard?.periodMetrics?.followers_gained || 0} nouveaux sur la période`} tone="blue" />
+          <MetricCard icon={<BookmarkIcon className="h-5 w-5" />} label="Suivis" value={network.following_total || 0} detail={`${dashboard?.periodMetrics?.following_added || 0} ajoutés sur la période`} tone="violet" />
+          <MetricCard icon={<BriefcaseIcon className="h-5 w-5" />} label="Missions effectuées" value={missions.completed_total || 0} detail={`${missions.completed_period || 0} terminées sur la période`} tone="rose" />
           <MetricCard icon={<StarIcon className="h-5 w-5" />} label="Note moyenne" value={`${Number(reviews.average || 0).toFixed(1)}/5`} detail={`${reviews.total || 0} avis sur le profil`} tone="emerald" />
         </div>
 
@@ -211,7 +211,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
                 />
               </div>
               <div className="mt-5 grid gap-3">
-                <BarRow label="Followers" value={network.followers_total || 0} max={totalBars} />
+                <BarRow label="Abonnés" value={network.followers_total || 0} max={totalBars} />
                 <BarRow label="Suivis" value={network.following_total || 0} max={totalBars} />
                 <BarRow label="Missions" value={missions.completed_total || 0} max={totalBars} />
                 <BarRow label="Avis" value={reviews.total || 0} max={totalBars} />
@@ -252,7 +252,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
                 <TrendingIcon className="h-5 w-5 shrink-0 text-violet-600" />
               </div>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
-                <MetricCard icon={<UserIcon className="h-5 w-5" />} label="Followers recents" value={dashboard?.periodMetrics?.followers_gained || 0} detail="Nouveaux followers sur la periode" />
+                <MetricCard icon={<UserIcon className="h-5 w-5" />} label="Abonnés récents" value={dashboard?.periodMetrics?.followers_gained || 0} detail="Nouveaux abonnés sur la période" />
                 <MetricCard icon={<BookmarkIcon className="h-5 w-5" />} label="Suivis recents" value={dashboard?.periodMetrics?.following_added || 0} detail="Nouveaux suivis sur la periode" tone="violet" />
               </div>
               <div className="mt-5 grid gap-3">

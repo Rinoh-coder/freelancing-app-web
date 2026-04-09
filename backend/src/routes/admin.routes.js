@@ -16,6 +16,8 @@ import {
   adminListUsers,
   adminGetStats,
   adminSendMessage,
+  adminSetConversationBlock,
+  adminSetConversationVisibility,
   adminUpdateReport,
   adminUpdateUserStatus,
 } from '../controllers/admin.controller.js';
@@ -42,6 +44,8 @@ adminRouter.get('/missions', asyncHandler(adminListMissions));
 adminRouter.get('/missions/:id', asyncHandler(adminGetMissionById));
 adminRouter.get('/conversations', asyncHandler(adminListConversations));
 adminRouter.get('/conversations/:id', asyncHandler(adminGetConversationById));
+adminRouter.put('/conversations/:id/block', validateBody(adminSchemas.updateConversationBlock), asyncHandler(adminSetConversationBlock));
+adminRouter.put('/conversations/:id/visibility', validateBody(adminSchemas.updateConversationVisibility), asyncHandler(adminSetConversationVisibility));
 adminRouter.get('/stats', asyncHandler(adminGetStats));
 adminRouter.get('/reports', asyncHandler(adminListReports));
 adminRouter.put('/reports/:id', validateBody(adminSchemas.updateReport), asyncHandler(adminUpdateReport));

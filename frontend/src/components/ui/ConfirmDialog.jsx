@@ -49,9 +49,9 @@ export function ConfirmDialog({
       />
 
       <div className="relative z-10 w-full max-w-md overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.24)]">
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-[radial-gradient(circle_at_top,#fee2e2,transparent_58%),linear-gradient(180deg,#fff7f7_0%,#ffffff_100%)] px-5 py-5 sm:px-6">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-[radial-gradient(circle_at_top,rgba(37,99,235,0.08),transparent_58%),linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] px-5 py-5 sm:px-6">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-red-100 text-red-600">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
               <AlertTriangleIcon className="h-5 w-5" />
             </div>
             <div>

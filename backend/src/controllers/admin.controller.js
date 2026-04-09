@@ -261,40 +261,9 @@ export const adminGetMissionById = async (req, res) => {
   });
 };
 
-export const adminListConversations = async (_req, res) => {
-  const [rows] = await pool.query(
-    `SELECT c.id, c.type_conversation, c.titre, c.mission_id, c.updated_at, c.creee_par,
-            COUNT(DISTINCT cp.id) AS participants,
-            GROUP_CONCAT(
-              DISTINCT CONCAT_WS(' ', u.prenom, u.nom, CASE WHEN r.code IS NULL THEN '' ELSE CONCAT('(', r.code, ')') END)
-              ORDER BY cp.id SEPARATOR ' / '
-            ) AS participant_labels,
-            MAX(CASE WHEN r.code = 'admin' THEN 1 ELSE 0 END) AS has_admin
-     FROM conversations c
-     LEFT JOIN conversation_participants cp ON cp.conversation_id = c.id AND cp.deleted_at IS NULL
-     LEFT JOIN users u ON u.id = cp.utilisateur_id
-     LEFT JOIN user_roles ur ON ur.utilisateur_id = u.id
-     LEFT JOIN roles r ON r.id = ur.role_id
-     WHERE c.deleted_at IS NULL
-     GROUP BY c.id
-     ORDER BY c.updated_at DESC`
-  );
-
-  const items = rows.map((row) => ({
-    id: row.id,
-    type_conversation: row.type_conversation,
-    titre: row.type_conversation === 'directe'
-      ? (row.has_admin ? `Administrateur / ${row.participant_labels || 'Conversation privee'}` : row.participant_labels || row.titre || 'Conversation privee')
-      : row.titre || `Conversation ${row.type_conversation}`,
-    participants: Number(row.participants || 0),
-    updated_at: row.updated_at,
-    mission_id: row.mission_id,
-    creator_id: row.creee_par,
-    participant_labels: row.participant_labels || '',
-    has_admin: Boolean(row.has_admin),
-  }));
-
-  return sendSuccess(res, { message: 'Conversations retrieved successfully', data: { items } });
+export const adminListConversations = async (req, res) => {
+  const conversations = await conversationService.list(req.auth.userId);
+  return sendSuccess(res, { message: 'Conversations retrieved successfully', data: conversations });
 };
 
 export const adminGetConversationById = async (req, res) => {
@@ -325,6 +294,22 @@ export const adminGetConversationById = async (req, res) => {
   });
 };
 
+export const adminSetConversationBlock = async (req, res) => {
+  const conversation = await conversationService.setBlocked(req.auth.userId, req.params.id, Boolean(req.body.blocked));
+  return sendSuccess(res, {
+    message: req.body.blocked ? 'Conversation blocked successfully' : 'Conversation unblocked successfully',
+    data: conversation,
+  });
+};
+
+export const adminSetConversationVisibility = async (req, res) => {
+  const conversation = await conversationService.setHidden(req.auth.userId, req.params.id, Boolean(req.body.hidden));
+  return sendSuccess(res, {
+    message: req.body.hidden ? 'Conversation hidden successfully' : 'Conversation shown successfully',
+    data: conversation,
+  });
+};
+
 export const adminGetStats = async (_req, res) => {
   const [userCounts] = await pool.query(
     `SELECT
@@ -349,6 +334,11 @@ export const adminGetStats = async (_req, res) => {
       SUM(CASE WHEN r.code = 'client' THEN 1 ELSE 0 END) AS client_accounts
      FROM user_roles ur
      INNER JOIN roles r ON r.id = ur.role_id`
+  );
+  const [visibilityCounts] = await pool.query(
+    `SELECT
+      (SELECT COUNT(*) FROM freelance_profiles WHERE visible_dans_actualites = TRUE) AS visible_freelancers,
+      (SELECT COUNT(*) FROM client_profiles WHERE visible_dans_actualites = TRUE) AS visible_clients`
   );
   const [missionCounts] = await pool.query(
     `SELECT
@@ -376,7 +366,36 @@ export const adminGetStats = async (_req, res) => {
      ORDER BY m.updated_at DESC, m.id DESC
      LIMIT 1`
   );
-  const [conversationsRows] = await pool.query(`SELECT COUNT(*) AS total FROM conversations WHERE deleted_at IS NULL`);
+  const [conversationCounts] = await pool.query(
+    `SELECT
+      COUNT(*) AS total_conversations,
+      SUM(CASE WHEN type_conversation = 'directe' THEN 1 ELSE 0 END) AS direct_conversations,
+      SUM(CASE WHEN type_conversation = 'mission' THEN 1 ELSE 0 END) AS mission_conversations,
+      SUM(CASE WHEN blocked_at IS NOT NULL THEN 1 ELSE 0 END) AS blocked_conversations,
+      SUM(CASE WHEN hidden_at IS NOT NULL THEN 1 ELSE 0 END) AS hidden_conversations
+     FROM conversations
+     WHERE deleted_at IS NULL`
+  );
+  const [followStats] = await pool.query(
+    `SELECT
+      COUNT(*) AS total_follows,
+      COUNT(DISTINCT follower_id) AS active_followers,
+      COUNT(DISTINCT target_user_id) AS followed_profiles,
+      SUM(CASE WHEN created_at >= (NOW() - INTERVAL 30 DAY) THEN 1 ELSE 0 END) AS follows_30d
+     FROM follows`
+  );
+  const [topFollowedRows] = await pool.query(
+    `SELECT f.target_user_id, COUNT(*) AS followers_count,
+            u.nom, u.prenom, u.email,
+            fp.titre_professionnel, cp.nom_affichage
+     FROM follows f
+     INNER JOIN users u ON u.id = f.target_user_id
+     LEFT JOIN freelance_profiles fp ON fp.utilisateur_id = u.id
+     LEFT JOIN client_profiles cp ON cp.utilisateur_id = u.id
+     GROUP BY f.target_user_id, u.id, u.nom, u.prenom, u.email, fp.titre_professionnel, cp.nom_affichage
+     ORDER BY followers_count DESC, u.id DESC
+     LIMIT 1`
+  );
 
   const onlineUserIds = realtimeService.getOnlineUserIds();
   return sendSuccess(res, {
@@ -384,14 +403,17 @@ export const adminGetStats = async (_req, res) => {
     data: {
       ...userCounts[0],
       ...profileCounts[0],
+      ...visibilityCounts[0],
       ...missionCounts[0],
       ...reviewStats[0],
       ...roleCounts[0],
-      total_conversations: Number(conversationsRows[0]?.total || 0),
+      ...conversationCounts[0],
+      ...followStats[0],
       online_users: onlineUserIds.length,
       offline_users: Math.max(Number(userCounts[0]?.total_users || 0) - onlineUserIds.length, 0),
       top_freelancer: topFreelancerRows[0] || null,
       top_mission: topMissionRows[0] || null,
+      top_followed_profile: topFollowedRows[0] || null,
     },
   });
 };

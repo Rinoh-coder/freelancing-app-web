@@ -128,6 +128,36 @@ async function ensureConversationSoftDeleteColumns() {
     );
   }
 
+  const [conversationBlockedAtRows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'conversations'
+       AND column_name = 'blocked_at'`
+  );
+
+  if (conversationBlockedAtRows[0].total === 0) {
+    await pool.query(
+      `ALTER TABLE conversations
+       ADD COLUMN blocked_at TIMESTAMP NULL AFTER deleted_at`
+    );
+  }
+
+  const [conversationHiddenAtRows] = await pool.query(
+    `SELECT COUNT(*) AS total
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'conversations'
+       AND column_name = 'hidden_at'`
+  );
+
+  if (conversationHiddenAtRows[0].total === 0) {
+    await pool.query(
+      `ALTER TABLE conversations
+       ADD COLUMN hidden_at TIMESTAMP NULL AFTER blocked_at`
+    );
+  }
+
   const [participantDeletedAtRows] = await pool.query(
     `SELECT COUNT(*) AS total
      FROM information_schema.columns

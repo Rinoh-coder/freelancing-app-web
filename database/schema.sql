@@ -250,6 +250,8 @@ CREATE TABLE conversations (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   deleted_at TIMESTAMP NULL,
+  blocked_at TIMESTAMP NULL,
+  hidden_at TIMESTAMP NULL,
   CONSTRAINT fk_conversations_mission FOREIGN KEY (mission_id) REFERENCES missions(id) ON DELETE SET NULL,
   CONSTRAINT fk_conversations_creator FOREIGN KEY (creee_par) REFERENCES users(id) ON DELETE CASCADE
 );

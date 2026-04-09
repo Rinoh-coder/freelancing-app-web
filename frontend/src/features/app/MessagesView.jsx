@@ -3,7 +3,7 @@ import { Panel } from '../../components/ui/Panel.jsx';
 import { PrimaryButton } from '../../components/ui/PrimaryButton.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { IconButton } from '../../components/ui/IconButton.jsx';
-import { CheckDoubleIcon, CheckIcon, CloseIcon, DotsIcon, DownloadIcon, FileIcon, FlagIcon, MicIcon, PaperclipIcon, PencilIcon, SearchIcon, SendIcon, SmileIcon, StopIcon, TrashIcon, UserIcon } from '../../components/ui/icons.jsx';
+import { CheckDoubleIcon, CheckIcon, CloseIcon, DotsIcon, DownloadIcon, EyeIcon, EyeOffIcon, FileIcon, FlagIcon, LockIcon, MicIcon, PaperclipIcon, PencilIcon, SearchIcon, SendIcon, SmileIcon, StopIcon, TrashIcon, UnlockIcon, UserIcon } from '../../components/ui/icons.jsx';
 import { resolvePhotoUrl } from '../../utils/url.js';
 
 const QUICK_REACTIONS = ['\u{2764}\u{FE0F}', '\u{1F62E}', '\u{1F602}', '\u{1F91D}', '\u{1F44E}'];
@@ -364,7 +364,7 @@ function AudioAttachment({ attachment, onPreviewAttachment }) {
   );
 }
 
-export function MessagesView({ conversations, selectedConversationId, setSelectedConversationId, selectedConversation, messages, currentUser, messageText, setMessageText, handleSendMessage, handleDownloadMessageAttachment, handlePreviewMessageAttachment, handleEditMessage, handleDeleteMessage, handleDeleteConversation, handleReportConversation, handleReactMessage, handleViewFreelancerProfile }) {
+export function MessagesView({ conversations, selectedConversationId, setSelectedConversationId, selectedConversation, messages, workspaceKind, currentUser, messageText, setMessageText, handleSendMessage, handleDownloadMessageAttachment, handlePreviewMessageAttachment, handleEditMessage, handleDeleteMessage, handleDeleteConversation, handleReportConversation, handleReactMessage, handleViewFreelancerProfile, handleToggleConversationBlock, handleToggleConversationVisibility }) {
   const [editingMessageId, setEditingMessageId] = useState(null);
   const [editingText, setEditingText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -593,6 +593,28 @@ export function MessagesView({ conversations, selectedConversationId, setSelecte
             </div>
             {selectedConversation ? (
               <div className="flex items-center gap-2">
+                {workspaceKind === 'admin' ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleConversationBlock?.(selectedConversation)}
+                      title={selectedConversation.blocked ? 'Débloquer la discussion' : 'Bloquer la discussion'}
+                      aria-label={selectedConversation.blocked ? 'Débloquer la discussion' : 'Bloquer la discussion'}
+                      className={selectedConversation.blocked ? 'flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition hover:bg-emerald-200' : 'flex h-10 w-10 items-center justify-center rounded-full bg-amber-50 text-amber-600 transition hover:bg-amber-100'}
+                    >
+                      {selectedConversation.blocked ? <UnlockIcon className="h-4.5 w-4.5" /> : <LockIcon className="h-4.5 w-4.5" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleConversationVisibility?.(selectedConversation)}
+                      title={selectedConversation.hidden ? 'Réafficher la discussion' : 'Masquer la discussion'}
+                      aria-label={selectedConversation.hidden ? 'Réafficher la discussion' : 'Masquer la discussion'}
+                      className={selectedConversation.hidden ? 'flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-700 transition hover:bg-blue-200' : 'flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-slate-200'}
+                    >
+                      {selectedConversation.hidden ? <EyeIcon className="h-4.5 w-4.5" /> : <EyeOffIcon className="h-4.5 w-4.5" />}
+                    </button>
+                  </>
+                ) : null}
                 {selectedConversation.type_conversation === 'directe' && selectedConversation.other_role_code === 'freelance' && selectedConversation.other_user_id ? (
                   <button
                     type="button"

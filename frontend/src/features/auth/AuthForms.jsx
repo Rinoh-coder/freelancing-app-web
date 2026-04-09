@@ -1,4 +1,4 @@
-import { TextInput } from '../../components/ui/TextInput.jsx';
+﻿import { TextInput } from '../../components/ui/TextInput.jsx';
 import { SelectInput } from '../../components/ui/SelectInput.jsx';
 import { PasswordField } from '../../components/ui/PasswordField.jsx';
 import { PrimaryButton } from '../../components/ui/PrimaryButton.jsx';
@@ -9,9 +9,9 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
 
   return (
     <div className="grid gap-6">
-      <div className="rounded-[26px] bg-[linear-gradient(135deg,rgba(59,130,246,0.08),rgba(168,85,247,0.08),rgba(244,114,182,0.08))] p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">Acces</p>
-        <h1 className="mt-2 text-2xl font-semibold text-slate-900 sm:text-3xl">{isLogin ? 'Connexion' : 'Inscription'}</h1>
+      <div className="rounded-[28px] border border-slate-200 bg-slate-50 p-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Accès</p>
+        <h1 className="font-display mt-2 text-3xl font-semibold text-slate-900 sm:text-[2.4rem]">{isLogin ? 'Connexion' : 'Inscription'}</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">
           {isLogin
             ? 'Chaque adresse email correspond a un seul type de compte. Choisissez bien Client ou Freelance avant de vous connecter.'
@@ -19,7 +19,7 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
         </p>
       </div>
 
-      <form className="grid gap-4 rounded-[26px] border border-slate-200 bg-white p-5 shadow-[0_10px_30px_rgba(15,23,42,0.06)]" onSubmit={(event) => { event.preventDefault(); submitAuth(isLogin ? api.login : api.register, form); }}>
+      <form className="grid gap-4 rounded-[28px] border border-slate-200 bg-white p-5 shadow-[0_16px_40px_rgba(15,23,42,0.05)]" onSubmit={(event) => { event.preventDefault(); submitAuth(isLogin ? api.login : api.register, form); }}>
         <div className="grid gap-2">
           <label className="text-sm font-medium text-slate-700" htmlFor="account-type">Type de compte</label>
           <SelectInput
@@ -69,7 +69,8 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
         ) : null}
       </div>
 
-      {error ? <p className="text-sm font-medium text-red-700">{error}</p> : null}
+      {error ? <p className="text-sm font-medium text-slate-600">{error}</p> : null}
     </div>
   );
 }
+
