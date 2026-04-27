@@ -1,3 +1,4 @@
+//AppShell.jsx
 import { useEffect, useState } from 'react';
 import { IconButton } from '../../components/ui/IconButton.jsx';
 import {
@@ -12,6 +13,7 @@ import {
   SparkIcon,
   UserIcon,
 } from '../../components/ui/icons.jsx';
+import BridgeNetwork from '../../components/ui/BridgeNetwork.jsx';
 
 function useMediaQuery(query) {
   const [matches, setMatches] = useState(() => (typeof window !== 'undefined' ? window.matchMedia(query).matches : false));
@@ -138,7 +140,11 @@ export function AppShell({ currentUser, location, view, setView, onLogout, child
     : (mobileNavOpen ? 'Fermer le menu' : 'Ouvrir le menu');
 
   return (
-    <div className="min-h-screen min-h-[100dvh] pb-6 sm:pb-8">
+    <div className="relative min-h-screen min-h-[100dvh] pb-6 sm:pb-8">
+          {/* 🌌 BACKGROUND GLOBAL BRIDGE */}
+      <div className="pointer-events-none absolute inset-0 -z-10 opacity-40">
+        <BridgeNetwork />
+      </div>
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-3 sm:gap-3 lg:px-5">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 sm:flex-initial">
