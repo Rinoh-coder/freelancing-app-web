@@ -1,3 +1,4 @@
+//collaboration.controller
 import { sendCreated, sendSuccess } from '../utils/responses.js';
 import { missionService, conversationService } from '../services/collaboration.service.js';
 import { authService } from '../services/auth.service.js';

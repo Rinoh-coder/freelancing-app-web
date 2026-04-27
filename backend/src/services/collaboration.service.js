@@ -1,3 +1,4 @@
+//collaboration.service
 import { pool } from '../config/db.js';
 import { badRequest, forbidden, notFound } from '../utils/errors.js';
 import { realtimeService } from './realtime.service.js';
@@ -495,13 +496,14 @@ export const missionService = {
       params.push(filters.dateFrom);
     }
 
+    // CORRECTION : Ajouter created_at dans le SELECT pour pouvoir l'utiliser dans ORDER BY
     const [rows] = await pool.query(
-      `SELECT DISTINCT m.id
-       FROM missions m
-       LEFT JOIN mission_domaines md ON md.mission_id = m.id
-       LEFT JOIN domaines d ON d.id = md.domaine_id
-       WHERE ${where.join(' AND ')}
-       ORDER BY m.created_at DESC`,
+      `SELECT DISTINCT m.id, m.created_at
+      FROM missions m
+      LEFT JOIN mission_domaines md ON md.mission_id = m.id
+      LEFT JOIN domaines d ON d.id = md.domaine_id
+      WHERE ${where.join(' AND ')}
+      ORDER BY m.created_at DESC`,
       params
     );
 

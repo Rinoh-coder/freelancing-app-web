@@ -8,7 +8,7 @@ export const env = {
   dbHost: process.env.DB_HOST || 'localhost',
   dbPort: Number(process.env.DB_PORT || 3306),
   dbUser: process.env.DB_USER || 'root',
-  dbPassword: process.env.DB_PASSWORD || '',
+  dbPassword: process.env.DB_PASSWORD || 'root123',
   dbName: process.env.DB_NAME || 'bridge_db',
   jwtSecret: process.env.JWT_SECRET || 'dev-bridge-secret-change-me',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '15m',

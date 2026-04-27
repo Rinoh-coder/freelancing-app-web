@@ -1,6 +1,8 @@
+-- Création de la base de données
 CREATE DATABASE IF NOT EXISTS bridge_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE bridge_db;
 
+-- Tables de base
 CREATE TABLE roles (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   code VARCHAR(50) NOT NULL UNIQUE,
@@ -17,7 +19,8 @@ CREATE TABLE users (
   date_naissance DATE NULL,
   photo_profil_url MEDIUMTEXT NULL,
   bio TEXT NULL,
-  statut_compte ENUM('actif', 'suspendu') NOT NULL DEFAULT 'actif',
+  statut_compte ENUM('actif', 'suspendu', 'archive') NOT NULL DEFAULT 'actif',
+  archived_at TIMESTAMP NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
@@ -42,6 +45,7 @@ CREATE TABLE follows (
   CONSTRAINT uq_follows_pair UNIQUE (follower_id, target_user_id)
 );
 
+-- Profils
 CREATE TABLE client_profiles (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   utilisateur_id BIGINT UNSIGNED NOT NULL UNIQUE,
@@ -74,6 +78,7 @@ CREATE TABLE freelance_profiles (
   CONSTRAINT chk_freelance_rate CHECK (tarif_horaire_min IS NOT NULL OR tarif_journalier_min IS NOT NULL OR tarif_projet_min IS NOT NULL)
 );
 
+-- Domaines et compétences
 CREATE TABLE domaines (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nom VARCHAR(100) NOT NULL UNIQUE,
@@ -105,6 +110,7 @@ CREATE TABLE freelance_competences (
   CONSTRAINT uq_freelance_competence UNIQUE (freelance_id, competence_id)
 );
 
+-- Localisations
 CREATE TABLE user_locations (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   utilisateur_id BIGINT UNSIGNED NOT NULL UNIQUE,
@@ -122,6 +128,7 @@ CREATE TABLE user_locations (
   CONSTRAINT fk_user_locations_user FOREIGN KEY (utilisateur_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- Portfolio
 CREATE TABLE portfolio_items (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   freelance_id BIGINT UNSIGNED NOT NULL,
@@ -160,6 +167,7 @@ CREATE TABLE portfolio_reactions (
   CONSTRAINT uq_portfolio_reaction_user UNIQUE (portfolio_item_id, utilisateur_id)
 );
 
+-- Fichiers
 CREATE TABLE fichiers (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   utilisateur_id BIGINT UNSIGNED NOT NULL,
@@ -174,6 +182,7 @@ CREATE TABLE fichiers (
   CONSTRAINT fk_fichiers_user FOREIGN KEY (utilisateur_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- Missions
 CREATE TABLE missions (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   auteur_id BIGINT UNSIGNED NOT NULL,
@@ -241,6 +250,7 @@ CREATE TABLE mission_participants (
   CONSTRAINT uq_mission_participant UNIQUE (mission_id, utilisateur_id)
 );
 
+-- Conversations et messages
 CREATE TABLE conversations (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   type_conversation ENUM('directe', 'groupe', 'mission') NOT NULL,
@@ -254,6 +264,21 @@ CREATE TABLE conversations (
   hidden_at TIMESTAMP NULL,
   CONSTRAINT fk_conversations_mission FOREIGN KEY (mission_id) REFERENCES missions(id) ON DELETE SET NULL,
   CONSTRAINT fk_conversations_creator FOREIGN KEY (creee_par) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE messages (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  conversation_id BIGINT UNSIGNED NOT NULL,
+  expediteur_id BIGINT UNSIGNED NOT NULL,
+  contenu TEXT NOT NULL,
+  type_message ENUM('texte', 'fichier', 'systeme') NOT NULL DEFAULT 'texte',
+  reponse_a_message_id BIGINT UNSIGNED NULL,
+  deleted_at TIMESTAMP NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_messages_conversation FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE,
+  CONSTRAINT fk_messages_sender FOREIGN KEY (expediteur_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_messages_reply FOREIGN KEY (reponse_a_message_id) REFERENCES messages(id) ON DELETE SET NULL
 );
 
 CREATE TABLE conversation_participants (
@@ -270,21 +295,6 @@ CREATE TABLE conversation_participants (
   CONSTRAINT fk_conv_part_invited_by FOREIGN KEY (invited_by) REFERENCES users(id) ON DELETE SET NULL,
   CONSTRAINT fk_conv_part_last_read_message FOREIGN KEY (last_read_message_id) REFERENCES messages(id) ON DELETE SET NULL,
   CONSTRAINT uq_conversation_user UNIQUE (conversation_id, utilisateur_id)
-);
-
-CREATE TABLE messages (
-  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  conversation_id BIGINT UNSIGNED NOT NULL,
-  expediteur_id BIGINT UNSIGNED NOT NULL,
-  contenu TEXT NOT NULL,
-  type_message ENUM('texte', 'fichier', 'systeme') NOT NULL DEFAULT 'texte',
-  reponse_a_message_id BIGINT UNSIGNED NULL,
-  deleted_at TIMESTAMP NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  CONSTRAINT fk_messages_conversation FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE,
-  CONSTRAINT fk_messages_sender FOREIGN KEY (expediteur_id) REFERENCES users(id) ON DELETE CASCADE,
-  CONSTRAINT fk_messages_reply FOREIGN KEY (reponse_a_message_id) REFERENCES messages(id) ON DELETE SET NULL
 );
 
 CREATE TABLE message_fichiers (
@@ -307,6 +317,7 @@ CREATE TABLE message_reactions (
   CONSTRAINT uq_message_reaction_user UNIQUE (message_id, utilisateur_id)
 );
 
+-- Avis
 CREATE TABLE avis (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   mission_id BIGINT UNSIGNED NULL,
@@ -325,6 +336,7 @@ CREATE TABLE avis (
   CONSTRAINT chk_avis_note CHECK (note BETWEEN 1 AND 5)
 );
 
+-- Paiements
 CREATE TABLE paiements (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   mission_id BIGINT UNSIGNED NOT NULL,
@@ -342,6 +354,7 @@ CREATE TABLE paiements (
   CONSTRAINT fk_paiements_beneficiaire FOREIGN KEY (beneficiaire_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- Actualités
 CREATE TABLE actualites (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   auteur_admin_id BIGINT UNSIGNED NOT NULL,
@@ -354,6 +367,7 @@ CREATE TABLE actualites (
   CONSTRAINT fk_actualites_admin FOREIGN KEY (auteur_admin_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- Signalements
 CREATE TABLE signalements (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   auteur_id BIGINT UNSIGNED NOT NULL,
@@ -369,6 +383,7 @@ CREATE TABLE signalements (
   CONSTRAINT fk_signalements_admin FOREIGN KEY (traite_par_admin_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
+-- Logs
 CREATE TABLE logs_activite (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   utilisateur_id BIGINT UNSIGNED NULL,
@@ -382,6 +397,7 @@ CREATE TABLE logs_activite (
   CONSTRAINT fk_logs_user FOREIGN KEY (utilisateur_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
+-- Sécurité
 CREATE TABLE admin_2fa (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   utilisateur_id BIGINT UNSIGNED NOT NULL UNIQUE,
@@ -403,6 +419,21 @@ CREATE TABLE tokens_reinitialisation (
   CONSTRAINT fk_reset_tokens_user FOREIGN KEY (utilisateur_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE refresh_tokens (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  utilisateur_id BIGINT UNSIGNED NOT NULL,
+  token_hash VARCHAR(64) NOT NULL,
+  user_agent VARCHAR(255) NULL,
+  ip VARCHAR(45) NULL,
+  expires_at TIMESTAMP NOT NULL,
+  revoked_at TIMESTAMP NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_refresh_tokens_user FOREIGN KEY (utilisateur_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_refresh_token_user (utilisateur_id),
+  UNIQUE KEY uq_refresh_token_hash (token_hash)
+);
+
+-- Insertion des rôles
 INSERT INTO roles (code, label)
 VALUES
   ('admin', 'Administrateur'),
