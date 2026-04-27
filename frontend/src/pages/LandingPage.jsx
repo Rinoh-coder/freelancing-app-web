@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { PrimaryButton } from '../components/ui/PrimaryButton.jsx';
 import { SecondaryButton } from '../components/ui/SecondaryButton.jsx';
-import BridgeNetwork from '../components/ui/BridgeNetwork.jsx';
+import BridgeNetwork from '../components/ui/animations/BridgeNetwork.jsx';
 
 export function LandingPage({ setPublicView }) {
   const highlights = [

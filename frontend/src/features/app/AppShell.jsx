@@ -13,7 +13,7 @@ import {
   SparkIcon,
   UserIcon,
 } from '../../components/ui/icons.jsx';
-import BridgeNetwork from '../../components/ui/BridgeNetwork.jsx';
+import BridgeNetwork from '../../components/ui/animations/BridgeNetwork.jsx';
 
 function useMediaQuery(query) {
   const [matches, setMatches] = useState(() => (typeof window !== 'undefined' ? window.matchMedia(query).matches : false));
@@ -162,7 +162,6 @@ export function AppShell({ currentUser, location, view, setView, onLogout, child
             </div>
             <div className="min-w-0">
               <p className="font-display truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">Bridge</p>
-              <p className="truncate text-xs text-slate-500">Missions et collaboration</p>
             </div>
           </div>
 
@@ -199,7 +198,6 @@ export function AppShell({ currentUser, location, view, setView, onLogout, child
           />
           <div className="absolute left-0 top-0 flex h-full w-[min(18rem,88vw)] flex-col border-r border-slate-200 bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-3 py-3">
-              <span className="text-sm font-semibold text-slate-900">Menu</span>
               <button
                 type="button"
                 className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100"

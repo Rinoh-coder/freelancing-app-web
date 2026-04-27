@@ -15,8 +15,8 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
         </h1>
         <p className="text-sm leading-6 text-slate-700">
           {isLogin
-            ? 'Connectez-vous avec votre adresse email et votre mot de passe.'
-            : 'Creez votre compte, puis completez votre profil a votre rythme.'}
+            ? 'Accédez à votre compte'
+            : 'Inscrivez-vous dès maintenant'}
         </p>
       </div>
 

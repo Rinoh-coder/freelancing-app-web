@@ -1,6 +1,6 @@
 import { Panel } from '../components/ui/Panel.jsx';
 import { AuthForms } from '../features/auth/AuthForms.jsx';
-import BridgeNetwork from '../components/ui/BridgeNetwork.jsx';
+import BridgeNetwork from '../components/ui/animations/BridgeNetwork.jsx';
 
 export function LoginPage(props) {
   return (

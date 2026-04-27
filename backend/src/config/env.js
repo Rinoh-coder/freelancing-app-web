@@ -11,7 +11,7 @@ export const env = {
   dbPassword: process.env.DB_PASSWORD || 'root123',
   dbName: process.env.DB_NAME || 'bridge_db',
   jwtSecret: process.env.JWT_SECRET || 'dev-bridge-secret-change-me',
-  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '15m',
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '12h',
   jwtIssuer: process.env.JWT_ISSUER || 'bridge-backend',
   jwtAudience: process.env.JWT_AUDIENCE || 'bridge-frontend',
   refreshSecret: process.env.REFRESH_SECRET || 'dev-bridge-refresh-secret',
