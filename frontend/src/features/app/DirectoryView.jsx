@@ -229,7 +229,7 @@ function SelectedFreelancerPanel({
   onClose,
 }) {
   if (!focusedFreelancer) {
-    return <EmptyState title="Aucun profil selectionne" text="Choisissez un profil pour voir ses details, son suivi et ses avis." />;
+    return <EmptyState title="Aucun profil selectionne" text="Choisissez un profil pour voir ses détails, son suivi et ses avis." />;
   }
 
   if (focusedFreelancerView === 'portfolio') {
@@ -367,7 +367,7 @@ function SelectedFreelancerPanel({
               {review.is_anonymous ? <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Avis anonyme</p> : null}
               {review.commentaire ? <p className="mt-2 text-sm text-slate-600">{review.commentaire}</p> : null}
             </div>
-          )) : <EmptyState title="Aucun avis" text="Aucune note n a encore ete enregistree pour ce profil." />}
+          )) : <EmptyState title="Aucun avis" text="Aucune note n'a encore été enregistree pour ce profil." />}
         </div>
       </Panel>
     </div>
@@ -459,7 +459,7 @@ export function DirectoryView({
       <Panel className="p-5 shadow-sm">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">Recherche ciblee</h3>
+            <h3 className="text-base font-semibold text-slate-900">Recherche ciblée</h3>
             <p className="mt-1 text-sm text-slate-500">Basculez rapidement entre freelances et missions.</p>
           </div>
           <div className="w-full md:w-72">
@@ -564,7 +564,7 @@ export function DirectoryView({
                       handleToggleFollow={handleToggleFollow}
                     />
                   );
-                }) : <EmptyState title="Aucun freelance trouve" text="La recherche n a retourne aucun profil en base pour le moment." />}
+                }) : <EmptyState title="Aucun freelance trouvé" text="Aucun profil correspond à vos critères" />}
               </div>
             </Panel>
           </>
@@ -579,8 +579,8 @@ export function DirectoryView({
               </IconButton>
             </div>
             <form id="mission-search-form" className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3" onSubmit={(event) => { event.preventDefault(); refreshMissions(); }}>
-              <TextInput value={missionSearch.query} onChange={(event) => setMissionSearch({ ...missionSearch, query: event.target.value })} placeholder="Titre ou mot-cle" />
-              <TextInput value={missionSearch.domain} onChange={(event) => setMissionSearch({ ...missionSearch, domain: event.target.value })} placeholder="Domaine recherche" />
+              <TextInput value={missionSearch.query} onChange={(event) => setMissionSearch({ ...missionSearch, query: event.target.value })} placeholder="Titre ou mot-clé" />
+              <TextInput value={missionSearch.domain} onChange={(event) => setMissionSearch({ ...missionSearch, domain: event.target.value })} placeholder="Domaine recherché" />
               <TextInput value={missionSearch.city} onChange={(event) => setMissionSearch({ ...missionSearch, city: event.target.value })} placeholder="Ville" />
               <CountrySelect value={missionSearch.country || 'Madagascar'} onChange={(event) => setMissionSearch({ ...missionSearch, country: event.target.value })} />
               <TextInput type="date" value={missionSearch.dateFrom} onChange={(event) => setMissionSearch({ ...missionSearch, dateFrom: event.target.value })} />
@@ -589,7 +589,7 @@ export function DirectoryView({
           </Panel>
 
           <Panel className="p-5 shadow-sm">
-            <h3 className="text-base font-semibold text-slate-900">Missions trouvees</h3>
+            <h3 className="text-base font-semibold text-slate-900">Missions trouvées</h3>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               {missions.length > 0 ? missions.map((mission) => (
                 <MissionCard
@@ -599,7 +599,7 @@ export function DirectoryView({
                   currentUser={currentUser}
                   handleApplyToMission={handleApplyToMission}
                 />
-              )) : <EmptyState title="Aucune mission trouvee" text="La recherche n a retourne aucune mission en base pour le moment." />}
+              )) : <EmptyState title="Aucune mission trouvée" text="Aucune mission correspond à vos critères" />}
             </div>
           </Panel>
         </>

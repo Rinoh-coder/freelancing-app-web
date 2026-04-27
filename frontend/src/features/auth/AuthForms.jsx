@@ -35,19 +35,19 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
         ) : null}
         <div className="grid gap-2">
           <label className="text-sm font-medium text-slate-700">Email</label>
-          <TextInput value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder="nom@exemple.com" />
+          <TextInput value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder="exemple@gmail.com" />
         </div>
         <div className="grid gap-2">
           <label className="text-sm font-medium text-slate-700">Mot de passe</label>
           <PasswordField value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} placeholder="Votre mot de passe" />
         </div>
-        <PrimaryButton type="submit" className="w-full">{isLogin ? 'Se connecter' : 'Creer un compte'}</PrimaryButton>
+        <PrimaryButton type="submit" className="w-full">{isLogin ? 'Se connecter' : 'Créer un compte'}</PrimaryButton>
       </form>
 
       <div className="flex flex-wrap gap-3">
         <SecondaryButton type="button" onClick={() => setPublicView('landing')}>Retour</SecondaryButton>
         <SecondaryButton type="button" onClick={() => setPublicView(isLogin ? 'register' : 'login')}>
-          {isLogin ? 'Creer un compte' : 'J ai deja un compte'}
+          {isLogin ? 'Créer un compte' : 'J\'ai déja un compte'}
         </SecondaryButton>
       </div>
 
