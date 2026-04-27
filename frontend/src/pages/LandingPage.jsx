@@ -62,8 +62,12 @@ export function LandingPage({ setPublicView }) {
         <header className="bridge-appear flex items-center justify-between gap-4">
                             {/* Animation texte juste en dessous des boutons */}
           <div className="bridge-appear bridge-delay-1 flex justify-end">
-            <div className="inline-flex items-center gap-2 rounded-xl bg-white/80 px-4 py-2.5 shadow-sm backdrop-blur-sm sm:px-5 sm:py-3">
-              <span className="text-sm font-medium text-slate-700 sm:text-base">Je suis un </span>
+            <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-xl bg-white/80 px-4 py-2.5 shadow-sm backdrop-blur-sm sm:flex-nowrap sm:justify-start sm:px-5 sm:py-3">
+
+              <span className="text-sm font-medium text-slate-700 sm:text-base">
+                Je suis un
+              </span>
+
               <div className="relative min-w-[80px]">
                 <span className="text-sm font-semibold text-transparent sm:text-base">
                   {displayText || ' '}
@@ -73,12 +77,17 @@ export function LandingPage({ setPublicView }) {
                 </span>
                 <span className="ml-0.5 inline-block h-5 w-0.5 animate-pulse bg-blue-600 align-middle sm:h-6"></span>
               </div>
-              <span className="text-sm font-medium text-slate-700 sm:text-base">
+
+              <span className="text-sm font-medium text-slate-700 sm:text-base text-center sm:text-left">
                 dans{" "}
-                <span className="font-semibold text-lg sm:text-xl bg-gradient-to-r from-blue-600 via-violet-600 to-indigo-500 bg-clip-text text-transparent tracking-tight" style={{ fontFamily: "'Poppins', sans-serif" }}>
+                <span
+                  className="block sm:inline font-semibold text-lg sm:text-xl bg-gradient-to-r from-blue-600 via-violet-600 to-indigo-500 bg-clip-text text-transparent tracking-tight"
+                  style={{ fontFamily: "'Poppins', sans-serif" }}
+                >
                   Bridge
                 </span>
               </span>
+
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
@@ -110,9 +119,6 @@ export function LandingPage({ setPublicView }) {
                 Une plateforme pensée pour révéler les talents, accélérer les projets et faire naître des collaborations qui comptent.
               </p>
 
-              {/* <div className="bridge-appear bridge-delay-3 flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                <span className="hidden sm:inline rounded-full border border-slate-200/70 bg-white/70 px-3 py-1.5 backdrop-blur">Pensé pour VOUS !</span>
-              </div> */}
             </div>
           </section>
 
@@ -143,7 +149,6 @@ export function LandingPage({ setPublicView }) {
 
         <footer className="bridge-appear bridge-delay-3 flex items-center justify-between gap-3 text-xs text-slate-600">
           <span className="truncate">© {new Date().getFullYear()} Bridge</span>
-          <span className="hidden sm:inline">Aller droit au but.</span>
         </footer>
       </div>
     </main>
