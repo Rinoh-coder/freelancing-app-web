@@ -153,54 +153,59 @@ function FreelancerSearchCard({ freelancer, currentUserId, isFollowed, handleCon
   const { rateLabel, rateValue } = getRateInfo(freelancer);
 
   return (
-    <Panel className="border-blue-300/90 bg-[linear-gradient(145deg,rgba(219,234,254,0.85),rgba(255,255,255,0.98))] p-5 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-start gap-3">
-          <AvatarBadge name={fullName} photoUrl={freelancer.photo_profil_url} />
-          <div className="min-w-0 flex-1">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/75 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-blue-700">
-              <SparkIcon className="h-3.5 w-3.5" />
-              Freelance
+    <Panel className="overflow-hidden p-0">
+      <div className="border-b border-slate-200/70 bg-white/60 px-5 py-4 backdrop-blur">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            <AvatarBadge name={fullName} photoUrl={freelancer.photo_profil_url} />
+            <div className="min-w-0 flex-1">
+              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-700 backdrop-blur">
+                <SparkIcon className="h-3.5 w-3.5" />
+                Freelance
+              </div>
+              <h4 className="mt-2 break-words text-lg font-semibold text-slate-950">{fullName || 'Freelance'}</h4>
+              <p className="mt-1 text-sm text-slate-600">{freelancer.titre_professionnel}</p>
             </div>
-            <h4 className="mt-2 break-words text-lg font-semibold text-slate-900">{fullName || 'Freelance'}</h4>
-            <p className="mt-1 text-sm text-slate-500">{freelancer.titre_professionnel}</p>
           </div>
+          <EngagementChip score={freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0} />
         </div>
-        <EngagementChip score={freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0} />
       </div>
-      <p className="mt-4 text-sm leading-6 text-slate-600">{freelancer.description}</p>
-      <div className="mt-4 grid gap-2 text-sm text-slate-700">
-        <p className="inline-flex items-center gap-2">
-          <SparkIcon className="h-4 w-4 text-blue-600" />
-          <span className="font-semibold text-slate-900">Domaines :</span> {domainsPreview || 'Non renseigné'}
-        </p>
-        <p className="inline-flex items-center gap-2">
-          <CheckIcon className="h-4 w-4 text-emerald-600" />
-          <span className="font-semibold text-slate-900">Compétences :</span> {skillsPreview || 'Non renseigné'}
-        </p>
-        <p className="inline-flex items-center gap-2">
-          <CoinIcon className="h-4 w-4 text-amber-600" />
-          <span className="font-semibold text-slate-900">Tarif min :</span> {rateValue > 0 ? `${rateValue} Ar / ${rateLabel}` : 'Non renseigné'}
-        </p>
+
+      <div className="p-5">
+        <p className="text-sm leading-6 text-slate-700">{freelancer.description}</p>
+        <div className="mt-4 grid gap-2 text-sm text-slate-700">
+          <p className="inline-flex items-center gap-2">
+            <SparkIcon className="h-4 w-4 text-blue-600" />
+            <span className="font-semibold text-slate-900">Domaines :</span> {domainsPreview || 'Non renseigné'}
+          </p>
+          <p className="inline-flex items-center gap-2">
+            <CheckIcon className="h-4 w-4 text-emerald-600" />
+            <span className="font-semibold text-slate-900">Compétences :</span> {skillsPreview || 'Non renseigné'}
+          </p>
+          <p className="inline-flex items-center gap-2">
+            <CoinIcon className="h-4 w-4 text-amber-600" />
+            <span className="font-semibold text-slate-900">Tarif min :</span> {rateValue > 0 ? `${rateValue} Ar / ${rateLabel}` : 'Non renseigné'}
+          </p>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
+          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-slate-700 backdrop-blur">
+            <LocationIcon className="h-3.5 w-3.5" />
+            {freelancer.location?.ville || 'Privée'}
+          </span>
+          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-slate-700 backdrop-blur">
+            <StarIcon className="h-3.5 w-3.5" />
+            {freelancer.note_moyenne || 0}/5
+          </span>
+        </div>
+        <ProfileActions
+          freelancer={freelancer}
+          currentUserId={currentUserId}
+          isFollowed={isFollowed}
+          handleContactFreelancer={handleContactFreelancer}
+          handleViewFreelancerProfile={handleViewFreelancerProfile}
+          handleToggleFollow={handleToggleFollow}
+        />
       </div>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/80 px-3 py-1 text-xs font-semibold text-blue-700">
-          <LocationIcon className="h-3.5 w-3.5" />
-          {freelancer.location?.ville || 'Privée'}
-        </span>
-        <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/80 px-3 py-1 text-xs font-semibold text-blue-700">
-          <StarIcon className="h-3.5 w-3.5" />
-          {freelancer.note_moyenne || 0}/5
-        </span>
-      </div>
-      <ProfileActions
-        freelancer={freelancer}
-        currentUserId={currentUserId}
-        isFollowed={isFollowed}
-        handleContactFreelancer={handleContactFreelancer}
-        handleViewFreelancerProfile={handleViewFreelancerProfile}
-        handleToggleFollow={handleToggleFollow}
-      />
     </Panel>
   );
 }
@@ -325,8 +330,8 @@ function SelectedFreelancerPanel({
       </div>
 
       {canWriteReview ? (
-        <div className="rounded-[24px] border border-slate-200 bg-[linear-gradient(135deg,rgba(59,130,246,0.05),rgba(255,255,255,0.96),rgba(16,185,129,0.07))] p-4 shadow-sm">
-          <h5 className="text-sm font-semibold text-slate-900">Donner ou modifier une note</h5>
+        <Panel className="p-5">
+          <h5 className="text-sm font-semibold text-slate-950">Donner ou modifier une note</h5>
           <form className="mt-4 grid gap-4" onSubmit={handleSaveReview}>
             <div className="grid gap-2">
               <label className="text-sm font-medium text-slate-700">Votre note</label>
@@ -336,7 +341,7 @@ function SelectedFreelancerPanel({
               <label className="text-sm font-medium text-slate-700">Commentaire</label>
               <TextArea value={reviewForm.commentaire} onChange={(event) => setReviewForm({ ...reviewForm, commentaire: event.target.value })} placeholder="Ajouter un commentaire utile" rows="3" />
             </div>
-            <label className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700">
+            <label className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white/70 px-3 py-2.5 text-sm text-slate-700 backdrop-blur">
               <input
                 type="checkbox"
                 checked={Boolean(reviewForm.is_anonymous)}
@@ -347,14 +352,14 @@ function SelectedFreelancerPanel({
             </label>
             <PrimaryButton type="submit" className="w-fit">{existingFocusedReview ? 'Modifier la note' : 'Enregistrer la note'}</PrimaryButton>
           </form>
-        </div>
+        </Panel>
       ) : null}
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <h5 className="text-sm font-semibold text-slate-900">Avis recents</h5>
+      <Panel className="p-5">
+        <h5 className="text-sm font-semibold text-slate-950">Avis recents</h5>
         <div className="mt-3 grid gap-3">
           {selectedFreelancerReviews.length > 0 ? selectedFreelancerReviews.slice(0, 3).map((review) => (
-            <div key={review.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div key={review.id} className="rounded-xl border border-slate-200/70 bg-white/60 p-3 backdrop-blur">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-sm font-medium text-slate-900">{review.auteur_display_name || formatUserName({ prenom: review.auteur_prenom, nom: review.auteur_nom }) || 'Anonyme'}</p>
                 <p className="text-sm font-semibold text-amber-500">{review.note}/5</p>
@@ -364,27 +369,26 @@ function SelectedFreelancerPanel({
             </div>
           )) : <EmptyState title="Aucun avis" text="Aucune note n a encore ete enregistree pour ce profil." />}
         </div>
-      </div>
+      </Panel>
     </div>
   );
 }
 
 function MissionCard({ mission, workspaceKind, currentUser, handleApplyToMission }) {
   return (
-    <Panel className="relative overflow-hidden border-rose-300/90 bg-[linear-gradient(145deg,rgba(255,241,242,0.96),rgba(255,255,255,0.98))] p-5 shadow-sm">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(244,63,94,0.14),transparent_40%)]" />
-      <div className="relative overflow-hidden rounded-2xl border border-rose-200/70 bg-[linear-gradient(135deg,rgba(15,23,42,0.9),rgba(30,41,59,0.9))] px-4 py-4 text-white">
+    <Panel className="overflow-hidden p-0">
+      <div className="border-b border-slate-200/70 bg-white/60 px-5 py-4 backdrop-blur">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-rose-100">
-              <ScrollIcon className="h-3.5 w-3.5 text-rose-200" />
-              Quete
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-700 backdrop-blur">
+              <ScrollIcon className="h-3.5 w-3.5 text-slate-600" />
+              Mission
             </div>
-            <h4 className="mt-2 break-words text-lg font-semibold">{mission.titre}</h4>
+            <h4 className="mt-2 break-words text-lg font-semibold text-slate-950">{mission.titre}</h4>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-rose-300/30 bg-rose-500/15 px-3 py-1 text-xs font-semibold text-rose-100">
-              <SwordIcon className="h-3.5 w-3.5 text-rose-200" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-xs font-semibold text-slate-700 backdrop-blur">
+              <SwordIcon className="h-3.5 w-3.5 text-slate-600" />
               {mission.statut}
             </span>
             {workspaceKind === 'freelance' && mission.statut === 'ouverte' && Number(mission.owner?.id) !== Number(currentUser?.id) && !(mission.participants || []).some((participant) => Number(participant.id) === Number(currentUser?.id)) ? (
@@ -396,22 +400,22 @@ function MissionCard({ mission, workspaceKind, currentUser, handleApplyToMission
         </div>
       </div>
 
-      <div className="relative mt-4">
+      <div className="p-5">
         <p className="text-sm leading-6 text-slate-700">{mission.description}</p>
         <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
-          <span className="inline-flex items-center gap-2 rounded-full border border-rose-200/80 bg-white/80 px-3 py-1 text-rose-700">
+          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-slate-700 backdrop-blur">
             <BriefcaseIcon className="h-3.5 w-3.5" />
             {mission.domaine || 'Non renseigné'}
           </span>
-          <span className="inline-flex items-center gap-2 rounded-full border border-rose-200/80 bg-white/80 px-3 py-1 text-rose-700">
+          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-slate-700 backdrop-blur">
             <LocationIcon className="h-3.5 w-3.5" />
             {mission.ville || mission.pays || 'Madagascar'}
           </span>
         </div>
-        <div className="mt-4 rounded-2xl border border-white/70 bg-white/65 p-4 text-sm text-slate-700">
-          <p><span className="font-semibold text-slate-900">Date de publication :</span> {formatDate(mission.date_publication, 'Date non definie')}</p>
-          <p className="mt-1"><span className="font-semibold text-slate-900">Date limite :</span> {formatDate(mission.date_fin_prevue, 'A definir')}</p>
-          <p className="mt-1"><span className="font-semibold text-slate-900">Période :</span> {formatDateRange(mission.date_debut_prevue, mission.date_fin_prevue)}</p>
+        <div className="mt-4 grid gap-2 text-sm text-slate-700 md:grid-cols-2">
+          <p><span className="font-semibold text-slate-900">Publication :</span> {formatDate(mission.date_publication, 'Date non definie')}</p>
+          <p><span className="font-semibold text-slate-900">Periode :</span> {formatDateRange(mission.date_debut_prevue, mission.date_fin_prevue)}</p>
+          <p><span className="font-semibold text-slate-900">Date limite :</span> {formatDate(mission.date_fin_prevue, 'A definir')}</p>
         </div>
       </div>
     </Panel>

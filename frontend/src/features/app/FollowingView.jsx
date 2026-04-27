@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { PageSection } from '../../components/ui/PageSection.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
+import { IconButton } from '../../components/ui/IconButton.jsx';
 import { BookmarkIcon, CheckIcon, CoinIcon, LocationIcon, MessageIcon, ScaleIcon, SparkIcon, StarIcon, UserIcon } from '../../components/ui/icons.jsx';
 import { resolvePhotoUrl } from '../../utils/url.js';
 import { getFreelanceRateLabel, getFreelanceRateValue } from '../../utils/freelanceRates.js';
@@ -45,35 +46,33 @@ function ProfileActions({ freelancer, currentUserId, handleContactFreelancer, ha
   return (
     <div className="mt-5 flex flex-wrap items-center gap-2">
       {isSelf ? null : (
-        <button
+        <IconButton
           type="button"
           title="Message"
           aria-label="Message"
           onClick={() => handleContactFreelancer(freelancer.id, freelancer.prenom || freelancer.nom)}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white transition hover:bg-blue-700"
         >
           <MessageIcon className="h-5 w-5" />
-        </button>
+        </IconButton>
       )}
-      <button
+      <IconButton
         type="button"
         title="Voir profil"
         aria-label="Voir profil"
         onClick={() => handleViewFreelancerProfile(freelancer.id)}
-        className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-slate-200"
       >
         <UserIcon className="h-5 w-5" />
-      </button>
+      </IconButton>
       {isSelf ? null : (
-        <button
+        <IconButton
           type="button"
           title="Retirer du suivi"
           aria-label="Retirer du suivi"
           onClick={() => handleToggleFollow(freelancer)}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition hover:bg-emerald-200"
+          className="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 hover:bg-emerald-100"
         >
           <BookmarkIcon className="h-5 w-5" />
-        </button>
+        </IconButton>
       )}
     </div>
   );
@@ -97,24 +96,23 @@ function ClientActions({ client, handleContactClient, handleToggleFollowClient }
 
   return (
     <div className="mt-5 flex flex-wrap items-center gap-2">
-      <button
+      <IconButton
         type="button"
         title="Message"
         aria-label="Message"
         onClick={() => handleContactClient(client.id, displayName)}
-        className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white transition hover:bg-blue-700"
       >
         <MessageIcon className="h-5 w-5" />
-      </button>
-      <button
+      </IconButton>
+      <IconButton
         type="button"
         title="Retirer du suivi"
         aria-label="Retirer du suivi"
         onClick={() => handleToggleFollowClient(client)}
-        className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition hover:bg-emerald-200"
+        className="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 hover:bg-emerald-100"
       >
         <BookmarkIcon className="h-5 w-5" />
-      </button>
+      </IconButton>
     </div>
   );
 }

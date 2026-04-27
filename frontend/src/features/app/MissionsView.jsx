@@ -395,7 +395,7 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
       ) : null}
 
       <div className="grid gap-4">
-        <Panel className="p-5 shadow-sm">
+        <Panel className="p-5">
           <div>
             <h3 className="text-lg font-semibold text-slate-900">{allowMissionCreate ? 'Mes missions' : 'Missions visibles'}</h3>
             <p className="mt-1 text-sm text-slate-600">
@@ -405,20 +405,19 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
           <div className="mt-4 grid gap-4">
             {currentMissions.length > 0 ? currentMissions.map((mission) => (
               <div key={mission.id} className="text-left">
-                <Panel className="relative overflow-hidden border-rose-300/90 bg-[linear-gradient(145deg,rgba(255,241,242,0.96),rgba(255,255,255,0.98))] shadow-sm transition hover:shadow-[0_18px_45px_rgba(244,63,94,0.10)]">
-                  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(244,63,94,0.14),transparent_40%)]" />
-                  <div className="relative border-b border-rose-200/70 bg-[linear-gradient(135deg,rgba(30,41,59,0.72),rgba(51,65,85,0.72))] px-5 py-4 text-white">
+                <Panel className="overflow-hidden p-0">
+                  <div className="border-b border-slate-200/70 bg-white/60 px-5 py-4 backdrop-blur">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-rose-100">
-                          <ScrollIcon className="h-3.5 w-3.5 text-rose-200" />
-                          Quete
+                        <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-700 backdrop-blur">
+                          <ScrollIcon className="h-3.5 w-3.5 text-slate-600" />
+                          Mission
                         </div>
-                        <h4 className="mt-2 break-words text-lg font-semibold">{mission.titre}</h4>
+                        <h4 className="mt-2 break-words text-lg font-semibold text-slate-950">{mission.titre}</h4>
                       </div>
                       <div className="flex flex-wrap items-center justify-end gap-2">
-                        <span className="inline-flex items-center gap-2 rounded-full border border-rose-300/30 bg-rose-500/15 px-3 py-1 text-xs font-semibold text-rose-100">
-                          <SwordIcon className="h-3.5 w-3.5 text-rose-200" />
+                        <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-xs font-semibold text-slate-700 backdrop-blur">
+                          <SwordIcon className="h-3.5 w-3.5 text-slate-600" />
                           {mission.statut}
                         </span>
                         {allowMissionCreate && Number(mission.owner?.id) === Number(currentUser?.id) ? (
@@ -464,14 +463,14 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
                     </div>
                   </div>
 
-                  <div className="relative p-5">
+                  <div className="p-5">
                     <p className="text-sm leading-6 text-slate-700">{mission.description}</p>
                     <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
-                      <span className="inline-flex items-center gap-2 rounded-full border border-rose-200/80 bg-white/80 px-3 py-1 text-rose-700">
+                      <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-slate-700 backdrop-blur">
                         <BriefcaseIcon className="h-3.5 w-3.5" />
                         {mission.domaine || 'Non renseigne'}
                       </span>
-                      <span className="inline-flex items-center gap-2 rounded-full border border-rose-200/80 bg-white/80 px-3 py-1 text-rose-700">
+                      <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-slate-700 backdrop-blur">
                         <LocationIcon className="h-3.5 w-3.5" />
                         {mission.ville || mission.pays || 'Madagascar'}
                       </span>
@@ -480,7 +479,7 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
                       <p><span className="font-semibold text-slate-900">Publication :</span> {formatDate(mission.date_publication, 'Date non definie')}</p>
                       <p><span className="font-semibold text-slate-900">Periode :</span> {formatDateRange(mission.date_debut_prevue, mission.date_fin_prevue)}</p>
                       <p><span className="font-semibold text-slate-900">Date limite :</span> {formatDate(mission.date_fin_prevue, 'A definir')}</p>
-                      <p className="inline-flex items-center gap-2"><SparkIcon className="h-4 w-4 text-rose-500" /><span className="font-semibold text-slate-900">Participants :</span> {(mission.participants || []).length}</p>
+                      <p className="inline-flex items-center gap-2"><SparkIcon className="h-4 w-4 text-blue-600" /><span className="font-semibold text-slate-900">Participants :</span> {(mission.participants || []).length}</p>
                     </div>
                   </div>
                 </Panel>

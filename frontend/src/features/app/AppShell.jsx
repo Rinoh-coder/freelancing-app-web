@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IconButton } from '../../components/ui/IconButton.jsx';
 import {
   BookmarkIcon,
   BriefcaseIcon,
@@ -75,8 +76,8 @@ function SidebarNav({
               }}
               className={
                 active
-                  ? `relative flex w-full items-center rounded-2xl bg-gradient-to-r from-blue-600 to-violet-600 py-2.5 text-sm font-semibold text-white shadow-sm ${collapsed ? 'justify-center px-2' : 'gap-3 px-3'}`
-                  : `relative flex w-full items-center rounded-2xl py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 ${collapsed ? 'justify-center px-2' : 'gap-3 px-3'}`
+                  ? `relative flex w-full items-center rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white shadow-[0_10px_26px_rgba(15,23,42,0.12)] ${collapsed ? 'justify-center px-2' : 'gap-3 px-3'}`
+                  : `relative flex w-full items-center rounded-xl py-2.5 text-sm font-medium text-slate-700 transition hover:bg-white/70 ${collapsed ? 'justify-center px-2' : 'gap-3 px-3'}`
               }
             >
               <Icon className="h-5 w-5 shrink-0 opacity-90" />
@@ -133,7 +134,7 @@ export function AppShell({ currentUser, location, view, setView, onLogout, child
   }
 
   const menuLabel = isLg
-    ? (sidebarCollapsed ? 'Developper la barre laterale' : 'Replier la barre laterale')
+    ? (sidebarCollapsed ? 'Deployer la barre laterale' : 'Replier la barre laterale')
     : (mobileNavOpen ? 'Fermer le menu' : 'Ouvrir le menu');
 
   return (
@@ -141,45 +142,43 @@ export function AppShell({ currentUser, location, view, setView, onLogout, child
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-3 sm:gap-3 lg:px-5">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 sm:flex-initial">
-            <button
+            <IconButton
               type="button"
               onClick={toggleNav}
               aria-label={menuLabel}
               aria-expanded={isLg ? !sidebarCollapsed : mobileNavOpen}
               aria-controls={isLg ? 'app-sidebar' : mobileNavOpen ? 'app-sidebar-mobile' : undefined}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50"
             >
               <MenuIcon className="h-5 w-5" />
-            </button>
+            </IconButton>
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 via-violet-600 to-fuchsia-500 text-white shadow-sm sm:h-11 sm:w-11">
               <SparkIcon className="h-5 w-5" />
             </div>
             <div className="min-w-0">
               <p className="font-display truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">Bridge</p>
-              <p className="truncate text-xs text-slate-500">Plateforme locale</p>
+              <p className="truncate text-xs text-slate-500">Missions et collaboration</p>
             </div>
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
             <div className="hidden items-center gap-2 lg:flex">
-              <button type="button" className="relative flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200" onClick={() => setView('messages')}>
+              <IconButton type="button" className="relative" onClick={() => setView('messages')} aria-label="Messages" title="Messages">
                 <MessageIcon className="h-5 w-5" />
                 {unreadMessageCount > 0 ? (
                   <span className="absolute -right-1 -top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 py-0.5 text-[11px] font-bold text-white">
                     {unreadMessageCount > 99 ? '99+' : unreadMessageCount}
                   </span>
                 ) : null}
-              </button>
+              </IconButton>
             </div>
-            <button
+            <IconButton
               type="button"
               onClick={onLogout}
               title="Deconnexion"
               aria-label="Deconnexion"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-slate-200"
             >
               <LogoutIcon className="h-5 w-5" />
-            </button>
+            </IconButton>
           </div>
         </div>
       </header>

@@ -23,22 +23,22 @@ function AvatarBadge({ name, photoUrl }) {
 }
 
 function MetricCard({ icon, label, value, detail, tone = 'blue' }) {
-  const toneClass =
-    tone === 'violet' ? 'border-violet-200/80 bg-violet-50/80 text-violet-700' :
-    tone === 'rose' ? 'border-rose-200/80 bg-rose-50/80 text-rose-700' :
-    tone === 'emerald' ? 'border-emerald-200/80 bg-emerald-50/80 text-emerald-700' :
-    'border-blue-200/80 bg-blue-50/80 text-blue-700';
+  const iconToneClass =
+    tone === 'violet' ? 'bg-violet-50 text-violet-700 ring-1 ring-violet-200/70' :
+    tone === 'rose' ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/70' :
+    tone === 'emerald' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70' :
+    'bg-blue-50 text-blue-700 ring-1 ring-blue-200/70';
 
   return (
-    <Panel className={`min-w-0 overflow-hidden p-4 shadow-sm ${toneClass}`}>
+    <Panel className="min-w-0 overflow-hidden p-4">
       <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/80 text-current shadow-sm">
+        <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconToneClass}`}>
           {icon}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] opacity-80">{label}</p>
-          <p className="mt-1 break-words text-2xl font-semibold text-slate-900">{value}</p>
-          {detail ? <p className="mt-1 break-words text-xs text-slate-500">{detail}</p> : null}
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-600">{label}</p>
+          <p className="mt-1 break-words text-2xl font-semibold text-slate-950">{value}</p>
+          {detail ? <p className="mt-1 break-words text-xs text-slate-600">{detail}</p> : null}
         </div>
       </div>
     </Panel>
@@ -46,21 +46,21 @@ function MetricCard({ icon, label, value, detail, tone = 'blue' }) {
 }
 
 function MissionMetricCard({ icon, value, detail, tone = 'blue' }) {
-  const toneClass =
-    tone === 'violet' ? 'border-violet-200/80 bg-violet-50/80 text-violet-700' :
-    tone === 'rose' ? 'border-rose-200/80 bg-rose-50/80 text-rose-700' :
-    tone === 'emerald' ? 'border-emerald-200/80 bg-emerald-50/80 text-emerald-700' :
-    'border-blue-200/80 bg-blue-50/80 text-blue-700';
+  const iconToneClass =
+    tone === 'violet' ? 'bg-violet-50 text-violet-700 ring-1 ring-violet-200/70' :
+    tone === 'rose' ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/70' :
+    tone === 'emerald' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70' :
+    'bg-blue-50 text-blue-700 ring-1 ring-blue-200/70';
 
   return (
-    <Panel className={`min-w-0 overflow-hidden p-4 text-center shadow-sm ${toneClass}`}>
+    <Panel className="min-w-0 overflow-hidden p-4 text-center">
       <div className="flex min-w-0 flex-col items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/80 text-current shadow-sm">
+        <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconToneClass}`}>
           {icon}
         </div>
         <div className="min-w-0">
-          <p className="break-words text-2xl font-semibold text-slate-900">{value}</p>
-          {detail ? <p className="mt-1 break-words text-xs text-slate-500">{detail}</p> : null}
+          <p className="break-words text-2xl font-semibold text-slate-950">{value}</p>
+          {detail ? <p className="mt-1 break-words text-xs text-slate-600">{detail}</p> : null}
         </div>
       </div>
     </Panel>
@@ -75,8 +75,8 @@ function BarRow({ label, value, max }) {
         <span className="min-w-0 break-words">{label}</span>
         <span className="shrink-0 font-semibold text-slate-900">{value}</span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-        <div className="h-full rounded-full bg-gradient-to-r from-blue-500 via-violet-500 to-emerald-500" style={{ width: `${ratio}%` }} />
+      <div className="h-2 overflow-hidden rounded-full bg-slate-200/60">
+        <div className="h-full rounded-full bg-slate-900" style={{ width: `${ratio}%` }} />
       </div>
     </div>
   );
@@ -85,7 +85,7 @@ function BarRow({ label, value, max }) {
 function PersonRow({ person, label, dateKey = 'created_at' }) {
   const fullName = [person.prenom, person.nom].filter(Boolean).join(' ').trim();
   return (
-    <div className="flex min-w-0 flex-col gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 sm:flex-row sm:items-center sm:gap-3">
+    <Panel className="flex min-w-0 flex-col gap-2 p-3 sm:flex-row sm:items-center sm:gap-3">
       <AvatarBadge name={fullName} photoUrl={person.photo_profil_url} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-slate-900">{fullName || 'Utilisateur'}</p>
@@ -95,7 +95,7 @@ function PersonRow({ person, label, dateKey = 'created_at' }) {
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">{label}</p>
         <p className="text-xs text-slate-600">{formatDate(person[dateKey], 'Date non definie')}</p>
       </div>
-    </div>
+    </Panel>
   );
 }
 
@@ -135,7 +135,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
       description="Vue synthétique de votre réseau, de vos missions et des avis reçus, filtrable par période."
     >
       <div className="grid gap-4">
-        <Panel className="p-5 shadow-sm">
+        <Panel className="p-5">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:items-start">
             <div className="flex min-w-0 items-start gap-4">
               <AvatarBadge name={[currentUser?.prenom, currentUser?.nom].filter(Boolean).join(' ')} photoUrl={profile.photo_profil_url || currentUser?.photo_profil_url} />
@@ -195,7 +195,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
 
         {dashboardSection === 'overview' ? (
           <div className="grid gap-4 xl:grid-cols-2">
-            <Panel className="p-5 shadow-sm">
+            <Panel className="p-5">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-base font-semibold text-slate-900">Vue rapide</h3>
                 <ChartIcon className="h-5 w-5 shrink-0 text-blue-600" />
@@ -217,28 +217,28 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
                 <BarRow label="Avis" value={reviews.total || 0} max={totalBars} />
               </div>
             </Panel>
-            <Panel className="p-5 shadow-sm">
+            <Panel className="p-5">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-base font-semibold text-slate-900">Derniers indicateurs</h3>
                 <MessageIcon className="h-5 w-5 shrink-0 text-blue-600" />
               </div>
               <div className="mt-4 grid gap-3">
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                <Panel className="p-4">
                   <p className="font-semibold text-slate-900">Derniers followers</p>
                   <div className="mt-3 grid gap-2">
                     {network.recent_followers?.length > 0 ? network.recent_followers.map((person) => (
                       <PersonRow key={`follower-${person.id}-${person.created_at}`} person={person} label="Follower" />
                     )) : <EmptyState title="Aucun follower" text="Aucun nouveau follower sur cette période." />}
                   </div>
-                </div>
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                </Panel>
+                <Panel className="p-4">
                   <p className="font-semibold text-slate-900">Derniers suivis</p>
                   <div className="mt-3 grid gap-2">
                     {network.recent_following?.length > 0 ? network.recent_following.map((person) => (
                       <PersonRow key={`following-${person.id}-${person.created_at}`} person={person} label="Suivi" />
                     )) : <EmptyState title="Aucun suivi" text="Aucune action de suivi sur cette période." />}
                   </div>
-                </div>
+                </Panel>
               </div>
             </Panel>
           </div>
@@ -246,7 +246,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
 
         {dashboardSection === 'network' ? (
           <div className="grid gap-4 xl:grid-cols-2">
-            <Panel className="p-5 shadow-sm">
+            <Panel className="p-5">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-base font-semibold text-slate-900">Analyse du reseau</h3>
                 <TrendingIcon className="h-5 w-5 shrink-0 text-violet-600" />
@@ -262,7 +262,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
                 )) : <EmptyState title="Aucune source" text="Les followers apparaitront ici avec leur ville de provenance." />}
               </div>
             </Panel>
-            <Panel className="p-5 shadow-sm">
+            <Panel className="p-5">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-base font-semibold text-slate-900">Indice relationnel</h3>
                 <SparkIcon className="h-5 w-5 shrink-0 text-blue-600" />
@@ -283,7 +283,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
 
         {dashboardSection === 'missions' ? (
           <div className="grid gap-4 xl:grid-cols-2">
-            <Panel className="p-5 shadow-sm">
+            <Panel className="p-5">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-base font-semibold text-slate-900">Statistiques missions</h3>
                 <BriefcaseIcon className="h-5 w-5 shrink-0 text-rose-600" />
@@ -296,17 +296,17 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
               <div className="mt-5 grid gap-3">
                 <p className="text-sm font-semibold text-slate-900">Dernières missions terminées</p>
                 {(missions.recent_completed || []).length > 0 ? missions.recent_completed.map((mission) => (
-                  <div key={mission.id} className="flex min-w-0 flex-col gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                  <Panel key={mission.id} className="flex min-w-0 flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-900">{mission.titre}</p>
                       <p className="text-xs text-slate-500">{mission.statut}</p>
                     </div>
                     <p className="text-xs text-slate-500">{formatDate(mission.updated_at, 'Date non definie')}</p>
-                  </div>
+                  </Panel>
                 )) : <EmptyState title="Aucune mission terminée" text="Les missions terminées apparaîtront ici." />}
               </div>
             </Panel>
-            <Panel className="p-5 shadow-sm">
+            <Panel className="p-5">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-base font-semibold text-slate-900">Progression</h3>
                 <SparkIcon className="h-5 w-5 shrink-0 text-violet-600" />
@@ -322,7 +322,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
 
         {dashboardSection === 'reviews' ? (
           <div className="grid gap-4 xl:grid-cols-2">
-            <Panel className="p-5 shadow-sm">
+            <Panel className="p-5">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-base font-semibold text-slate-900">Avis sur le profil</h3>
                 <StarIcon className="h-5 w-5 shrink-0 text-amber-500" />
@@ -337,7 +337,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
                 ))}
               </div>
             </Panel>
-            <Panel className="p-5 shadow-sm">
+            <Panel className="p-5">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-base font-semibold text-slate-900">Derniers avis</h3>
                 <BookmarkIcon className="h-5 w-5 shrink-0 text-violet-600" />

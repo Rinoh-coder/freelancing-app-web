@@ -2,7 +2,7 @@ export function TextArea(props) {
   return (
     <textarea
       {...props}
-      className={`w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] outline-none transition duration-200 placeholder:text-slate-400 focus:border-blue-300 focus:bg-white focus:ring-4 focus:ring-blue-100/80 ${props.className || ''}`}
+      className={`ui-focus w-full resize-y rounded-xl border border-slate-200/80 bg-white/70 px-3.5 py-2.5 text-sm text-slate-900 shadow-[0_1px_0_rgba(15,23,42,0.04)] backdrop-blur transition duration-200 placeholder:text-slate-400 hover:border-slate-300 focus:border-slate-300 focus:bg-white ${props.className || ''}`}
     />
   );
 }

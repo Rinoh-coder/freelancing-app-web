@@ -6,6 +6,7 @@ import { SecondaryButton } from '../../components/ui/SecondaryButton.jsx';
 import { SelectInput } from '../../components/ui/SelectInput.jsx';
 import { TextInput } from '../../components/ui/TextInput.jsx';
 import { CountrySelect } from '../../components/ui/CountrySelect.jsx';
+import { IconButton } from '../../components/ui/IconButton.jsx';
 import {
   BriefcaseIcon,
   ChartIcon,
@@ -68,24 +69,22 @@ function matchesBooleanFilter(filterValue, actualValue) {
 }
 
 function StatCard({ label, value, hint, tone = 'blue', icon = null }) {
-  const tones = {
-    blue: 'bg-[linear-gradient(180deg,rgba(239,246,255,0.95),rgba(255,255,255,0.98))] text-blue-900 border-blue-100/80',
-    emerald: 'bg-[linear-gradient(180deg,rgba(236,253,245,0.95),rgba(255,255,255,0.98))] text-emerald-900 border-emerald-100/80',
-    amber: 'bg-[linear-gradient(180deg,rgba(255,251,235,0.95),rgba(255,255,255,0.98))] text-amber-900 border-amber-100/80',
-    rose: 'bg-[linear-gradient(180deg,rgba(255,241,242,0.95),rgba(255,255,255,0.98))] text-rose-900 border-rose-100/80',
-    slate: 'bg-[linear-gradient(180deg,rgba(248,250,252,0.98),rgba(255,255,255,0.98))] text-slate-900 border-slate-100/80',
-  };
+  const iconToneClass =
+    tone === 'emerald' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70' :
+    tone === 'amber' ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/70' :
+    tone === 'rose' ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/70' :
+    tone === 'slate' ? 'bg-slate-100 text-slate-700 ring-1 ring-slate-200/70' :
+    'bg-blue-50 text-blue-700 ring-1 ring-blue-200/70';
 
   return (
-    <div className={`relative overflow-hidden rounded-[28px] border pl-5 pr-4 py-4 shadow-[0_14px_34px_rgba(15,23,42,0.04)] ${tones[tone] || tones.blue}`}>
-      <div className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-blue-500 via-violet-500 to-fuchsia-500" />
+    <Panel className="relative overflow-hidden p-4">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">{label}</p>
-        {icon ? <span className="rounded-2xl bg-white/80 p-2 text-slate-500 shadow-sm ring-1 ring-slate-200/80">{icon}</span> : null}
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-600">{label}</p>
+        {icon ? <span className={`rounded-xl p-2 ${iconToneClass}`}>{icon}</span> : null}
       </div>
-      <p className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-slate-500">{hint}</p> : null}
-    </div>
+      <p className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">{value}</p>
+      {hint ? <p className="mt-1 text-xs text-slate-600">{hint}</p> : null}
+    </Panel>
   );
 }
 
@@ -113,31 +112,31 @@ function Badge({ children, tone = 'slate' }) {
 }
 
 function SmallIconButton({ title, onClick, tone = 'slate', children, disabled = false }) {
-  const tones = {
-    slate: 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
-    blue: 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100',
-    emerald: 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
-    amber: 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100',
-    rose: 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100',
-  };
+  const className =
+    tone === 'blue' ? 'bg-blue-50 text-blue-700 ring-1 ring-blue-200/70 hover:bg-blue-100' :
+    tone === 'emerald' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 hover:bg-emerald-100' :
+    tone === 'amber' ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/70 hover:bg-amber-100' :
+    tone === 'rose' ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/70 hover:bg-rose-100' :
+    'bg-white/70 text-slate-700 ring-1 ring-slate-200/70 hover:bg-white';
 
   return (
-    <button
+    <IconButton
       type="button"
       title={title}
       aria-label={title}
       disabled={disabled}
       onClick={onClick}
-      className={`rounded-2xl border p-2.5 transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${tones[tone] || tones.slate}`}
+      size="sm"
+      className={className}
     >
       {children}
-    </button>
+    </IconButton>
   );
 }
 
 function SectionCard({ title, children, icon = null }) {
   return (
-    <Panel className="p-5 shadow-sm">
+    <Panel className="p-5">
       <div className="flex items-center gap-2">
         {icon ? <span className="text-slate-500">{icon}</span> : null}
         <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
@@ -158,7 +157,7 @@ function ShieldIcon(props) {
 
 function InfoRow({ label, value }) {
   return (
-    <div className="flex items-start justify-between gap-3 rounded-xl border border-slate-100 px-3 py-2">
+    <div className="flex items-start justify-between gap-3 rounded-xl border border-slate-200/70 bg-white/60 px-3 py-2 backdrop-blur">
       <span className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">{label}</span>
       <span className="max-w-[65%] text-right text-sm text-slate-700">{String(value ?? '?')}</span>
     </div>
@@ -991,7 +990,7 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
           <div className="grid gap-3 lg:grid-cols-4">
             <div className="grid gap-2">
               <label className="text-sm font-medium text-slate-700">Domaine</label>
-              <TextInput value={filters.domain} onChange={(event) => updateFilter('domain', event.target.value)} placeholder="Design, dev..." />
+              <TextInput value={filters.domain} onChange={(event) => updateFilter('domain', event.target.value)} placeholder="Design, developpement..." />
             </div>
             <div className="grid gap-2">
               <label className="text-sm font-medium text-slate-700">Budget min</label>

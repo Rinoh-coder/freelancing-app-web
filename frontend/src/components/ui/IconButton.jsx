@@ -5,14 +5,14 @@ export function IconButton({ className = '', size = 'md', tone = 'neutral', ...p
     'h-10 w-10';
 
   const toneClass =
-    tone === 'primary' ? 'bg-gradient-to-br from-blue-600 to-violet-600 text-white hover:shadow-md' :
-    tone === 'danger' ? 'bg-rose-50 text-rose-600 hover:bg-rose-100' :
-    'bg-slate-100 text-slate-700 hover:bg-slate-200';
+    tone === 'primary' ? 'bg-slate-900 text-white hover:bg-slate-800 shadow-[0_10px_26px_rgba(15,23,42,0.14)]' :
+    tone === 'danger' ? 'bg-rose-50 text-rose-700 hover:bg-rose-100' :
+    'bg-white/70 text-slate-700 ring-1 ring-slate-200/70 hover:bg-white';
 
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center rounded-2xl transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${sizeClass} ${toneClass} ${className}`}
+      className={`ui-focus inline-flex items-center justify-center rounded-xl backdrop-blur transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${sizeClass} ${toneClass} ${className}`}
     />
   );
 }

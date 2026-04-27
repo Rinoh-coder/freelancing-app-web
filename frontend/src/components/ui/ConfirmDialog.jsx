@@ -48,17 +48,17 @@ export function ConfirmDialog({
         onClick={onCancel}
       />
 
-      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.24)]">
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-[radial-gradient(circle_at_top,rgba(37,99,235,0.08),transparent_58%),linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] px-5 py-5 sm:px-6">
+      <div className="ui-surface relative z-10 w-full max-w-md overflow-hidden shadow-[0_28px_90px_rgba(15,23,42,0.28)]">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200/70 bg-white/60 px-5 py-5 backdrop-blur sm:px-6">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
               <AlertTriangleIcon className="h-5 w-5" />
             </div>
             <div>
-              <h2 id="confirm-dialog-title" className="text-lg font-bold text-slate-900">
+              <h2 id="confirm-dialog-title" className="text-lg font-semibold text-slate-950">
                 {title}
               </h2>
-              <p className="mt-1 text-sm leading-6 text-slate-600">{message}</p>
+              <p className="mt-1 text-sm leading-6 text-slate-700">{message}</p>
             </div>
           </div>
 
@@ -66,7 +66,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onCancel}
             aria-label="Fermer"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-white"
+            className="ui-focus flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/70 text-slate-600 backdrop-blur transition hover:bg-white"
           >
             <CloseIcon className="h-4.5 w-4.5" />
           </button>

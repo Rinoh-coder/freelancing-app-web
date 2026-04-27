@@ -954,13 +954,13 @@ export default function App() {
   async function handleReportConversation(conversationId, description) {
     const cleanedDescription = String(description || '').trim();
     if (cleanedDescription.length < 10) {
-      setError('La raison du signalement doit contenir au moins 10 caract�res.');
+      setError('La raison du signalement doit contenir au moins 10 caracteres.');
       return null;
     }
 
     try {
       const report = await api.reportConversation(token, conversationId, { description: cleanedDescription });
-      setFeedback('Signalement envoye a l admin.');
+      setFeedback('Signalement transmis a notre equipe.');
       return report;
     } catch (requestError) {
       reportUiError('bootstrap failed', requestError);
@@ -974,7 +974,7 @@ export default function App() {
 
   async function handleContactFreelancer(userId, name) {
     if (Number(userId) === Number(currentUser?.id)) {
-      setError('Vous ne pouvez pas vous envoyer un message � vous-m�me.');
+      setError('Vous ne pouvez pas vous envoyer un message a vous-meme.');
       return;
     }
     const created = await api.createConversation(token, {

@@ -47,8 +47,8 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
       title="Mon compte"
       description={
         isFreelanceAccount
-          ? 'Compte freelance : identité, localisation et vitrine professionnelle (un seul type de compte par adresse email).'
-          : 'Compte client : vos informations personnelles et de localisation pour publier des missions et echanger avec les freelances.'
+          ? 'Profil freelance : identite, localisation et vitrine professionnelle.'
+          : 'Profil client : vos informations et votre localisation pour publier des missions et echanger avec les freelances.'
       }
     >
       <div className="grid gap-4">

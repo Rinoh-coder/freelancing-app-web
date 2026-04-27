@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { PrimaryButton } from '../../components/ui/PrimaryButton.jsx';
+import { SecondaryButton } from '../../components/ui/SecondaryButton.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { IconButton } from '../../components/ui/IconButton.jsx';
+import { TextArea } from '../../components/ui/TextArea.jsx';
 import { CheckDoubleIcon, CheckIcon, CloseIcon, DotsIcon, DownloadIcon, EyeIcon, EyeOffIcon, FileIcon, FlagIcon, LockIcon, MicIcon, PaperclipIcon, PencilIcon, SearchIcon, SendIcon, SmileIcon, StopIcon, TrashIcon, UnlockIcon, UserIcon } from '../../components/ui/icons.jsx';
 import { resolvePhotoUrl } from '../../utils/url.js';
 
@@ -63,49 +65,48 @@ function ReportDialog({ open, conversationTitle, description, setDescription, on
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="report-dialog-title">
       <button type="button" className="absolute inset-0 bg-slate-950/45 backdrop-blur-[2px]" aria-label="Fermer le signalement" onClick={onCancel} />
-      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.24)]">
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-[radial-gradient(circle_at_top,#fee2e2,transparent_58%),linear-gradient(180deg,#fff7f7_0%,#ffffff_100%)] px-5 py-5 sm:px-6">
+      <div className="ui-surface relative z-10 w-full max-w-lg overflow-hidden shadow-[0_28px_90px_rgba(15,23,42,0.28)]">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200/70 bg-white/60 px-5 py-5 backdrop-blur sm:px-6">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
               <FlagIcon className="h-5 w-5" />
             </div>
             <div>
-              <h2 id="report-dialog-title" className="text-lg font-bold text-slate-900">Signaler la discussion</h2>
-              <p className="mt-1 text-sm leading-6 text-slate-600">Explique brièvement pourquoi cette discussion doit être examinée par l&apos;admin.</p>
+              <h2 id="report-dialog-title" className="text-lg font-semibold text-slate-950">Signaler la discussion</h2>
+              <p className="mt-1 text-sm leading-6 text-slate-700">Explique brievement ce qui se passe pour nous aider a intervenir.</p>
               {conversationTitle ? <p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{conversationTitle}</p> : null}
             </div>
           </div>
-          <button type="button" onClick={onCancel} aria-label="Fermer" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-white">
+          <IconButton type="button" onClick={onCancel} aria-label="Fermer" title="Fermer">
             <CloseIcon className="h-4.5 w-4.5" />
-          </button>
+          </IconButton>
         </div>
 
         <div className="space-y-4 px-5 py-5 sm:px-6">
           <div className="grid gap-2">
             <label className="text-sm font-medium text-slate-700">Raison du signalement</label>
-            <textarea
+            <TextArea
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               rows="5"
-              placeholder="Décrivez le problème, le spam, le harcèlement ou tout autre motif utile pour l&apos;admin."
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-rose-400 focus:bg-white"
+              placeholder="Decrivez le probleme (spam, comportement inapproprie, etc.)."
             />
           </div>
-          <p className="text-xs leading-5 text-slate-500">Le signalement sera envoyé à l&apos;administrateur avec cette explication. Le texte doit faire au moins 10 caractères.</p>
+          <p className="text-xs leading-5 text-slate-500">Votre signalement sera transmis a notre equipe avec ce message. Minimum 10 caracteres.</p>
         </div>
 
-        <div className="flex flex-col-reverse gap-2 border-t border-slate-200 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
-          <button type="button" onClick={onCancel} className="w-full rounded-full border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:w-auto">
+        <div className="flex flex-col-reverse gap-2 border-t border-slate-200/70 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+          <SecondaryButton type="button" className="w-full sm:w-auto" onClick={onCancel}>
             Annuler
-          </button>
-          <button
+          </SecondaryButton>
+          <PrimaryButton
             type="button"
             onClick={onConfirm}
             disabled={submitting || String(description || '').trim().length < 10}
-            className="w-full rounded-full bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            className="w-full !bg-rose-600 hover:!bg-rose-700 sm:w-auto"
           >
-            {submitting ? 'Envoi...' : 'Envoyer le signalement'}
-          </button>
+            {submitting ? 'Envoi...' : 'Envoyer'}
+          </PrimaryButton>
         </div>
       </div>
     </div>

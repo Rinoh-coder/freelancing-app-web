@@ -8,17 +8,25 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
 
   return (
     <div className="grid gap-6">
-      <div className="rounded-[28px] border border-slate-200 bg-slate-50 p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Accès</p>
-        <h1 className="font-display mt-2 text-3xl font-semibold text-slate-900 sm:text-[2.4rem]">{isLogin ? 'Connexion' : 'Inscription'}</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
+      <div className="space-y-2">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-600">Bridge</p>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-950 sm:text-[2.4rem]">
+          {isLogin ? 'Connexion' : 'Inscription'}
+        </h1>
+        <p className="text-sm leading-6 text-slate-700">
           {isLogin
             ? 'Connectez-vous avec votre adresse email et votre mot de passe.'
-            : 'Creez votre compte en quelques secondes. Vous pourrez ensuite completer votre profil.'}
+            : 'Creez votre compte, puis completez votre profil a votre rythme.'}
         </p>
       </div>
 
-      <form className="grid gap-4 rounded-[28px] border border-slate-200 bg-white p-5 shadow-[0_16px_40px_rgba(15,23,42,0.05)]" onSubmit={(event) => { event.preventDefault(); submitAuth(isLogin ? api.login : api.register, form); }}>
+      <form
+        className="grid gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submitAuth(isLogin ? api.login : api.register, form);
+        }}
+      >
         {!isLogin ? (
           <div className="grid gap-2">
             <label className="text-sm font-medium text-slate-700">Nom complet</label>
@@ -33,17 +41,17 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
           <label className="text-sm font-medium text-slate-700">Mot de passe</label>
           <PasswordField value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} placeholder="Votre mot de passe" />
         </div>
-        <PrimaryButton type="submit">{isLogin ? 'Se connecter' : 'Creer un compte'}</PrimaryButton>
+        <PrimaryButton type="submit" className="w-full">{isLogin ? 'Se connecter' : 'Creer un compte'}</PrimaryButton>
       </form>
 
       <div className="flex flex-wrap gap-3">
-        <SecondaryButton type="button" onClick={() => setPublicView('landing')}>Retour a la landing</SecondaryButton>
+        <SecondaryButton type="button" onClick={() => setPublicView('landing')}>Retour</SecondaryButton>
         <SecondaryButton type="button" onClick={() => setPublicView(isLogin ? 'register' : 'login')}>
-          {isLogin ? 'Aller a l inscription' : 'Aller a la connexion'}
+          {isLogin ? 'Creer un compte' : 'J ai deja un compte'}
         </SecondaryButton>
       </div>
 
-      {error ? <p className="text-sm font-medium text-slate-600">{error}</p> : null}
+      {error ? <p className="text-sm font-medium text-slate-700">{error}</p> : null}
     </div>
   );
 }

@@ -40,35 +40,33 @@ function ProfileActions({ freelancer, currentUserId, isFollowed, handleContactFr
   return (
     <div className="mt-5 flex flex-wrap items-center gap-2">
       {isSelf || workspaceKind === 'admin' ? null : (
-        <button
+        <IconButton
           type="button"
           title="Message"
           aria-label="Message"
           onClick={() => handleContactFreelancer(freelancer.id, freelancer.prenom || freelancer.nom)}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white transition hover:bg-blue-700"
         >
           <MessageIcon className="h-5 w-5" />
-        </button>
+        </IconButton>
       )}
-      <button
+      <IconButton
         type="button"
         title="Voir profil"
         aria-label="Voir profil"
         onClick={() => handleViewFreelancerProfile(freelancer.id)}
-        className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-slate-200"
       >
         <UserIcon className="h-5 w-5" />
-      </button>
+      </IconButton>
       {isSelf || workspaceKind === 'admin' ? null : (
-        <button
+        <IconButton
           type="button"
           title={isFollowed ? 'Ne plus suivre' : 'Suivre'}
           aria-label={isFollowed ? 'Ne plus suivre' : 'Suivre'}
           onClick={() => handleToggleFollow(freelancer)}
-          className={isFollowed ? 'flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition hover:bg-emerald-200' : 'flex h-11 w-11 items-center justify-center rounded-full bg-rose-100 text-rose-700 transition hover:bg-rose-200'}
+          className={isFollowed ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 hover:bg-emerald-100' : 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/70 hover:bg-rose-100'}
         >
           <BookmarkIcon className="h-5 w-5" />
-        </button>
+        </IconButton>
       )}
     </div>
   );
@@ -125,51 +123,55 @@ function FreelancerCard({ freelancer, currentUserId, handleContactFreelancer, ha
   const rateValue = getFreelanceRateValue(freelancer.freelanceProfile || freelancer, freelancer.tarif_type || freelancer.freelanceProfile?.tarif_type);
 
   return (
-    <Panel className="overflow-hidden border-blue-200/80 bg-white p-0 shadow-[0_16px_40px_rgba(37,99,235,0.06)]">
-      <div className="h-1.5 bg-gradient-to-r from-blue-500 via-violet-500 to-cyan-400" />
-      <div className="p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-start gap-3">
-          <AvatarBadge name={fullName} photoUrl={freelancer.photo_profil_url} tone="blue" />
-          <div className="min-w-0 flex-1">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/80 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-blue-700">
-            <SparkIcon className="h-3.5 w-3.5" />
-            Freelance
+    <Panel className="overflow-hidden p-0">
+      <div className="border-b border-slate-200/70 bg-white/60 px-5 py-4 backdrop-blur">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            <AvatarBadge name={fullName} photoUrl={freelancer.photo_profil_url} tone="blue" />
+            <div className="min-w-0 flex-1">
+              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-700 backdrop-blur">
+                <SparkIcon className="h-3.5 w-3.5" />
+                Freelance
+              </div>
+              <h3 className="mt-1 break-words text-lg font-semibold text-slate-950">{fullName || 'Freelance'}</h3>
+              <p className="mt-1 text-sm text-slate-600">{freelancer.titre_professionnel}</p>
+            </div>
           </div>
-          <h3 className="mt-1 break-words text-lg font-semibold text-slate-900">{fullName || 'Freelance'}</h3>
-          <p className="mt-1 text-sm text-slate-500">{freelancer.titre_professionnel}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <StatChip icon={<StarIcon className="h-3.5 w-3.5 text-blue-600" />} label="Note" value={`${freelancer.note_moyenne || 0}/5`} tone="blue" />
+            <EngagementChip score={freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0} />
           </div>
         </div>
-        <StatChip icon={<StarIcon className="h-3.5 w-3.5 text-blue-500" />} label="Note" value={`${freelancer.note_moyenne || 0}/5`} tone="blue" />
-        <EngagementChip score={freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0} />
       </div>
-      <p className="mt-4 text-sm leading-6 text-slate-600">{freelancer.description}</p>
-      <div className="mt-4 grid gap-2 text-sm text-slate-700">
-        <p className="inline-flex items-center gap-2">
-          <SparkIcon className="h-4 w-4 text-blue-600" />
-          <span className="font-semibold text-slate-900">Domaines :</span> {domainsPreview || 'Non renseigné'}
-        </p>
-        <p className="inline-flex items-center gap-2">
-          <CheckIcon className="h-4 w-4 text-emerald-600" />
-          <span className="font-semibold text-slate-900">Compétences :</span> {skillsPreview || 'Non renseigné'}
-        </p>
-        <p className="inline-flex items-center gap-2">
-          <CoinIcon className="h-4 w-4 text-amber-600" />
-          <span className="font-semibold text-slate-900">Tarif min :</span> {rateValue > 0 ? `${rateValue} Ar / ${ratePeriodLabel}` : 'Non renseigné'}
-        </p>
-      </div>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Ville" value={freelancer.location.ville || 'Privée'} tone="blue" />
-      </div>
-      <ProfileActions
-        freelancer={freelancer}
-        currentUserId={currentUserId}
-        isFollowed={isFollowed}
-        handleContactFreelancer={handleContactFreelancer}
-        handleViewFreelancerProfile={handleViewFreelancerProfile}
-        handleToggleFollow={handleToggleFollow}
-        workspaceKind={workspaceKind}
-      />
+
+      <div className="p-5">
+        <p className="text-sm leading-6 text-slate-700">{freelancer.description}</p>
+        <div className="mt-4 grid gap-2 text-sm text-slate-700">
+          <p className="inline-flex items-center gap-2">
+            <SparkIcon className="h-4 w-4 text-blue-600" />
+            <span className="font-semibold text-slate-900">Domaines :</span> {domainsPreview || 'Non renseigné'}
+          </p>
+          <p className="inline-flex items-center gap-2">
+            <CheckIcon className="h-4 w-4 text-emerald-600" />
+            <span className="font-semibold text-slate-900">Compétences :</span> {skillsPreview || 'Non renseigné'}
+          </p>
+          <p className="inline-flex items-center gap-2">
+            <CoinIcon className="h-4 w-4 text-amber-600" />
+            <span className="font-semibold text-slate-900">Tarif min :</span> {rateValue > 0 ? `${rateValue} Ar / ${ratePeriodLabel}` : 'Non renseigné'}
+          </p>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Ville" value={freelancer.location.ville || 'Privée'} tone="blue" />
+        </div>
+        <ProfileActions
+          freelancer={freelancer}
+          currentUserId={currentUserId}
+          isFollowed={isFollowed}
+          handleContactFreelancer={handleContactFreelancer}
+          handleViewFreelancerProfile={handleViewFreelancerProfile}
+          handleToggleFollow={handleToggleFollow}
+          workspaceKind={workspaceKind}
+        />
       </div>
     </Panel>
   );
@@ -179,49 +181,45 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
   const displayName = client.clientProfile?.nom_affichage || `${client.prenom || ''} ${client.nom || ''}`.trim();
 
   return (
-    <Panel className="overflow-hidden border-violet-200/80 bg-white p-0 shadow-[0_16px_40px_rgba(124,58,237,0.06)]">
-      <div className="h-1.5 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-rose-400" />
-      <div className="p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-start gap-3">
-          <AvatarBadge name={displayName} photoUrl={client.photo_profil_url} tone="violet" />
-          <div className="min-w-0 flex-1">
-          <div className="inline-flex items-center gap-2 rounded-full border border-violet-200/80 bg-violet-50/80 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-violet-700">
-            <UserIcon className="h-3.5 w-3.5" />
-            Client
-          </div>
-          <h3 className="mt-1 break-words text-lg font-semibold text-slate-900">{displayName || 'Profil client'}</h3>
-          <p className="mt-1 text-sm text-slate-500">{client.clientProfile?.entreprise || 'Client Bridge'}</p>
+    <Panel className="overflow-hidden p-0">
+      <div className="border-b border-slate-200/70 bg-white/60 px-5 py-4 backdrop-blur">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            <AvatarBadge name={displayName} photoUrl={client.photo_profil_url} tone="violet" />
+            <div className="min-w-0 flex-1">
+              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-700 backdrop-blur">
+                <UserIcon className="h-3.5 w-3.5" />
+                Client
+              </div>
+              <h3 className="mt-1 break-words text-lg font-semibold text-slate-950">{displayName || 'Profil client'}</h3>
+              <p className="mt-1 text-sm text-slate-600">{client.clientProfile?.entreprise || 'Client'}</p>
+            </div>
           </div>
         </div>
-      </div>
-      <p className="mt-4 text-sm leading-6 text-slate-600">{client.bio || 'Ce client est disponible pour presenter ses besoins et publier de nouvelles missions.'}</p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Ville" value={client.location?.ville || 'Privée'} tone="violet" />
       </div>
 
-      {workspaceKind === 'admin' ? null : (
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            title="Message"
-            aria-label="Message"
-            onClick={() => handleContactClient(client.id, displayName)}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white transition hover:bg-blue-700"
-          >
-            <MessageIcon className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            title={isFollowed ? 'Ne plus suivre' : 'Suivre'}
-            aria-label={isFollowed ? 'Ne plus suivre' : 'Suivre'}
-            onClick={() => handleToggleFollowClient(client)}
-            className={isFollowed ? 'flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition hover:bg-emerald-200' : 'flex h-11 w-11 items-center justify-center rounded-full bg-rose-100 text-rose-700 transition hover:bg-rose-200'}
-          >
-            <BookmarkIcon className="h-5 w-5" />
-          </button>
+      <div className="p-5">
+        <p className="text-sm leading-6 text-slate-700">{client.bio || 'Ce client est disponible pour presenter ses besoins et publier de nouvelles missions.'}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Ville" value={client.location?.ville || 'Privée'} tone="violet" />
         </div>
-      )}
+
+        {workspaceKind === 'admin' ? null : (
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <IconButton type="button" title="Message" aria-label="Message" tone="primary" onClick={() => handleContactClient(client.id, displayName)}>
+              <MessageIcon className="h-5 w-5" />
+            </IconButton>
+            <IconButton
+              type="button"
+              title={isFollowed ? 'Ne plus suivre' : 'Suivre'}
+              aria-label={isFollowed ? 'Ne plus suivre' : 'Suivre'}
+              onClick={() => handleToggleFollowClient(client)}
+              className={isFollowed ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 hover:bg-emerald-100' : 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/70 hover:bg-rose-100'}
+            >
+              <BookmarkIcon className="h-5 w-5" />
+            </IconButton>
+          </div>
+        )}
       </div>
     </Panel>
   );
@@ -230,17 +228,21 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
 function NewsArticleCard({ article }) {
   const published = article.published_at ? formatDateTime(article.published_at) : '';
   return (
-    <Panel className="overflow-hidden bg-white p-0 shadow-[0_14px_34px_rgba(245,158,11,0.08)] ring-1 ring-amber-100/70">
-      <div className="h-1.5 bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400" />
-      <div className="p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">Actualité</p>
-          <h3 className="mt-1 break-words text-lg font-semibold text-slate-900">{article.titre}</h3>
+    <Panel className="overflow-hidden p-0">
+      <div className="border-b border-slate-200/70 bg-white/60 px-5 py-4 backdrop-blur">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-700 backdrop-blur">
+              <ScrollIcon className="h-3.5 w-3.5" />
+              Actualite
+            </div>
+            <h3 className="mt-2 break-words text-lg font-semibold text-slate-950">{article.titre}</h3>
+          </div>
+          {published ? <span className="shrink-0 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-xs font-medium text-slate-600 backdrop-blur">{published}</span> : null}
         </div>
-        {published ? <span className="shrink-0 rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600">{published}</span> : null}
       </div>
-      <p className="mt-3 line-clamp-6 whitespace-pre-wrap text-sm leading-6 text-slate-600">{article.contenu}</p>
+      <div className="p-5">
+        <p className="line-clamp-6 whitespace-pre-wrap text-sm leading-6 text-slate-700">{article.contenu}</p>
       </div>
     </Panel>
   );
@@ -252,20 +254,22 @@ function PortfolioNewsCard({ item, owner, handleViewPortfolio, handleTogglePortf
   const liked = Boolean(item.liked_by_me);
 
   return (
-    <Panel className="overflow-hidden border-slate-200 bg-white p-0 shadow-[0_16px_40px_rgba(14,165,233,0.05)]">
-      <div className="h-1.5 bg-gradient-to-r from-rose-400 via-fuchsia-500 to-violet-500" />
-      <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
+    <Panel className="overflow-hidden p-0">
+      <div className="flex items-start justify-between gap-3 border-b border-slate-200/70 bg-white/60 px-4 py-4 backdrop-blur sm:px-5">
         <div className="min-w-0">
-          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-rose-600">Portfolio</p>
-          <h3 className="mt-1 break-words text-lg font-semibold text-slate-900">{item.titre || 'Projet sans titre'}</h3>
-          <p className="mt-1 text-sm text-slate-500">{fullName || 'Freelance'}</p>
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-700 backdrop-blur">
+            <EyeIcon className="h-3.5 w-3.5" />
+            Portfolio
+          </div>
+          <h3 className="mt-2 break-words text-lg font-semibold text-slate-950">{item.titre || 'Projet sans titre'}</h3>
+          <p className="mt-1 text-sm text-slate-600">{fullName || 'Freelance'}</p>
         </div>
         <button
           type="button"
           title="Voir profil"
           aria-label="Voir profil"
           onClick={() => handleViewFreelancerProfile?.(owner.id)}
-          className="rounded-2xl transition hover:opacity-90"
+          className="rounded-xl transition hover:opacity-90"
         >
           <AvatarBadge name={fullName} photoUrl={owner.photo_profil_url} />
         </button>
@@ -321,20 +325,19 @@ function PortfolioNewsCard({ item, owner, handleViewPortfolio, handleTogglePortf
 
 function MissionCard({ mission, setView, currentUser, workspaceKind, handleApplyToMission, handleOpenMission }) {
   return (
-    <Panel className="relative overflow-hidden border-slate-200 bg-white shadow-[0_18px_42px_rgba(124,58,237,0.08)]">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,rgba(37,99,235,0.08),transparent_30%),radial-gradient(circle_at_100%_0%,rgba(236,72,153,0.08),transparent_28%)]" />
-      <div className="relative border-b border-slate-200/70 bg-[linear-gradient(135deg,rgba(255,255,255,0.98),rgba(239,246,255,0.95))] px-5 py-5 text-slate-900">
+    <Panel className="overflow-hidden p-0">
+      <div className="border-b border-slate-200/70 bg-white/60 px-5 py-4 backdrop-blur">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/80 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-blue-700">
-              <ScrollIcon className="h-3.5 w-3.5 text-blue-600" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-700 backdrop-blur">
+              <ScrollIcon className="h-3.5 w-3.5 text-slate-600" />
               Mission
             </div>
-            <h3 className="mt-2 break-words text-lg font-semibold tracking-tight">{mission.titre}</h3>
+            <h3 className="mt-2 break-words text-lg font-semibold tracking-tight text-slate-950">{mission.titre}</h3>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm">
-              <SwordIcon className="h-3.5 w-3.5 text-rose-200" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-xs font-semibold text-slate-700 backdrop-blur">
+              <SwordIcon className="h-3.5 w-3.5 text-slate-600" />
               {mission.statut}
             </span>
             {workspaceKind === 'freelance' &&
@@ -368,7 +371,7 @@ function MissionCard({ mission, setView, currentUser, workspaceKind, handleApply
         </div>
       </div>
 
-      <div className="relative p-5">
+      <div className="p-5">
         <p className="text-sm leading-6 text-slate-700">{mission.description}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <StatChip icon={<BriefcaseIcon className="h-3.5 w-3.5" />} label="Domaine" value={mission.domaine || 'N/A'} tone="blue" />
