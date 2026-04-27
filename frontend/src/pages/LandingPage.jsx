@@ -3,39 +3,67 @@ import { SecondaryButton } from '../components/ui/SecondaryButton.jsx';
 
 export function LandingPage({ setPublicView }) {
   const highlights = [
-    ['Annuaire local', 'Rechercher des freelances par domaine, note, ville et pays.'],
-    ['Missions fluides', 'Publier une mission comme un post clair, puis gerer les echanges et la suite.'],
-    ['Messagerie unifiee', 'Discussions privees, groupes de mission et conversations liees aux projets.'],
+    ['Annuaire local', 'Freelances par domaine, note, ville et pays.'],
+    ['Missions fluides', 'Publier, echanger, valider, suivre.'],
+    ['Messagerie unifiee', 'Prive, mission, projet: tout au meme endroit.'],
   ];
 
   return (
-    <main className="min-h-screen px-4 py-8 lg:px-10 lg:py-10">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8">
-        <section className="grid gap-6 lg:items-center">
-          <div className="space-y-6">
+    <main className="h-[100svh] overflow-hidden px-4 py-4 sm:px-8 sm:py-6 lg:px-10 lg:py-8">
+      <div className="mx-auto flex h-full max-w-6xl flex-col gap-4 sm:gap-6">
+        <header className="bridge-appear flex items-center justify-between gap-4">
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Bridge</p>
-            <h1 className="font-display max-w-4xl text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
-              Une plateforme locale, claire et élégante pour travailler ensemble.
-            </h1>
-            <p className="max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
-              Bridge connecte clients et freelances dans un environnement sobre, professionnel et vivant. Chaque compte garde son cadre, ses outils et ses relations sans surcharge visuelle.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <PrimaryButton type="button" onClick={() => setPublicView('login')}>Connexion</PrimaryButton>
-              <SecondaryButton type="button" onClick={() => setPublicView('register')}>Inscription</SecondaryButton>
-              <SecondaryButton type="button" onClick={() => setPublicView('admin-login')}>Accès admin</SecondaryButton>
-            </div>
+            <p className="truncate text-xs text-slate-500">Clients et freelances, sans surcharge.</p>
           </div>
-        </section>
-        <section className="grid gap-4 lg:grid-cols-3">
-          {highlights.map(([title, text], index) => (
-            <div key={title} className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(15,23,42,0.05)]">
-              <div className="mb-3 h-1.5 w-12 rounded-full bg-gradient-to-r from-slate-900 via-slate-700 to-slate-400" />
-              <h2 className="font-display text-lg font-semibold text-slate-900">{title}</h2>
-              <p className="mt-3 text-sm leading-6 text-slate-600">{text}</p>
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            <SecondaryButton type="button" className="px-3 py-2 text-sm" onClick={() => setPublicView('register')}>
+              Inscription
+            </SecondaryButton>
+            <PrimaryButton type="button" className="px-3 py-2 text-sm" onClick={() => setPublicView('login')}>
+              Connexion
+            </PrimaryButton>
+          </div>
+        </header>
+
+        <div className="grid min-h-0 flex-1 gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+          <section className="min-h-0">
+            <div className="space-y-4 sm:space-y-5">
+              <h1 className="bridge-appear bridge-delay-1 font-display max-w-xl text-[clamp(2rem,5vw,3.4rem)] font-semibold leading-[1.05] tracking-tight text-slate-900">
+                Une plateforme claire et elegante pour travailler ensemble.
+              </h1>
+              <p className="bridge-appear bridge-delay-2 max-w-xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
+                Trouve le bon profil, lance une mission, puis garde l&apos;historique et les decisions au meme endroit.
+              </p>
+
+              <div className="bridge-appear bridge-delay-3 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                <span className="hidden sm:inline">Etat: beta</span>
+              </div>
             </div>
-          ))}
-        </section>
+          </section>
+
+          <aside className="min-h-0">
+            <div className="bridge-appear bridge-delay-2 bridge-float bridge-sheen rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-[0_12px_30px_rgba(15,23,42,0.04)] backdrop-blur transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_44px_rgba(15,23,42,0.06)] sm:p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Essentiel</p>
+              <div className="mt-3 grid gap-3">
+                {highlights.map(([title, text]) => (
+                  <div key={title} className="flex items-start gap-3">
+                    <span className="bridge-dot mt-1.5 inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-gradient-to-r from-blue-600 via-violet-600 to-fuchsia-500" />
+                    <div className="min-w-0">
+                      <h2 className="font-display text-sm font-semibold text-slate-900 sm:text-base">{title}</h2>
+                      <p className="mt-0.5 text-sm leading-5 text-slate-600">{text}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <footer className="bridge-appear bridge-delay-3 flex items-center justify-between gap-3 text-xs text-slate-500">
+          <span className="truncate">© {new Date().getFullYear()} Bridge</span>
+          <span className="hidden sm:inline">Plateforme locale, simple, pro.</span>
+        </footer>
       </div>
     </main>
   );

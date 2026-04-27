@@ -1,5 +1,4 @@
 ﻿import { TextInput } from '../../components/ui/TextInput.jsx';
-import { SelectInput } from '../../components/ui/SelectInput.jsx';
 import { PasswordField } from '../../components/ui/PasswordField.jsx';
 import { PrimaryButton } from '../../components/ui/PrimaryButton.jsx';
 import { SecondaryButton } from '../../components/ui/SecondaryButton.jsx';
@@ -14,32 +13,12 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
         <h1 className="font-display mt-2 text-3xl font-semibold text-slate-900 sm:text-[2.4rem]">{isLogin ? 'Connexion' : 'Inscription'}</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">
           {isLogin
-            ? 'Chaque adresse email correspond a un seul type de compte. Choisissez bien Client ou Freelance avant de vous connecter.'
-            : 'Un compte ne peut pas etre a la fois client et freelance : choisissez le profil qui correspond a votre usage principal.'}
+            ? 'Connectez-vous avec votre adresse email et votre mot de passe.'
+            : 'Creez votre compte en quelques secondes. Vous pourrez ensuite completer votre profil.'}
         </p>
       </div>
 
       <form className="grid gap-4 rounded-[28px] border border-slate-200 bg-white p-5 shadow-[0_16px_40px_rgba(15,23,42,0.05)]" onSubmit={(event) => { event.preventDefault(); submitAuth(isLogin ? api.login : api.register, form); }}>
-        <div className="grid gap-2">
-          <label className="text-sm font-medium text-slate-700" htmlFor="account-type">Type de compte</label>
-          <SelectInput
-            id="account-type"
-            value={form.accountType}
-            onChange={(event) => setForm({ ...form, accountType: event.target.value })}
-          >
-            {isLogin ? (
-              <>
-                <option value="client">Client</option>
-                <option value="freelance">Freelance</option>
-              </>
-            ) : (
-              <>
-                <option value="client">Client (publier des missions)</option>
-                <option value="freelance">Freelance (vitrine et candidatures)</option>
-              </>
-            )}
-          </SelectInput>
-        </div>
         {!isLogin ? (
           <div className="grid gap-2">
             <label className="text-sm font-medium text-slate-700">Nom complet</label>
@@ -62,15 +41,9 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
         <SecondaryButton type="button" onClick={() => setPublicView(isLogin ? 'register' : 'login')}>
           {isLogin ? 'Aller a l inscription' : 'Aller a la connexion'}
         </SecondaryButton>
-        {isLogin ? (
-          <SecondaryButton type="button" onClick={() => setPublicView('admin-login')}>
-            Acces administrateur
-          </SecondaryButton>
-        ) : null}
       </div>
 
       {error ? <p className="text-sm font-medium text-slate-600">{error}</p> : null}
     </div>
   );
 }
-

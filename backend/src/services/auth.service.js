@@ -101,34 +101,13 @@ function parseExpiresToSeconds(value) {
   return 900;
 }
 
-function assertLoginMatchesAccountType(user, accountType) {
-  const roles = user.roles || [];
-  if (roles.length !== 1) {
-    throw unauthorized(
-      'Ce compte associe plusieurs profils, ce qui n est plus pris en charge. Contactez un administrateur.'
-    );
-  }
-  const role = roles[0];
-  if (accountType === 'admin') {
-    if (role !== 'admin') throw unauthorized('Acces administrateur refuse pour ce compte.');
-    return;
-  }
-  if (accountType === 'client' && role !== 'client') {
-    throw unauthorized('Ce compte n est pas un compte client. Choisissez la connexion freelance.');
-  }
-  if (accountType === 'freelance' && role !== 'freelance') {
-    throw unauthorized('Ce compte n est pas un compte freelance. Choisissez la connexion client.');
-  }
-}
-
 export const authService = {
   refreshMaxAgeMs() {
     return parseExpiresToSeconds(env.refreshExpiresIn) * 1000;
   },
 
   async register(payload) {
-    const accountType = payload.accountType;
-    if (!['client', 'freelance'].includes(accountType)) throw badRequest('Type d inscription invalide');
+    const accountType = ['client', 'freelance'].includes(payload.accountType) ? payload.accountType : 'client';
 
     const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [payload.email]);
     if (existing.length > 0) throw badRequest('Cet email est deja utilise');
@@ -195,7 +174,6 @@ export const authService = {
     }
 
     const user = await getUserById(rows[0].id);
-    assertLoginMatchesAccountType(user, payload.accountType);
     const tokens = await this.issueTokens(user, { ip: payload.ip, userAgent: payload.userAgent });
     return { ...tokens, user };
   },

@@ -3,15 +3,13 @@ import { api } from './api.js';
 import { LandingPage } from '../pages/LandingPage.jsx';
 import { LoginPage } from '../pages/LoginPage.jsx';
 import { RegisterPage } from '../pages/RegisterPage.jsx';
-import { AdminLoginPage } from '../pages/AdminLoginPage.jsx';
 import { AppWorkspace } from '../features/app/AppWorkspace.jsx';
 import { ADMIN_NAV_ITEMS, CLIENT_NAV_ITEMS, FREELANCE_NAV_ITEMS } from '../features/app/workspaceNav.jsx';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog.jsx';
 
 const TOKEN_KEY = 'bridge_token';
-const initialLogin = { email: '', password: '', accountType: 'client' };
-const initialAdminLogin = { email: '', password: '', accountType: 'admin' };
-const initialRegister = { fullName: '', email: '', password: '', accountType: 'client' };
+const initialLogin = { email: '', password: '' };
+const initialRegister = { fullName: '', email: '', password: '' };
 const initialMission = { titre: '', description: '', domaine: '', ville: '', code_postal: '', pays: 'Madagascar', budget: '', date_debut_prevue: '', date_fin_prevue: '', applications_open: true, visible_dans_actualites: true };
 const initialProfile = { fullName: '', telephone: '', bio: '', photoUrl: '' };
 const initialClientProfile = { nom_affichage: '', entreprise: '', visible_dans_actualites: true };
@@ -166,7 +164,6 @@ export default function App() {
   const [token, setToken] = useBridgeToken();
   const [publicView, setPublicView] = useState('landing');
   const [loginForm, setLoginForm] = useState(initialLogin);
-  const [adminLoginForm, setAdminLoginForm] = useState(initialAdminLogin);
   const [registerForm, setRegisterForm] = useState(initialRegister);
   const [session, setSession] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
@@ -873,7 +870,6 @@ export default function App() {
     setCurrentUser(null);
     setSession(null);
     setAdminUsers([]);
-    setAdminLoginForm(initialAdminLogin);
     setAdminFocus(null);
     setFollowedFreelancers([]);
     setFollowedClients([]);
@@ -1313,9 +1309,6 @@ export default function App() {
   }
 
   if (!token) {
-    if (publicView === 'admin-login') {
-      return <AdminLoginPage form={adminLoginForm} setForm={setAdminLoginForm} submitAuth={submitAuth} api={api} error={error} setPublicView={setPublicView} />;
-    }
     if (publicView === 'login') {
       return <LoginPage form={loginForm} setForm={setLoginForm} submitAuth={submitAuth} api={api} error={error} setPublicView={setPublicView} />;
     }

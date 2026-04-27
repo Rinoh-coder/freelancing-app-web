@@ -49,3 +49,115 @@ select {
   background: rgba(37, 99, 235, 0.16);
   color: #0f172a;
 }
+
+@keyframes bridge-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+@keyframes bridge-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes bridge-shine {
+  0% {
+    transform: translate3d(-120%, 0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  40% {
+    transform: translate3d(120%, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(120%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes bridge-pulse-soft {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+}
+
+.bridge-appear {
+  opacity: 0;
+  animation: bridge-fade-up 700ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+.bridge-delay-1 {
+  animation-delay: 80ms;
+}
+
+.bridge-delay-2 {
+  animation-delay: 160ms;
+}
+
+.bridge-delay-3 {
+  animation-delay: 240ms;
+}
+
+.bridge-float {
+  animation: bridge-float 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bridge-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.bridge-sheen::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.35) 45%, transparent 60%);
+  mix-blend-mode: overlay;
+  transform: translate3d(-120%, 0, 0);
+  animation: bridge-shine 6.5s ease-in-out infinite;
+}
+
+.bridge-dot {
+  animation: bridge-pulse-soft 4.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bridge-appear,
+  .bridge-float,
+  .bridge-sheen::after,
+  .bridge-dot {
+    animation: none !important;
+  }
+
+  .bridge-appear {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
