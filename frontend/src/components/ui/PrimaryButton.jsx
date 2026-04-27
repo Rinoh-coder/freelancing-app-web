@@ -1,3 +1,4 @@
+// PrimaryButton.jsx
 export function PrimaryButton({ className = '', ...props }) {
   return (
     <button
