@@ -516,7 +516,7 @@ export const missionService = {
 
     return { items, meta: { page: 1, limit: items.length || 10, total: items.length, totalPages: 1 } };
   },
-
+cc
   getById: (missionId) => missionDto(Number(missionId)),
 
   async create(userId, payload) {
