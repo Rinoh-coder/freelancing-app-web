@@ -321,8 +321,11 @@ function FreelancerCard({ freelancer, currentUserId, handleContactFreelancer, ha
 
 /* ─── ClientCard ────────────────────────────────────────────── */
 
-function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContactClient, workspaceKind, allMissions = [] }) {
+/* ─── ClientCard ────────────────────────────────────────────── */
+
+function ClientCard({ client, currentUserId, isFollowed, handleToggleFollowClient, handleContactClient, workspaceKind, allMissions = [] }) {
   const displayName = client.clientProfile?.nom_affichage || `${client.prenom || ''} ${client.nom || ''}`.trim();
+  const isSelf = Number(client.id) === Number(currentUserId);
   
   // Calculer les missions du client à partir de toutes les missions disponibles
   const clientMissions = allMissions.filter((mission) => Number(mission.owner?.id) === Number(client.id));
@@ -344,6 +347,13 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
               <h3 className="mt-2 break-words text-lg font-bold tracking-tight text-slate-900 transition-colors duration-200 group-hover:text-emerald-700">
                 {displayName || 'Profil client'}
               </h3>
+              {/* Afficher un badge "Vous" si c'est le profil de l'utilisateur courant */}
+              {isSelf && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 mt-1.5">
+                  <UserIcon className="h-2.5 w-2.5" />
+                  Vous
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -379,8 +389,8 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
           </div>
         </div>
 
-        {/* Actions */}
-        {workspaceKind !== 'admin' && (
+        {/* Actions - Masquer le bouton Suivre si c'est l'utilisateur lui-même */}
+        {workspaceKind !== 'admin' && !isSelf && (
           <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
             <IconButton 
               type="button" 
@@ -395,6 +405,13 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
               isFollowed={isFollowed}
               onToggle={() => handleToggleFollowClient(client)}
             />
+          </div>
+        )}
+        
+        {/* Afficher seulement le message pour son propre profil */}
+        {workspaceKind !== 'admin' && isSelf && (
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+            <div className="text-xs text-slate-400 italic">C'est votre profil</div>
           </div>
         )}
       </div>
@@ -684,6 +701,7 @@ export function NewsView({
                 {item.type === 'client' && (
                   <ClientCard
                     client={item.data}
+                    currentUserId={currentUser?.id} 
                     handleContactClient={handleContactClient}
                     handleToggleFollowClient={handleToggleFollowClient}
                     workspaceKind={workspaceKind}

@@ -29,7 +29,7 @@ function AvatarBadge({ name, photoUrl, className = 'h-12 w-12', roundedClass = '
 
   const resolvedUrl = resolvePhotoUrl(photoUrl || '');
   return (
-    <div className={`flex items-center justify-center overflow-hidden border border-blue-200/80 bg-blue-50/80 text-blue-700 ${className} ${roundedClass}`}>
+    <div className={`flex items-center justify-center overflow-hidden ring-2 ring-blue-200/50 transition-all duration-200 hover:ring-4 hover:ring-blue-300/60 ${className} ${roundedClass} bg-gradient-to-br from-blue-50 to-blue-100 text-blue-700`}>
       {resolvedUrl && !avatarError ? (
         <img
           src={resolvedUrl}
@@ -55,16 +55,16 @@ function ProfileActions({
 }) {
   const isSelf = Number(freelancer.id) === Number(currentUserId);
   return (
-    <div className="mt-5 flex flex-wrap items-center gap-2">
-      {isSelf ? null : (
+    <div className="mt-5 flex flex-wrap items-center gap-2 pt-4 border-t border-slate-100">
+      {!isSelf && (
         <button
           type="button"
           title="Message"
           aria-label="Message"
           onClick={() => handleContactFreelancer(freelancer.id, freelancer.prenom || freelancer.nom)}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white transition hover:bg-blue-700"
+          className="group flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-sm transition-all duration-200 hover:scale-110 hover:shadow-md active:scale-95"
         >
-          <MessageIcon className="h-5 w-5" />
+          <MessageIcon className="h-4.5 w-4.5 transition-transform duration-200 group-hover:scale-110" />
         </button>
       )}
       {handleViewPortfolio ? (
@@ -73,9 +73,9 @@ function ProfileActions({
           title="Voir portfolio"
           aria-label="Voir portfolio"
           onClick={() => handleViewPortfolio(freelancer.id)}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-slate-200"
+          className="group flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-all duration-200 hover:scale-110 hover:bg-slate-200 hover:shadow-sm active:scale-95"
         >
-          <ScrollIcon className="h-5 w-5" />
+          <ScrollIcon className="h-4.5 w-4.5 transition-transform duration-200 group-hover:scale-110" />
         </button>
       ) : (
         <button
@@ -83,20 +83,24 @@ function ProfileActions({
           title="Voir profil"
           aria-label="Voir profil"
           onClick={() => handleViewFreelancerProfile(freelancer.id)}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-slate-200"
+          className="group flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-all duration-200 hover:scale-110 hover:bg-slate-200 hover:shadow-sm active:scale-95"
         >
-          <UserIcon className="h-5 w-5" />
+          <UserIcon className="h-4.5 w-4.5 transition-transform duration-200 group-hover:scale-110" />
         </button>
       )}
-      {isSelf ? null : (
+      {!isSelf && (
         <button
           type="button"
           title={isFollowed ? 'Ne plus suivre' : 'Suivre'}
           aria-label={isFollowed ? 'Ne plus suivre' : 'Suivre'}
           onClick={() => handleToggleFollow(freelancer)}
-          className={isFollowed ? 'flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition hover:bg-emerald-200' : 'flex h-11 w-11 items-center justify-center rounded-full bg-rose-100 text-rose-700 transition hover:bg-rose-200'}
+          className={`group flex h-10 w-10 items-center justify-center rounded-full transition-all duration-200 hover:scale-110 hover:shadow-sm active:scale-95 ${
+            isFollowed 
+              ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' 
+              : 'bg-rose-100 text-rose-700 hover:bg-rose-200'
+          }`}
         >
-          <BookmarkIcon className="h-5 w-5" />
+          <BookmarkIcon className="h-4.5 w-4.5 transition-transform duration-200 group-hover:scale-110" />
         </button>
       )}
     </div>
@@ -104,30 +108,36 @@ function ProfileActions({
 }
 
 function EngagementChip({ score = 0 }) {
+  const getScoreColor = (score) => {
+    if (score >= 80) return 'border-emerald-200 bg-emerald-50 text-emerald-700';
+    if (score >= 60) return 'border-amber-200 bg-amber-50 text-amber-700';
+    return 'border-slate-200 bg-slate-50 text-slate-600';
+  };
+  
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/90 px-3 py-1 text-xs font-semibold text-emerald-700" title="Score">
-      <ScaleIcon className="h-3.5 w-3.5" />
-      {score}
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold backdrop-blur-sm transition-all duration-200 hover:scale-105 ${getScoreColor(score)}`} title="Score d'engagement">
+      <ScaleIcon className="h-3 w-3" />
+      {score}%
     </span>
   );
 }
 
 function RatingSelector({ value, onChange }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1.5">
       {[1, 2, 3, 4, 5].map((star) => (
         <button
           key={star}
           type="button"
           onClick={() => onChange(star)}
-          className={star <= value ? 'text-amber-400' : 'text-slate-300'}
+          className={`transition-all duration-200 hover:scale-110 active:scale-95 ${star <= value ? 'text-amber-400' : 'text-slate-200'}`}
           aria-label={`Donner ${star} etoile${star > 1 ? 's' : ''}`}
           title={`${star} etoile${star > 1 ? 's' : ''}`}
         >
           <StarIcon className="h-6 w-6" />
         </button>
       ))}
-      <span className="ml-2 text-sm font-medium text-slate-600">{value ? `${value}/5` : 'Aucune note'}</span>
+      <span className="ml-2 text-sm font-medium text-slate-500">{value ? `${value}/5` : 'Aucune note'}</span>
     </div>
   );
 }
@@ -146,281 +156,220 @@ function getRateInfo(source) {
   };
 }
 
+// Version améliorée de FreelancerSearchCard avec badges
 function FreelancerSearchCard({ freelancer, currentUserId, isFollowed, handleContactFreelancer, handleViewFreelancerProfile, handleToggleFollow }) {
-  const domainsPreview = (freelancer.domaines || []).slice(0, 2).join(', ');
-  const skillsPreview = (freelancer.competences || []).slice(0, 3).join(', ');
   const fullName = formatUserName(freelancer);
   const { rateLabel, rateValue } = getRateInfo(freelancer);
 
   return (
-    <Panel className="overflow-hidden p-0">
-      <div className="border-b border-slate-200/70 bg-white/60 px-5 py-4 backdrop-blur">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-1 items-start gap-3">
-            <AvatarBadge name={fullName} photoUrl={freelancer.photo_profil_url} />
-            <div className="min-w-0 flex-1">
-              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-700 backdrop-blur">
-                <SparkIcon className="h-3.5 w-3.5" />
-                Freelance
+    <div className="animate-fade-in-up group">
+      <Panel className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-12px_rgba(15,23,42,0.12)]">
+        {/* Header */}
+        <div className="border-b border-slate-100/80 bg-gradient-to-br from-blue-50/30 via-white to-white px-5 py-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex min-w-0 flex-1 items-start gap-3.5">
+              <AvatarBadge name={fullName} photoUrl={freelancer.photo_profil_url} />
+              <div className="min-w-0 flex-1">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200/60 bg-blue-50/80 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-blue-700 backdrop-blur-sm">
+                  <SparkIcon className="h-3 w-3" />
+                  Freelance
+                </div>
+                <h4 className="mt-2 break-words text-lg font-bold tracking-tight text-slate-900 transition-colors duration-200 group-hover:text-blue-700">
+                  {fullName || 'Freelance'}
+                </h4>
+                <p className="mt-0.5 text-sm font-medium text-slate-500">{freelancer.titre_professionnel}</p>
               </div>
-              <h4 className="mt-2 break-words text-lg font-semibold text-slate-950">{fullName || 'Freelance'}</h4>
-              <p className="mt-1 text-sm text-slate-600">{freelancer.titre_professionnel}</p>
             </div>
+            <EngagementChip score={freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0} />
           </div>
-          <EngagementChip score={freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0} />
         </div>
-      </div>
 
-      <div className="p-5">
-        <p className="text-sm leading-6 text-slate-700">{freelancer.description}</p>
-        <div className="mt-4 grid gap-2 text-sm text-slate-700">
-          <p className="inline-flex items-center gap-2">
-            <SparkIcon className="h-4 w-4 text-blue-600" />
-            <span className="font-semibold text-slate-900">Domaines :</span> {domainsPreview || 'Non renseigné'}
-          </p>
-          <p className="inline-flex items-center gap-2">
-            <CheckIcon className="h-4 w-4 text-emerald-600" />
-            <span className="font-semibold text-slate-900">Compétences :</span> {skillsPreview || 'Non renseigné'}
-          </p>
-          <p className="inline-flex items-center gap-2">
-            <CoinIcon className="h-4 w-4 text-amber-600" />
-            <span className="font-semibold text-slate-900">Tarif min :</span> {rateValue > 0 ? `${rateValue} Ar / ${rateLabel}` : 'Non renseigné'}
-          </p>
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
-          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-slate-700 backdrop-blur">
-            <LocationIcon className="h-3.5 w-3.5" />
-            {freelancer.location?.pays || 'Madagascar'}
-          </span>
-          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-slate-700 backdrop-blur">
-            <StarIcon className="h-3.5 w-3.5" />
-            {freelancer.note_moyenne || 0}/5
-          </span>
-        </div>
-        <ProfileActions
-          freelancer={freelancer}
-          currentUserId={currentUserId}
-          isFollowed={isFollowed}
-          handleContactFreelancer={handleContactFreelancer}
-          handleViewFreelancerProfile={handleViewFreelancerProfile}
-          handleToggleFollow={handleToggleFollow}
-        />
-      </div>
-    </Panel>
-  );
-}
-
-function SelectedFreelancerPanel({
-  focusedFreelancer,
-  currentUser,
-  focusedFreelancerView,
-  selectedFreelancerReviews,
-  reviewForm,
-  setReviewForm,
-  existingFocusedReview,
-  handleSaveReview,
-  followedFreelancers,
-  handleContactFreelancer,
-  handleToggleFollow,
-  handleViewPortfolio,
-  handleTogglePortfolioLike,
-  portfolioFocusItemId,
-  setFocusedFreelancerView,
-  onClose,
-}) {
-  if (!focusedFreelancer) {
-    return <EmptyState title="Aucun profil selectionne" text="Choisissez un profil pour voir ses détails, son suivi et ses avis." />;
-  }
-
-  if (focusedFreelancerView === 'portfolio') {
-    return (
-      <div className="grid gap-4">
-        <div className="flex items-center justify-between gap-3 rounded-[24px] border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Portfolio selectionne</p>
-            <h4 className="mt-1 break-words text-lg font-semibold text-slate-900">{formatUserName(focusedFreelancer)}</h4>
-          </div>
-          <IconButton type="button" title="Retour au profil" aria-label="Retour au profil" onClick={() => setFocusedFreelancerView?.('profile')}>
-            <CloseIcon className="h-4.5 w-4.5" />
-          </IconButton>
-        </div>
-        <PortfolioView
-          currentUser={currentUser}
-          portfolioOwner={focusedFreelancer}
-          portfolioFocusItemId={portfolioFocusItemId}
-          handleTogglePortfolioLike={handleTogglePortfolioLike}
-        />
-      </div>
-    );
-  }
-
-  const canWriteReview = !Array.isArray(currentUser?.roles) || !currentUser.roles.includes('freelance');
-  const rateInfo = getRateInfo(focusedFreelancer);
-
-  return (
-    <div className="grid gap-5">
-      <div className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Profil selectionne</p>
-            <h4 className="mt-1 break-words text-lg font-semibold text-slate-900">{formatUserName(focusedFreelancer)}</h4>
-          </div>
-          <IconButton type="button" title="Retour" aria-label="Retour" onClick={onClose}>
-            <CloseIcon className="h-4.5 w-4.5" />
-          </IconButton>
-        </div>
-        <div className="mt-4">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex min-w-0 items-start gap-4">
-              <div className="w-40 shrink-0 overflow-hidden rounded-[28px] border border-blue-200/80 bg-slate-100 shadow-sm sm:w-48">
-                <div className="relative aspect-[4/5] w-full overflow-hidden bg-[linear-gradient(160deg,rgba(219,234,254,0.95),rgba(255,255,255,0.95))]">
-                  {resolvePhotoUrl(focusedFreelancer.photo_profil_url || '') ? (
-                    <img
-                      src={resolvePhotoUrl(focusedFreelancer.photo_profil_url || '')}
-                      alt={formatUserName(focusedFreelancer) || 'Photo de profil'}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-blue-700">
-                      <span className="text-3xl font-bold">
-                        {String(formatUserName(focusedFreelancer) || 'ME')
-                          .split(' ')
-                          .filter(Boolean)
-                          .slice(0, 2)
-                          .map((part) => part[0]?.toUpperCase() || '')
-                          .join('')}
-                      </span>
-                    </div>
+        {/* Body */}
+        <div className="px-5 pb-5 pt-4">
+          <p className="text-sm leading-relaxed text-slate-600 line-clamp-3">{freelancer.description}</p>
+          
+          {/* Section informations en badges */}
+          <div className="mt-4 space-y-3">
+            {/* Domaines - en badges */}
+            <div className="flex items-start gap-2.5 text-sm">
+              <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-blue-50">
+                <SparkIcon className="h-3.5 w-3.5 text-blue-600" />
+              </div>
+              <div className="flex flex-col gap-1 flex-1">
+                <span className="font-semibold text-slate-800">Domaines</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(freelancer.domaines || []).map((domaine, index) => (
+                    <span key={index} className="inline-block rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700 border border-blue-100 transition-all duration-200 hover:scale-105 hover:bg-blue-100">
+                      {domaine}
+                    </span>
+                  ))}
+                  {(!freelancer.domaines || freelancer.domaines.length === 0) && (
+                    <span className="text-slate-400 italic">Non renseigné</span>
                   )}
                 </div>
               </div>
-              <div className="min-w-0 flex-1">
-                <h4 className="break-words text-lg font-semibold text-slate-900">{formatUserName(focusedFreelancer)}</h4>
-                <p className="mt-1 text-slate-500">{focusedFreelancer.freelanceProfile?.titre_professionnel || focusedFreelancer.titre_professionnel}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {rateInfo.rateValue > 0 ? (
-                    <span className="inline-flex items-center gap-2 rounded-full border border-amber-200/80 bg-amber-50/80 px-3 py-1 text-xs font-semibold text-amber-700">
-                      <CoinIcon className="h-3.5 w-3.5" />
-                      {rateInfo.rateValue} Ar / {rateInfo.rateLabel}
+            </div>
+
+            {/* Compétences - en badges */}
+            <div className="flex items-start gap-2.5 text-sm">
+              <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-emerald-50">
+                <CheckIcon className="h-3.5 w-3.5 text-emerald-600" />
+              </div>
+              <div className="flex flex-col gap-1 flex-1">
+                <span className="font-semibold text-slate-800">Compétences</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(freelancer.competences || []).map((competence, index) => (
+                    <span key={index} className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 border border-emerald-100 transition-all duration-200 hover:scale-105 hover:bg-emerald-100">
+                      {competence}
                     </span>
-                  ) : null}
-                  <EngagementChip score={focusedFreelancer.freelanceProfile?.engagement_score || focusedFreelancer.engagement_score || 0} />
+                  ))}
+                  {(!freelancer.competences || freelancer.competences.length === 0) && (
+                    <span className="text-slate-400 italic">Non renseigné</span>
+                  )}
                 </div>
               </div>
             </div>
-            <ProfileActions
-              freelancer={focusedFreelancer}
-              isFollowed={followedFreelancers.some((item) => item.id === focusedFreelancer.id)}
-              handleContactFreelancer={handleContactFreelancer}
-              handleViewFreelancerProfile={null}
-              handleViewPortfolio={handleViewPortfolio}
-              handleToggleFollow={handleToggleFollow}
-            />
-          </div>
 
-          <p className="mt-5 text-sm leading-6 text-slate-600">{focusedFreelancer.freelanceProfile?.description || focusedFreelancer.description}</p>
-          <div className="mt-4 grid gap-2 text-sm text-slate-700">
-            <p><span className="font-medium text-slate-900">Pays :</span> {focusedFreelancer.location?.pays || 'Madagascar'}</p>
-            <p><span className="font-medium text-slate-900">Domaines :</span> {(focusedFreelancer.freelanceProfile?.domaines || focusedFreelancer.domaines || []).join(', ')}</p>
-            <p><span className="font-medium text-slate-900">Compétences :</span> {(focusedFreelancer.freelanceProfile?.competences || focusedFreelancer.competences || []).join(', ')}</p>
-            <p><span className="font-medium text-slate-900">Note moyenne :</span> {focusedFreelancer.freelanceProfile?.note_moyenne || focusedFreelancer.note_moyenne || 0} / 5</p>
-          </div>
-        </div>
-      </div>
-
-      {canWriteReview ? (
-        <Panel className="p-5">
-          <h5 className="text-sm font-semibold text-slate-950">Donner ou modifier une note</h5>
-          <form className="mt-4 grid gap-4" onSubmit={handleSaveReview}>
-            <div className="grid gap-2">
-              <label className="text-sm font-medium text-slate-700">Votre note</label>
-              <RatingSelector value={Number(reviewForm.note)} onChange={(value) => setReviewForm({ ...reviewForm, note: value })} />
-            </div>
-            <div className="grid gap-2">
-              <label className="text-sm font-medium text-slate-700">Commentaire</label>
-              <TextArea value={reviewForm.commentaire} onChange={(event) => setReviewForm({ ...reviewForm, commentaire: event.target.value })} placeholder="Ajouter un commentaire utile" rows="3" />
-            </div>
-            <label className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white/70 px-3 py-2.5 text-sm text-slate-700 backdrop-blur">
-              <input
-                type="checkbox"
-                checked={Boolean(reviewForm.is_anonymous)}
-                onChange={(event) => setReviewForm({ ...reviewForm, is_anonymous: event.target.checked })}
-                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-              />
-              Publier cet avis en anonyme
-            </label>
-            <PrimaryButton type="submit" className="w-fit">{existingFocusedReview ? 'Modifier la note' : 'Enregistrer la note'}</PrimaryButton>
-          </form>
-        </Panel>
-      ) : null}
-
-      <Panel className="p-5">
-        <h5 className="text-sm font-semibold text-slate-950">Avis recents</h5>
-        <div className="mt-3 grid gap-3">
-          {selectedFreelancerReviews.length > 0 ? selectedFreelancerReviews.slice(0, 3).map((review) => (
-            <div key={review.id} className="rounded-xl border border-slate-200/70 bg-white/60 p-3 backdrop-blur">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-medium text-slate-900">{review.auteur_display_name || formatUserName({ prenom: review.auteur_prenom, nom: review.auteur_nom }) || 'Anonyme'}</p>
-                <p className="text-sm font-semibold text-amber-500">{review.note}/5</p>
+            {/* Tarif */}
+            <div className="flex items-start gap-2.5 text-sm">
+              <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-amber-50">
+                <CoinIcon className="h-3.5 w-3.5 text-amber-600" />
               </div>
-              {review.is_anonymous ? <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Avis anonyme</p> : null}
-              {review.commentaire ? <p className="mt-2 text-sm text-slate-600">{review.commentaire}</p> : null}
+              <div className="flex flex-col gap-1 flex-1">
+                <span className="font-semibold text-slate-800">Tarif</span>
+                <div>
+                  {rateValue > 0 ? (
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 text-sm font-semibold text-amber-700 border border-amber-100">
+                      {rateValue.toLocaleString()} Ar
+                      <span className="text-xs font-normal text-amber-600">/ {rateLabel}</span>
+                    </span>
+                  ) : (
+                    <span className="text-slate-400 italic">Non renseigné</span>
+                  )}
+                </div>
+              </div>
             </div>
-          )) : <EmptyState title="Aucun avis" text="Aucune note n'a encore été enregistree pour ce profil." />}
+          </div>
+
+          {/* Localisation et note */}
+          <div className="mt-4 flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/70 bg-white/70 px-2.5 py-1 text-xs font-medium text-slate-700 backdrop-blur-sm transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/50">
+              <LocationIcon className="h-3 w-3" />
+              {freelancer.location?.pays || 'Madagascar'}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/70 bg-white/70 px-2.5 py-1 text-xs font-medium text-slate-700 backdrop-blur-sm transition-all duration-200 hover:border-amber-200 hover:bg-amber-50/50">
+              <StarIcon className="h-3 w-3 text-amber-500" />
+              {freelancer.note_moyenne || 0}/5
+            </span>
+          </div>
+
+          <ProfileActions
+            freelancer={freelancer}
+            currentUserId={currentUserId}
+            isFollowed={isFollowed}
+            handleContactFreelancer={handleContactFreelancer}
+            handleViewFreelancerProfile={handleViewFreelancerProfile}
+            handleToggleFollow={handleToggleFollow}
+          />
         </div>
       </Panel>
     </div>
   );
 }
 
+// Version améliorée de MissionCard
 function MissionCard({ mission, workspaceKind, currentUser, handleApplyToMission }) {
-  return (
-    <Panel className="overflow-hidden p-0">
-      <div className="border-b border-slate-200/70 bg-white/60 px-5 py-4 backdrop-blur">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-700 backdrop-blur">
-              <ScrollIcon className="h-3.5 w-3.5 text-slate-600" />
-              Mission
-            </div>
-            <h4 className="mt-2 break-words text-lg font-semibold text-slate-950">{mission.titre}</h4>
-          </div>
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-xs font-semibold text-slate-700 backdrop-blur">
-              <SwordIcon className="h-3.5 w-3.5 text-slate-600" />
-              {mission.statut}
-            </span>
-            {workspaceKind === 'freelance' && mission.statut === 'ouverte' && Number(mission.owner?.id) !== Number(currentUser?.id) && !(mission.participants || []).some((participant) => Number(participant.id) === Number(currentUser?.id)) ? (
-              <IconButton type="button" title="Candidater" aria-label="Candidater" tone="primary" onClick={() => handleApplyToMission?.(mission.id)}>
-                <SendIcon className="h-4.5 w-4.5" />
-              </IconButton>
-            ) : null}
-          </div>
-        </div>
-      </div>
+  const statusColors = {
+    ouverte: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+    en_cours: 'border-blue-200 bg-blue-50 text-blue-700',
+    fermee: 'border-slate-200 bg-slate-50 text-slate-600',
+    terminee: 'border-slate-200 bg-slate-50 text-slate-600',
+  };
+  const statusClass = statusColors[mission.statut] || statusColors.fermee;
 
-      <div className="p-5">
-        <p className="text-sm leading-6 text-slate-700">{mission.description}</p>
-        <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
-          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-slate-700 backdrop-blur">
-            <BriefcaseIcon className="h-3.5 w-3.5" />
-            {mission.domaine || 'Non renseigné'}
-          </span>
-          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-slate-700 backdrop-blur">
-            <LocationIcon className="h-3.5 w-3.5" />
-            {mission.pays || 'Madagascar'}
-          </span>
+  return (
+    <div className="animate-fade-in-up group">
+      <Panel className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-12px_rgba(15,23,42,0.12)]">
+        {/* Header */}
+        <div className="border-b border-slate-100/80 bg-gradient-to-br from-violet-50/30 via-white to-white px-5 py-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-violet-200/60 bg-violet-50/80 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-violet-700 backdrop-blur-sm">
+                <ScrollIcon className="h-3 w-3" />
+                Mission
+              </div>
+              <h4 className="mt-2 break-words text-lg font-bold tracking-tight text-slate-900 transition-colors duration-200 group-hover:text-violet-700">
+                {mission.titre}
+              </h4>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold capitalize backdrop-blur-sm ${statusClass}`}>
+                <SwordIcon className="h-3 w-3" />
+                {mission.statut}
+              </span>
+              {workspaceKind === 'freelance' && mission.statut === 'ouverte' && 
+               Number(mission.owner?.id) !== Number(currentUser?.id) && 
+               !(mission.participants || []).some((participant) => Number(participant.id) === Number(currentUser?.id)) ? (
+                <button
+                  type="button"
+                  title="Candidater"
+                  aria-label="Candidater"
+                  onClick={() => handleApplyToMission?.(mission.id)}
+                  className="group/btn inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-slate-900 to-slate-800 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:scale-105 hover:shadow-md active:scale-95"
+                >
+                  <SendIcon className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
+                  Candidater
+                </button>
+              ) : null}
+            </div>
+          </div>
         </div>
-        <div className="mt-4 grid gap-2 text-sm text-slate-700 md:grid-cols-2">
-          <p><span className="font-semibold text-slate-900">Publication :</span> {formatDate(mission.date_publication, 'Date non definie')}</p>
-          <p><span className="font-semibold text-slate-900">Periode :</span> {formatDateRange(mission.date_debut_prevue, mission.date_fin_prevue)}</p>
-          <p><span className="font-semibold text-slate-900">Date limite :</span> {formatDate(mission.date_fin_prevue, 'A definir')}</p>
+
+        {/* Body */}
+        <div className="px-5 pb-5 pt-4">
+          <p className="text-sm leading-relaxed text-slate-600 line-clamp-3">{mission.description}</p>
+          
+          <div className="mt-4 flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/70 bg-white/70 px-2.5 py-1 text-xs font-medium text-slate-700 backdrop-blur-sm transition-all duration-200 hover:border-violet-200 hover:bg-violet-50/50">
+              <BriefcaseIcon className="h-3 w-3" />
+              {mission.domaine || 'Non renseigné'}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/70 bg-white/70 px-2.5 py-1 text-xs font-medium text-slate-700 backdrop-blur-sm transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/50">
+              <LocationIcon className="h-3 w-3" />
+              {mission.pays || 'Madagascar'}
+            </span>
+          </div>
+          
+          <div className="mt-4 grid gap-2 text-sm text-slate-600 border-t border-slate-100 pt-4 sm:grid-cols-2">
+            <div className="flex items-start gap-2">
+              <div className="mt-0.5 h-1.5 w-1.5 rounded-full bg-violet-500"></div>
+              <div>
+                <span className="font-semibold text-slate-800">Publication :</span>
+                <span className="ml-2">{formatDate(mission.date_publication, 'Date non définie')}</span>
+              </div>
+            </div>
+            <div className="flex items-start gap-2">
+              <div className="mt-0.5 h-1.5 w-1.5 rounded-full bg-violet-500"></div>
+              <div>
+                <span className="font-semibold text-slate-800">Période :</span>
+                <span className="ml-2">{formatDateRange(mission.date_debut_prevue, mission.date_fin_prevue)}</span>
+              </div>
+            </div>
+            <div className="flex items-start gap-2">
+              <div className="mt-0.5 h-1.5 w-1.5 rounded-full bg-amber-500"></div>
+              <div>
+                <span className="font-semibold text-slate-800">Date limite :</span>
+                <span className="ml-2">{formatDate(mission.date_fin_prevue, 'À définir')}</span>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </Panel>
+      </Panel>
+    </div>
   );
 }
 
+// Le reste du composant DirectoryView reste identique mais avec les nouvelles cartes améliorées
 export function DirectoryView({
   freelancers,
   missions,
@@ -455,21 +404,34 @@ export function DirectoryView({
 
   return (
     <PageSection title="Recherche">
-      <Panel className="p-5 shadow-sm">
-        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h3 className="text-base font-semibold text-slate-900">Recherche ciblée</h3>
-            <p className="mt-1 text-sm text-slate-500">Basculez rapidement entre freelances et missions.</p>
+      {/* Panel de sélection du mode de recherche - amélioré */}
+      <div className="mb-6 animate-fade-in-up">
+        <Panel className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-lg shadow-slate-200/30 backdrop-blur-sm transition-all duration-300">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <h3 className="bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-base font-semibold text-transparent">
+                Recherche ciblée
+              </h3>
+              <p className="mt-1 text-sm text-slate-500">
+                Basculez rapidement entre freelances et missions.
+              </p>
+            </div>
+            <div className="w-full md:w-72">
+              <label className="mb-2 block text-sm font-semibold text-slate-700">
+                Type de recherche
+              </label>
+              <SelectInput 
+                value={searchMode} 
+                onChange={(event) => setSearchMode(event.target.value)}
+                className="transition-all duration-200 focus:scale-[1.02] focus:shadow-lg"
+              >
+                <option value="freelancers">🔍 Recherche de freelances</option>
+                <option value="missions">📋 Recherche de missions</option>
+              </SelectInput>
+            </div>
           </div>
-          <div className="w-full md:w-72">
-            <label className="mb-2 block text-sm font-medium text-slate-700">Type de recherche</label>
-            <SelectInput value={searchMode} onChange={(event) => setSearchMode(event.target.value)}>
-              <option value="freelancers">Recherche de freelances</option>
-              <option value="missions">Recherche de missions</option>
-            </SelectInput>
-          </div>
-        </div>
-      </Panel>
+        </Panel>
+      </div>
 
       {searchMode === 'freelancers' ? (
         focusedFreelancer ? (
@@ -493,116 +455,238 @@ export function DirectoryView({
           />
         ) : (
           <>
-            <Panel className="p-5 shadow-sm">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-base font-semibold text-slate-900">Filtres freelances</h3>
-                <IconButton type="submit" form="freelancer-search-form" title="Lancer la recherche" aria-label="Lancer la recherche" tone="primary">
-                  <SearchIcon className="h-4.5 w-4.5" />
-                </IconButton>
-              </div>
-              <form id="freelancer-search-form" className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3" onSubmit={(event) => { event.preventDefault(); refreshFreelancers(); }}>
-                <div className="grid gap-2 md:col-span-2 xl:col-span-3">
-                  <label className="text-sm font-medium text-slate-700">Mot-clé</label>
-                  <TextInput value={search.keyword} onChange={(event) => setSearch({ ...search, keyword: event.target.value })} placeholder="Nom, pays, domaine, description ou compétence" />
+            {/* Filtres freelances */}
+            <div className="animate-fade-in-up" style={{ animationDelay: '50ms' }}>
+              <Panel className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-lg shadow-slate-200/30 backdrop-blur-sm transition-all duration-300">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-base font-semibold text-transparent">
+                    Filtres freelances
+                  </h3>
+                  <IconButton 
+                    type="submit" 
+                    form="freelancer-search-form" 
+                    title="Lancer la recherche" 
+                    aria-label="Lancer la recherche" 
+                    tone="primary"
+                    className="transition-all duration-200 hover:scale-105 hover:shadow-md active:scale-95"
+                  >
+                    <SearchIcon className="h-4.5 w-4.5" />
+                  </IconButton>
                 </div>
-                <div className="grid gap-2">
-                  <label className="text-sm font-medium text-slate-700">Note minimale</label>
-                  <SelectInput value={search.minRating} onChange={(event) => setSearch({ ...search, minRating: event.target.value })}>
-                    <option value="">Toutes</option>
-                    {[0, 1, 2, 3, 4, 5].map((value) => (
-                      <option key={value} value={value}>
-                        {value}/5
-                      </option>
-                    ))}
-                  </SelectInput>
-                </div>
-                <div className="grid gap-2">
-                  <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
-                    <ScaleIcon className="h-4 w-4 text-blue-600" />
-                    Score minimum
-                  </label>
-                  <TextInput type="number" min="0" step="1" value={search.minEngagement} onChange={(event) => setSearch({ ...search, minEngagement: event.target.value })} placeholder="Ex: 10" />
-                </div>
-                <div className="grid gap-2">
-                  <label className="text-sm font-medium text-slate-700">Tarif minimum (Ar)</label>
-                  <TextInput
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={search.minTarif}
-                    disabled={!search.tarifType}
-                    onChange={(event) => setSearch({ ...search, minTarif: event.target.value })}
-                    placeholder={search.tarifType ? 'Ex: 25000' : 'Choisissez un type d’abord'}
-                  />
-                </div>
-                <div className="grid gap-2">
-                  <label className="text-sm font-medium text-slate-700">Type de tarif</label>
-                  <SelectInput value={search.tarifType} onChange={(event) => setSearch({ ...search, tarifType: event.target.value, minTarif: event.target.value ? search.minTarif : '' })}>
-                    <option value="">Choisir un type</option>
-                    <option value="heure">Par heure</option>
-                    <option value="jour">Par jour</option>
-                    <option value="projet">Par projet</option>
-                  </SelectInput>
-                </div>
-              </form>
-            </Panel>
-
-            <Panel className="p-5 shadow-sm">
-              <h3 className="text-base font-semibold text-slate-900">Profils trouves</h3>
-              <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-2">
-                {freelancers.length > 0 ? freelancers.map((freelancer) => {
-                  const isFollowed = followedFreelancers.some((item) => item.id === freelancer.id);
-                  return (
-                    <FreelancerSearchCard
-                      key={freelancer.id}
-                      freelancer={freelancer}
-                      currentUserId={currentUser?.id}
-                      isFollowed={isFollowed}
-                      handleContactFreelancer={handleContactFreelancer}
-                      handleViewFreelancerProfile={handleViewFreelancerProfile}
-                      handleToggleFollow={handleToggleFollow}
+                <form id="freelancer-search-form" className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3" onSubmit={(event) => { event.preventDefault(); refreshFreelancers(); }}>
+                  <div className="grid gap-2 md:col-span-2 xl:col-span-3">
+                    <label className="text-sm font-semibold text-slate-700">Mot-clé</label>
+                    <TextInput 
+                      value={search.keyword} 
+                      onChange={(event) => setSearch({ ...search, keyword: event.target.value })} 
+                      placeholder="Nom, pays, domaine, description ou compétence..."
+                      className="transition-all duration-200 focus:scale-[1.01] focus:shadow-lg"
                     />
-                  );
-                }) : <EmptyState title="Aucun freelance trouvé" text="Aucun profil correspond à vos critères" />}
-              </div>
-            </Panel>
+                  </div>
+                  <div className="grid gap-2">
+                    <label className="text-sm font-semibold text-slate-700">Note minimale</label>
+                    <SelectInput 
+                      value={search.minRating} 
+                      onChange={(event) => setSearch({ ...search, minRating: event.target.value })}
+                      className="transition-all duration-200 focus:scale-[1.01] focus:shadow-lg"
+                    >
+                      <option value="">⭐ Toutes les notes</option>
+                      {[0, 1, 2, 3, 4, 5].map((value) => (
+                        <option key={value} value={value}>
+                          {value}/5
+                        </option>
+                      ))}
+                    </SelectInput>
+                  </div>
+                  <div className="grid gap-2">
+                    <label className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700">
+                      <ScaleIcon className="h-4 w-4 text-blue-600" />
+                      Score d'engagement minimum
+                    </label>
+                    <TextInput 
+                      type="number" 
+                      min="0" 
+                      step="1" 
+                      value={search.minEngagement} 
+                      onChange={(event) => setSearch({ ...search, minEngagement: event.target.value })} 
+                      placeholder="Ex: 70"
+                      className="transition-all duration-200 focus:scale-[1.01] focus:shadow-lg"
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <label className="text-sm font-semibold text-slate-700">Tarif minimum (Ar)</label>
+                    <TextInput
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={search.minTarif}
+                      disabled={!search.tarifType}
+                      onChange={(event) => setSearch({ ...search, minTarif: event.target.value })}
+                      placeholder={search.tarifType ? 'Ex: 25000' : 'Choisissez un type d\'abord'}
+                      className="transition-all duration-200 focus:scale-[1.01] focus:shadow-lg disabled:opacity-50"
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <label className="text-sm font-semibold text-slate-700">Type de tarif</label>
+                    <SelectInput 
+                      value={search.tarifType} 
+                      onChange={(event) => setSearch({ ...search, tarifType: event.target.value, minTarif: event.target.value ? search.minTarif : '' })}
+                      className="transition-all duration-200 focus:scale-[1.01] focus:shadow-lg"
+                    >
+                      <option value="">Choisir un type</option>
+                      <option value="heure">💰 Par heure</option>
+                      <option value="jour">📅 Par jour</option>
+                      <option value="projet">🎯 Par projet</option>
+                    </SelectInput>
+                  </div>
+                </form>
+              </Panel>
+            </div>
+
+            {/* Résultats freelances */}
+            <div className="animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+              <Panel className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-lg shadow-slate-200/30 backdrop-blur-sm transition-all duration-300">
+                <h3 className="bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-base font-semibold text-transparent">
+                  Profils trouvés ({freelancers.length})
+                </h3>
+                <div className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-2">
+                  {freelancers.length > 0 ? freelancers.map((freelancer, index) => {
+                    const isFollowed = followedFreelancers.some((item) => item.id === freelancer.id);
+                    return (
+                      <div
+                        key={freelancer.id}
+                        className="animate-fade-in-up"
+                        style={{ animationDelay: `${Math.min(index * 50, 300)}ms` }}
+                      >
+                        <FreelancerSearchCard
+                          freelancer={freelancer}
+                          currentUserId={currentUser?.id}
+                          isFollowed={isFollowed}
+                          handleContactFreelancer={handleContactFreelancer}
+                          handleViewFreelancerProfile={handleViewFreelancerProfile}
+                          handleToggleFollow={handleToggleFollow}
+                        />
+                      </div>
+                    );
+                  }) : (
+                    <div className="col-span-2 py-12">
+                      <EmptyState 
+                        title="Aucun freelance trouvé" 
+                        text="Aucun profil ne correspond à vos critères de recherche." 
+                      />
+                    </div>
+                  )}
+                </div>
+              </Panel>
+            </div>
           </>
         )
       ) : (
         <>
-          <Panel className="p-5 shadow-sm">
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="text-base font-semibold text-slate-900">Filtres missions</h3>
-              <IconButton type="submit" form="mission-search-form" title="Rechercher les missions" aria-label="Rechercher les missions" tone="primary">
-                <SearchIcon className="h-4.5 w-4.5" />
-              </IconButton>
-            </div>
-            <form id="mission-search-form" className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3" onSubmit={(event) => { event.preventDefault(); refreshMissions(); }}>
-              <TextInput value={missionSearch.query} onChange={(event) => setMissionSearch({ ...missionSearch, query: event.target.value })} placeholder="Titre ou mot-clé" />
-              <TextInput value={missionSearch.domain} onChange={(event) => setMissionSearch({ ...missionSearch, domain: event.target.value })} placeholder="Domaine recherché" />
-              <CountrySelect value={missionSearch.country || 'Madagascar'} onChange={(event) => setMissionSearch({ ...missionSearch, country: event.target.value })} />
-              <TextInput type="date" value={missionSearch.dateFrom} onChange={(event) => setMissionSearch({ ...missionSearch, dateFrom: event.target.value })} />
-              <TextInput value={missionSearch.status} onChange={(event) => setMissionSearch({ ...missionSearch, status: event.target.value })} placeholder="Statut" />
-            </form>
-          </Panel>
+          {/* Filtres missions */}
+          <div className="animate-fade-in-up" style={{ animationDelay: '50ms' }}>
+            <Panel className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-lg shadow-slate-200/30 backdrop-blur-sm transition-all duration-300">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-base font-semibold text-transparent">
+                  Filtres missions
+                </h3>
+                <IconButton 
+                  type="submit" 
+                  form="mission-search-form" 
+                  title="Rechercher les missions" 
+                  aria-label="Rechercher les missions" 
+                  tone="primary"
+                  className="transition-all duration-200 hover:scale-105 hover:shadow-md active:scale-95"
+                >
+                  <SearchIcon className="h-4.5 w-4.5" />
+                </IconButton>
+              </div>
+              <form id="mission-search-form" className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3" onSubmit={(event) => { event.preventDefault(); refreshMissions(); }}>
+                <div className="grid gap-2">
+                  <label className="text-sm font-semibold text-slate-700">Mot-clé</label>
+                  <TextInput 
+                    value={missionSearch.query} 
+                    onChange={(event) => setMissionSearch({ ...missionSearch, query: event.target.value })} 
+                    placeholder="Titre ou mot-clé..."
+                    className="transition-all duration-200 focus:scale-[1.01] focus:shadow-lg"
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <label className="text-sm font-semibold text-slate-700">Domaine</label>
+                  <TextInput 
+                    value={missionSearch.domain} 
+                    onChange={(event) => setMissionSearch({ ...missionSearch, domain: event.target.value })} 
+                    placeholder="Domaine recherché"
+                    className="transition-all duration-200 focus:scale-[1.01] focus:shadow-lg"
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <label className="text-sm font-semibold text-slate-700">Pays</label>
+                  <CountrySelect 
+                    value={missionSearch.country || 'Madagascar'} 
+                    onChange={(event) => setMissionSearch({ ...missionSearch, country: event.target.value })}
+                    className="transition-all duration-200 focus:scale-[1.01] focus:shadow-lg"
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <label className="text-sm font-semibold text-slate-700">Date de début</label>
+                  <TextInput 
+                    type="date" 
+                    value={missionSearch.dateFrom} 
+                    onChange={(event) => setMissionSearch({ ...missionSearch, dateFrom: event.target.value })}
+                    className="transition-all duration-200 focus:scale-[1.01] focus:shadow-lg"
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <label className="text-sm font-semibold text-slate-700">Statut</label>
+                  <SelectInput 
+                    value={missionSearch.status} 
+                    onChange={(event) => setMissionSearch({ ...missionSearch, status: event.target.value })}
+                    className="transition-all duration-200 focus:scale-[1.01] focus:shadow-lg"
+                  >
+                    <option value="">Tous les statuts</option>
+                    <option value="ouverte">Ouverte</option>
+                    <option value="en_cours">En cours</option>
+                    <option value="terminee">Terminée</option>
+                  </SelectInput>
+                </div>
+              </form>
+            </Panel>
+          </div>
 
-          <Panel className="p-5 shadow-sm">
-            <h3 className="text-base font-semibold text-slate-900">Missions trouvées</h3>
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
-              {missions.length > 0 ? missions.map((mission) => (
-                <MissionCard
-                  key={mission.id}
-                  mission={mission}
-                  workspaceKind={workspaceKind}
-                  currentUser={currentUser}
-                  handleApplyToMission={handleApplyToMission}
-                />
-              )) : <EmptyState title="Aucune mission trouvée" text="Aucune mission correspond à vos critères" />}
-            </div>
-          </Panel>
+          {/* Résultats missions */}
+          <div className="animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+            <Panel className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-lg shadow-slate-200/30 backdrop-blur-sm transition-all duration-300">
+              <h3 className="bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-base font-semibold text-transparent">
+                Missions trouvées ({missions.length})
+              </h3>
+              <div className="mt-4 grid gap-5 md:grid-cols-2">
+                {missions.length > 0 ? missions.map((mission, index) => (
+                  <div
+                    key={mission.id}
+                    className="animate-fade-in-up"
+                    style={{ animationDelay: `${Math.min(index * 50, 300)}ms` }}
+                  >
+                    <MissionCard
+                      mission={mission}
+                      workspaceKind={workspaceKind}
+                      currentUser={currentUser}
+                      handleApplyToMission={handleApplyToMission}
+                    />
+                  </div>
+                )) : (
+                  <div className="col-span-2 py-12">
+                    <EmptyState 
+                      title="Aucune mission trouvée" 
+                      text="Aucune mission ne correspond à vos critères de recherche." 
+                    />
+                  </div>
+                )}
+              </div>
+            </Panel>
+          </div>
         </>
       )}
-
     </PageSection>
   );
 }

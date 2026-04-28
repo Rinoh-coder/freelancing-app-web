@@ -293,8 +293,8 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
                     <div>
                       <label className="mb-1 block text-sm font-medium text-slate-700">Disponibilité</label>
                       <SelectInput value={freelanceForm.disponibilite} onChange={(event) => setFreelanceForm({ ...freelanceForm, disponibilite: event.target.value })}>
-                        <option value="disponible">✅ Disponible</option>
-                        <option value="occupe">⏸️ Occupé</option>
+                        <option value="disponible">Disponible</option>
+                        <option value="occupe">Occupé</option>
                       </SelectInput>
                     </div>
                     <div>
@@ -335,8 +335,8 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
                     <div className="md:col-span-2">
                       <label className="mb-1 block text-sm font-medium text-slate-700">Visibilité dans l'accueil</label>
                       <SelectInput value={freelanceForm.visible_dans_actualites ? 'true' : 'false'} onChange={(event) => setFreelanceForm({ ...freelanceForm, visible_dans_actualites: event.target.value === 'true' })}>
-                        <option value="false">🙈 Non</option>
-                        <option value="true">👁️ Oui</option>
+                        <option value="false">Non</option>
+                        <option value="true">Oui</option>
                       </SelectInput>
                     </div>
                   </div>
@@ -348,8 +348,8 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
                     <div className="md:col-span-2">
                       <label className="mb-1 block text-sm font-medium text-slate-700">Visibilité dans l'accueil</label>
                       <SelectInput value={clientForm.visible_dans_actualites ? 'true' : 'false'} onChange={(event) => setClientForm({ ...clientForm, visible_dans_actualites: event.target.value === 'true' })}>
-                        <option value="false">🙈 Non</option>
-                        <option value="true">👁️ Oui</option>
+                        <option value="false">Non</option>
+                        <option value="true">Oui</option>
                       </SelectInput>
                     </div>
                   </div>
@@ -358,7 +358,7 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
 
               {/* Section Localisation */}
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-5">
-                <h4 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-700">📍 Localisation</h4>
+                <h4 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-700">Localisation</h4>
                 <div className="grid gap-4">
                   <div>
                     <label className="mb-1 block text-sm font-medium text-slate-700">Pays</label>
