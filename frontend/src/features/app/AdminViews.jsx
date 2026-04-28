@@ -348,7 +348,6 @@ export function AdminDashboardView({ stats = {}, users = [], freelancers = [], c
     { label: 'Actifs', value: derived.activeAccounts, tone: 'emerald', icon: <CheckIcon className="h-4 w-4" /> },
     { label: 'Bloqués', value: derived.blockedAccounts, tone: 'amber', icon: <LockIcon className="h-4 w-4" /> },
     { label: 'Archivés', value: derived.archivedAccounts, tone: 'slate', icon: <TrashIcon className="h-4 w-4" /> },
-    { label: 'Follows', value: Number(stats.total_follows || 0), tone: 'emerald', icon: <FireIcon className="h-4 w-4" /> },
     { label: 'Avis', value: Number(stats.reviews_count || 0), tone: 'blue', icon: <StarIcon className="h-4 w-4" /> },
   ];
 
@@ -476,23 +475,6 @@ export function AdminDashboardView({ stats = {}, users = [], freelancers = [], c
         </SectionCard>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-2">
-        <SectionCard title="Répartition géographique" icon={<LocationIcon className="h-4 w-4" />}>
-          <div className="grid gap-3">
-            {CONTINENT_NAMES.map((name) => {
-              const count = derived.accounts.filter((row) => getContinentName(row.country) === name).length;
-              if (count === 0) return null;
-              return (
-                <div key={name} className="flex items-center justify-between rounded-xl border border-slate-100 px-4 py-3 text-sm">
-                  <span className="text-slate-600">{name}</span>
-                  <span className="font-semibold text-slate-900">{count}</span>
-                </div>
-              );
-            })}
-          </div>
-        </SectionCard>
-
-      </div>
     </PageSection>
   );
 }
@@ -512,7 +494,6 @@ export function AdminFreelancersView({ freelancers = [], onRefresh, onSetStatus,
                 <th className="px-4 py-3">Titre</th>
                 <th className="px-4 py-3">Note</th>
                 <th className="px-4 py-3">Pays</th>
-                <th className="px-4 py-3">Rôles</th>
                 <th className="px-4 py-3">Statut</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
@@ -531,7 +512,6 @@ export function AdminFreelancersView({ freelancers = [], onRefresh, onSetStatus,
                     <td className="px-4 py-3 text-slate-700">{row.titre_professionnel || '—'}</td>
                     <td className="px-4 py-3 text-slate-700">{Number(row.note_moyenne || 0).toFixed(1)} / 5 ({row.total_avis || 0})</td>
                     <td className="px-4 py-3 text-slate-500">{row.pays || '—'}</td>
-                    <td className="px-4 py-3 text-slate-500">{row.roles || 'freelance'}</td>
                     <td className="px-4 py-3"><StatusPill statut={row.statut_compte} /></td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-2">
@@ -572,10 +552,8 @@ export function AdminClientsView({ clients = [], onRefresh, onSetStatus, onDelet
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
               <tr>
                 <th className="px-4 py-3">Client</th>
-                <th className="px-4 py-3">Entreprise</th>
                 <th className="px-4 py-3">Pays</th>
                 <th className="px-4 py-3">Accueil</th>
-                <th className="px-4 py-3">Rôles</th>
                 <th className="px-4 py-3">Statut</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
@@ -590,10 +568,8 @@ export function AdminClientsView({ clients = [], onRefresh, onSetStatus, onDelet
                       <div className="font-medium text-slate-900">{row.nom_affichage || buildFullName(row) || row.email}</div>
                       <div className="text-xs text-slate-500">{row.email}</div>
                     </td>
-                    <td className="px-4 py-3 text-slate-700">{row.entreprise || '—'}</td>
                     <td className="px-4 py-3 text-slate-500">{row.pays || '—'}</td>
                     <td className="px-4 py-3 text-slate-700">{row.visible_dans_actualites ? 'Oui' : 'Non'}</td>
-                    <td className="px-4 py-3 text-slate-500">{row.roles || 'client'}</td>
                     <td className="px-4 py-3"><StatusPill statut={row.statut_compte} /></td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-2">

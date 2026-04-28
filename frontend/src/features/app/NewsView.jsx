@@ -60,15 +60,19 @@ function ProfileActions({ freelancer, currentUserId, isFollowed, handleContactFr
         <UserIcon className="h-5 w-5" />
       </IconButton>
       {isSelf || workspaceKind === 'admin' ? null : (
-        <IconButton
+        <button
           type="button"
           title={isFollowed ? 'Ne plus suivre' : 'Suivre'}
           aria-label={isFollowed ? 'Ne plus suivre' : 'Suivre'}
           onClick={() => handleToggleFollow(freelancer)}
-          className={isFollowed ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 hover:bg-emerald-100' : 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/70 hover:bg-rose-100'}
+          className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all duration-200 ${
+            isFollowed 
+              ? 'border-2 border-emerald-500 bg-white text-emerald-600 hover:bg-emerald-50' 
+              : 'border-2 border-rose-400 bg-white text-amber-600 hover:bg-rose-50'
+          }`}
         >
-          <BookmarkIcon className="h-5 w-5" />
-        </IconButton>
+          {isFollowed ? 'Suivi' : 'Suivre'}
+        </button>
       )}
     </div>
   );
@@ -207,7 +211,6 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
       <div className="p-5">
         <p className="text-sm leading-6 text-slate-700">{client.bio || 'Ce client est disponible pour présenter ses besoins et publier de nouvelles missions.'}</p>
         
-        {/* NOUVEAU: Affichage des statistiques des missions */}
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-emerald-200/60 bg-gradient-to-br from-emerald-50/40 to-white p-3 text-center">
             <BriefcaseIcon className="mx-auto h-5 w-5 text-emerald-600" />
@@ -230,15 +233,19 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
             <IconButton type="button" title="Message" aria-label="Message" tone="primary" onClick={() => handleContactClient(client.id, displayName)}>
               <MessageIcon className="h-5 w-5" />
             </IconButton>
-            <IconButton
+            <button
               type="button"
               title={isFollowed ? 'Ne plus suivre' : 'Suivre'}
               aria-label={isFollowed ? 'Ne plus suivre' : 'Suivre'}
               onClick={() => handleToggleFollowClient(client)}
-              className={isFollowed ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 hover:bg-emerald-100' : 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/70 hover:bg-rose-100'}
+              className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all duration-200 ${
+                isFollowed 
+                  ? 'border-2 border-emerald-500 bg-white text-emerald-600 hover:bg-emerald-50' 
+                  : 'border-2 border-rose-400 bg-white text-amber-600 hover:bg-rose-50'
+              }`}
             >
-              <BookmarkIcon className="h-5 w-5" />
-            </IconButton>
+              {isFollowed ? 'Suivi' : 'Suivre'}
+            </button>
           </div>
         )}
       </div>
