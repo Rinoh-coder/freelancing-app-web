@@ -26,4 +26,12 @@ export function resolvePhotoUrl(value) {
   return `${API_ORIGIN}/${normalized}`;
 }
 
+export function normalizeExternalUrl(value) {
+  const normalized = String(value || '').trim();
+  if (!normalized) return '';
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(normalized)) return normalized;
+  if (normalized.startsWith('mailto:') || normalized.startsWith('tel:')) return normalized;
+  return `https://${normalized}`;
+}
+
 export { API_ORIGIN };

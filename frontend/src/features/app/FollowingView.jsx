@@ -3,7 +3,7 @@ import { Panel } from '../../components/ui/Panel.jsx';
 import { PageSection } from '../../components/ui/PageSection.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { IconButton } from '../../components/ui/IconButton.jsx';
-import { BookmarkIcon, CheckIcon, CoinIcon, LocationIcon, MessageIcon, ScaleIcon, SparkIcon, StarIcon, UserIcon } from '../../components/ui/icons.jsx';
+import { BookmarkIcon, BriefcaseIcon, CheckIcon, CoinIcon, LocationIcon, MessageIcon, ScaleIcon, SparkIcon, StarIcon, UserIcon } from '../../components/ui/icons.jsx';
 import { resolvePhotoUrl } from '../../utils/url.js';
 import { getFreelanceRateLabel, getFreelanceRateValue } from '../../utils/freelanceRates.js';
 
@@ -87,33 +87,38 @@ function EngagementChip({ score = 0 }) {
   );
 }
 
-function ClientActions({ client, handleContactClient, handleToggleFollowClient }) {
+function ClientActions({ client, handleContactClient, handleToggleFollowClient, currentUserId }) {
+  const isSelf = Number(client.id) === Number(currentUserId);
   const displayName = client.clientProfile?.nom_affichage || `${client.prenom || ''} ${client.nom || ''}`.trim();
 
   return (
     <div className="mt-5 flex flex-wrap items-center gap-2">
-      <IconButton
-        type="button"
-        title="Message"
-        aria-label="Message"
-        onClick={() => handleContactClient(client.id, displayName)}
-      >
-        <MessageIcon className="h-5 w-5" />
-      </IconButton>
-      <button
-        type="button"
-        title="Ne plus suivre"
-        aria-label="Ne plus suivre"
-        onClick={() => handleToggleFollowClient(client)}
-        className="px-4 py-2 text-sm font-semibold rounded-xl transition-all duration-200 border-2 border-emerald-500 bg-white text-emerald-600 hover:bg-emerald-50"
-      >
-        Suivi
-      </button>
+      {isSelf ? null : (
+        <IconButton
+          type="button"
+          title="Message"
+          aria-label="Message"
+          onClick={() => handleContactClient(client.id, displayName)}
+        >
+          <MessageIcon className="h-5 w-5" />
+        </IconButton>
+      )}
+      {isSelf ? null : (
+        <button
+          type="button"
+          title="Ne plus suivre"
+          aria-label="Ne plus suivre"
+          onClick={() => handleToggleFollowClient(client)}
+          className="px-4 py-2 text-sm font-semibold rounded-xl transition-all duration-200 border-2 border-emerald-500 bg-white text-emerald-600 hover:bg-emerald-50"
+        >
+          Suivi
+        </button>
+      )}
     </div>
   );
 }
 
-export function FollowingView({ followedFreelancers, followedClients = [], currentUser, handleContactFreelancer, handleContactClient, handleViewFreelancerProfile, handleToggleFollow, handleToggleFollowClient }) {
+export function FollowingView({ followedFreelancers = [], followedClients = [], currentUser, handleContactFreelancer, handleContactClient, handleViewFreelancerProfile, handleToggleFollow, handleToggleFollowClient }) {
   return (
     <PageSection title="Profils suivis">
       {followedFreelancers.length === 0 && followedClients.length === 0 ? (
@@ -169,7 +174,7 @@ export function FollowingView({ followedFreelancers, followedClients = [], curre
                       {client.location?.pays || 'Madagascar'}
                     </span>
                   </div>
-                  <ClientActions client={client} handleContactClient={handleContactClient} handleToggleFollowClient={handleToggleFollowClient} />
+                  <ClientActions client={client} handleContactClient={handleContactClient} handleToggleFollowClient={handleToggleFollowClient} currentUserId={currentUser?.id} />
                 </div>
               </Panel>
             );

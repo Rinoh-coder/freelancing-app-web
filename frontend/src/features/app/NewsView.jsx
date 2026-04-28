@@ -24,9 +24,9 @@ function excerpt(value, maxLength = 50) {
 function StatChip({ icon, label, value, tone = 'slate' }) {
   const toneClass =
     tone === 'blue' ? 'border-blue-200/80 bg-blue-50/90 text-blue-700' :
-    tone === 'violet' ? 'border-violet-200/80 bg-violet-50/90 text-violet-700' :
-    tone === 'rose' ? 'border-rose-200/80 bg-rose-50/90 text-rose-700' :
-    'border-slate-200/80 bg-white/80 text-slate-700';
+      tone === 'violet' ? 'border-violet-200/80 bg-violet-50/90 text-violet-700' :
+        tone === 'rose' ? 'border-rose-200/80 bg-rose-50/90 text-rose-700' :
+          'border-slate-200/80 bg-white/80 text-slate-700';
 
   return (
     <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] ${toneClass}`}>
@@ -65,11 +65,10 @@ function ProfileActions({ freelancer, currentUserId, isFollowed, handleContactFr
           title={isFollowed ? 'Ne plus suivre' : 'Suivre'}
           aria-label={isFollowed ? 'Ne plus suivre' : 'Suivre'}
           onClick={() => handleToggleFollow(freelancer)}
-          className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all duration-200 ${
-            isFollowed 
-              ? 'border-2 border-emerald-500 bg-white text-emerald-600 hover:bg-emerald-50' 
+          className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all duration-200 ${isFollowed
+              ? 'border-2 border-emerald-500 bg-white text-emerald-600 hover:bg-emerald-50'
               : 'border-2 border-rose-400 bg-white text-amber-600 hover:bg-rose-50'
-          }`}
+            }`}
         >
           {isFollowed ? 'Suivi' : 'Suivre'}
         </button>
@@ -93,7 +92,7 @@ function AvatarBadge({ name, photoUrl, tone = 'blue' }) {
 
   const toneClass =
     tone === 'violet' ? 'border-violet-200/80 bg-violet-50/80 text-violet-700' :
-    'border-blue-200/80 bg-blue-50/80 text-blue-700';
+      'border-blue-200/80 bg-blue-50/80 text-blue-700';
 
   const resolvedUrl = resolvePhotoUrl(photoUrl || '');
   return (
@@ -185,7 +184,7 @@ function FreelancerCard({ freelancer, currentUserId, handleContactFreelancer, ha
 
 function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContactClient, workspaceKind }) {
   const displayName = client.clientProfile?.nom_affichage || `${client.prenom || ''} ${client.nom || ''}`.trim();
-  
+
   // Calculer les statistiques des missions
   const totalMissions = client.missions?.length || 0;
   const missionsEnCours = client.missions?.filter(mission => mission.statut === 'en_cours' || mission.statut === 'ouverte').length || 0;
@@ -209,7 +208,7 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
 
       <div className="p-5">
         <p className="text-sm leading-6 text-slate-700">{client.bio || 'Ce client est disponible pour présenter ses besoins et publier de nouvelles missions.'}</p>
-        
+
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-emerald-200/60 bg-gradient-to-br from-emerald-50/40 to-white p-3 text-center">
             <BriefcaseIcon className="mx-auto h-5 w-5 text-emerald-600" />
@@ -237,11 +236,10 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
               title={isFollowed ? 'Ne plus suivre' : 'Suivre'}
               aria-label={isFollowed ? 'Ne plus suivre' : 'Suivre'}
               onClick={() => handleToggleFollowClient(client)}
-              className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all duration-200 ${
-                isFollowed 
-                  ? 'border-2 border-emerald-500 bg-white text-emerald-600 hover:bg-emerald-50' 
+              className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all duration-200 ${isFollowed
+                  ? 'border-2 border-emerald-500 bg-white text-emerald-600 hover:bg-emerald-50'
                   : 'border-2 border-rose-400 bg-white text-amber-600 hover:bg-rose-50'
-              }`}
+                }`}
             >
               {isFollowed ? 'Suivi' : 'Suivre'}
             </button>
@@ -426,12 +424,12 @@ export function NewsView({ news = [], freelancers, clients = [], missions, curre
     ...allFreelances,
     ...(currentUser?.freelanceProfile
       ? [{
-          ...currentUser,
-          freelanceProfile: currentUser.freelanceProfile,
-          photo_profil_url: currentUser.photo_profil_url,
-          nom: currentUser.nom,
-          prenom: currentUser.prenom,
-        }]
+        ...currentUser,
+        freelanceProfile: currentUser.freelanceProfile,
+        photo_profil_url: currentUser.photo_profil_url,
+        nom: currentUser.nom,
+        prenom: currentUser.prenom,
+      }]
       : []),
   ];
 

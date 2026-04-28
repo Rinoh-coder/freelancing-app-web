@@ -8,7 +8,7 @@ import { PrimaryButton } from '../../components/ui/PrimaryButton.jsx';
 import { PageSection } from '../../components/ui/PageSection.jsx';
 import { IconButton } from '../../components/ui/IconButton.jsx';
 import { BriefcaseIcon, CheckIcon, CloseIcon, CoinIcon, LinkIcon, LocationIcon, PencilIcon, PhoneIcon, ScaleIcon, SparkIcon, UserIcon } from '../../components/ui/icons.jsx';
-import { resolvePhotoUrl } from '../../utils/url.js';
+import { normalizeExternalUrl, resolvePhotoUrl } from '../../utils/url.js';
 import { getFreelanceRateField, getFreelanceRateLabel, getFreelanceRateValue } from '../../utils/freelanceRates.js';
 
 function InfoRow({ icon, label, value, iconColor = 'text-blue-500' }) {
@@ -195,22 +195,22 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
                         value={rateDisplay > 0 ? `${rateDisplay.toLocaleString()} Ar` : 'Non renseigné'}
                         iconColor="text-amber-500"
                       />
-                      {freelanceForm.site_web && (
-                        <div className="group flex items-start gap-3 rounded-xl p-2 transition hover:bg-white/50">
-                          <LinkIcon className="mt-0.5 h-4 w-4 text-blue-500" />
-                          <div className="flex-1">
-                            <span className="text-xs font-medium uppercase tracking-wide text-slate-500">Site web</span>
-                            <a 
-                              className="block text-sm font-medium text-blue-600 underline-offset-2 hover:underline" 
-                              href={freelanceForm.site_web} 
-                              target="_blank" 
-                              rel="noreferrer"
-                            >
-                              {freelanceForm.site_web}
-                            </a>
-                          </div>
-                        </div>
-                      )}
+	                      {freelanceForm.site_web && (
+	                        <div className="group flex items-start gap-3 rounded-xl p-2 transition hover:bg-white/50">
+	                          <LinkIcon className="mt-0.5 h-4 w-4 text-blue-500" />
+	                          <div className="flex-1">
+	                            <span className="text-xs font-medium uppercase tracking-wide text-slate-500">Site web</span>
+	                            <a 
+	                              className="block text-sm font-medium text-blue-600 underline-offset-2 hover:underline" 
+	                              href={normalizeExternalUrl(freelanceForm.site_web)} 
+	                              target="_blank" 
+	                              rel="noreferrer"
+	                            >
+	                              {freelanceForm.site_web}
+	                            </a>
+	                          </div>
+	                        </div>
+	                      )}
                     </div>
                   </div>
                 )}

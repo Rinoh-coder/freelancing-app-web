@@ -8,7 +8,7 @@ import { TextInput } from '../../components/ui/TextInput.jsx';
 import { TextArea } from '../../components/ui/TextArea.jsx';
 import { IconButton } from '../../components/ui/IconButton.jsx';
 import { BriefcaseIcon, CloseIcon, EyeIcon, EyeOffIcon, LinkIcon, LocationIcon, PencilIcon, PlusIcon } from '../../components/ui/icons.jsx';
-import { resolvePhotoUrl } from '../../utils/url.js';
+import { normalizeExternalUrl, resolvePhotoUrl } from '../../utils/url.js';
 
 function parsePortfolioLinks(value) {
   return String(value || '')
@@ -120,7 +120,7 @@ function PortfolioMediaRail({ imageUrl, videoUrl, externalUrl, title }) {
             {item.kind === 'video' ? (
               <video controls className="max-h-[220px] w-full bg-black object-contain" src={resolvePhotoUrl(item.url)} />
             ) : item.kind === 'external' ? (
-              <a href={item.url} target="_blank" rel="noreferrer" className="flex min-h-[180px] items-center justify-center gap-3 px-6 py-8 text-center text-sm text-slate-600 transition hover:bg-slate-50">
+              <a href={normalizeExternalUrl(item.url)} target="_blank" rel="noreferrer" className="flex min-h-[180px] items-center justify-center gap-3 px-6 py-8 text-center text-sm text-slate-600 transition hover:bg-slate-50">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-700">
                   <LinkIcon className="h-5 w-5" />
                 </span>
@@ -498,7 +498,7 @@ function PortfolioFormDialog({ open, form, setForm, onClose, onSubmit, modeLabel
                   <div className="grid gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3">
                     {parsePortfolioLinks(form.external_url || form.lien_externe || '').length > 0 ? (
                       parsePortfolioLinks(form.external_url || form.lien_externe || '').map((link) => (
-                        <a key={link} href={link} target="_blank" rel="noreferrer" className="block break-all text-sm text-slate-700 underline decoration-slate-300 underline-offset-4">
+                        <a key={link} href={normalizeExternalUrl(link)} target="_blank" rel="noreferrer" className="block break-all text-sm text-slate-700 underline decoration-slate-300 underline-offset-4">
                           {link}
                         </a>
                       ))

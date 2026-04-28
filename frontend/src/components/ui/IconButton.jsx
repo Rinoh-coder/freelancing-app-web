@@ -1,4 +1,4 @@
-export function IconButton({ className = '', size = 'md', tone = 'neutral', ...props }) {
+export function IconButton({ className = '', size = 'md', tone = 'neutral', type = 'button', ...props }) {
   const sizeClass =
     size === 'sm' ? 'h-9 w-9' :
     size === 'lg' ? 'h-12 w-12' :
@@ -11,6 +11,7 @@ export function IconButton({ className = '', size = 'md', tone = 'neutral', ...p
 
   return (
     <button
+      type={type}
       {...props}
       className={`ui-focus inline-flex items-center justify-center rounded-xl backdrop-blur transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${sizeClass} ${toneClass} ${className}`}
     />
