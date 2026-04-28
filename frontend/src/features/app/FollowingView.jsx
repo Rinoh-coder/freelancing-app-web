@@ -195,7 +195,7 @@ export function FollowingView({ followedFreelancers, followedClients = [], curre
                 <div className="mt-4 grid gap-2 text-sm text-slate-700">
                   <p className="inline-flex items-center gap-2">
                     <SparkIcon className="h-4 w-4 text-blue-600" />
-                    <span className="font-semibold text-slate-900">Domaines :</span> {domains.slice(0, 2).join(', ') || 'Non renseignés'}
+                    <span className="font-semibold text-slate-900">Domaines :</span> {domains.slice(0, 2).join(', ') || 'Non renseigné'}
                   </p>
                   <p className="inline-flex items-center gap-2">
                     <CheckIcon className="h-4 w-4 text-emerald-600" />

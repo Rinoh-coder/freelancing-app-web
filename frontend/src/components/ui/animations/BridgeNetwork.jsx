@@ -49,7 +49,7 @@ export default function BridgeNetwork() {
       points.forEach((p) => {
         ctx.beginPath();
         ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = "#4f46e5"; // plus contrasté
+        ctx.fillStyle = "#4f46e5";
         ctx.fill();
 
         p.x += p.vx;

@@ -132,7 +132,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
     <PageSection
       eyebrow="Tableau de bord"
       title="Tableau de bord freelance"
-      description="Vue synthétique de votre réseau, de vos missions et des avis reçus, filtrable par période."
+      description="Vue synthétique de votre réseau, de vos missions et des avis reçus."
     >
       <div className="grid gap-4">
         <Panel className="p-5">

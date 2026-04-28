@@ -100,7 +100,7 @@ function PortfolioMediaRail({ imageUrl, videoUrl, externalUrl, title }) {
     <div className="relative min-w-0">
       {mediaItems.length > 1 ? (
         <>
-          <button type="button" onClick={() => scroll(-1)} className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-sm" aria-label="Media precedent" title="Media precedent">
+          <button type="button" onClick={() => scroll(-1)} className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-sm" aria-label="Media précédent" title="Media précédent">
             ‹
           </button>
           <button type="button" onClick={() => scroll(1)} className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-sm" aria-label="Media suivant" title="Media suivant">
@@ -297,22 +297,22 @@ function PortfolioFormDialog({ open, form, setForm, onClose, onSubmit, modeLabel
       if (!form.titre.trim()) return 'Le nom du projet est obligatoire.';
       if (!form.type_projet.trim()) return 'Le type de projet est obligatoire.';
       if (!form.domaine.trim()) return 'Le domaine du projet est obligatoire.';
-      if (!form.date_debut) return 'La date de debut est obligatoire.';
+      if (!form.date_debut) return 'La date de début est obligatoire.';
     }
 
     if (currentStep === 1 && !form.contexte.trim()) return 'Le contexte du projet est obligatoire.';
-    if (currentStep === 2 && !form.mission_detail.trim()) return 'La mission detaillee est obligatoire.';
+    if (currentStep === 2 && !form.mission_detail.trim()) return 'La mission détaillée est obligatoire.';
 
     if (currentStep === 3) {
-      if (!form.solution_apportee.trim()) return 'La solution apportee est obligatoire.';
+      if (!form.solution_apportee.trim()) return 'La solution apportée est obligatoire.';
       if (!form.realisation_concrete.trim()) return 'La réalisation concrète est obligatoire.';
-      if (!form.outils_competences.trim()) return 'Les outils et competences sont obligatoires.';
+      if (!form.outils_competences.trim()) return 'Les outils et compétences sont obligatoires.';
     }
 
     if (currentStep === 4) {
-      if (!form.resultats_impact.trim()) return 'Les resultats ou l impact sont obligatoires.';
-      if (!form.difficultes_solutions.trim()) return 'Les difficultes et solutions sont obligatoires.';
-      if (!form.role_precis.trim()) return 'Le role precis est obligatoire.';
+      if (!form.resultats_impact.trim()) return 'Les résultats ou l impact sont obligatoires.';
+      if (!form.difficultes_solutions.trim()) return 'Les difficultés et solutions sont obligatoires.';
+      if (!form.role_precis.trim()) return 'Le rôle précis est obligatoire.';
       if (!form.image_file && !form.image_url && !form.external_url && !form.lien_externe) {
         return 'Ajoutez au moins une preuve visuelle ou un lien externe.';
       }
@@ -345,10 +345,10 @@ function PortfolioFormDialog({ open, form, setForm, onClose, onSubmit, modeLabel
 
   const stepMeta = [
     { title: 'Identification du projet', subtitle: 'Nom, type, secteur et dates' },
-    { title: 'Contexte', subtitle: 'Situation de depart et besoin' },
+    { title: 'Contexte', subtitle: 'Situation de départ et besoin' },
     { title: 'Mission', subtitle: 'Ton role exact' },
     { title: 'Realisation', subtitle: 'Solution, livrables et outils' },
-    { title: 'Impact et preuves', subtitle: 'Resultats, preuves et role precise' },
+    { title: 'Impact et preuves', subtitle: 'Résultats, preuves et role précis' },
   ];
 
   return (
@@ -426,12 +426,12 @@ function PortfolioFormDialog({ open, form, setForm, onClose, onSubmit, modeLabel
 
         {step === 4 ? (
           <div className="grid gap-4">
-            <PortfolioSection title="Resultats / impact" hint="Texte long obligatoire. Meme estime, si le retour client est partiel.">
-              <TextArea value={form.resultats_impact} onChange={(event) => updateField('resultats_impact', event.target.value)} rows="6" placeholder="Resultat obtenu, amelioration observee, retour client..." required />
+            <PortfolioSection title="Résultats / impact" hint="Texte long obligatoire. Même estime, si le retour client est partiel.">
+              <TextArea value={form.resultats_impact} onChange={(event) => updateField('resultats_impact', event.target.value)} rows="6" placeholder="Résultat obtenu, amélioration observée, retour client..." required />
             </PortfolioSection>
 
-            <PortfolioSection title="Difficultes et solutions" hint="Texte long obligatoire. Cette partie renforce la credibilite du portfolio.">
-              <TextArea value={form.difficultes_solutions} onChange={(event) => updateField('difficultes_solutions', event.target.value)} rows="6" placeholder="Probleme rencontre, comment tu l'as resolu..." required />
+            <PortfolioSection title="Difficultés et solutions" hint="Texte long obligatoire. Cette partie renforce la crédibilité du portfolio.">
+              <TextArea value={form.difficultes_solutions} onChange={(event) => updateField('difficultes_solutions', event.target.value)} rows="6" placeholder="Problème rencontré, comment tu l'as résolu..." required />
             </PortfolioSection>
 
             <div className="grid gap-4 xl:grid-cols-2">
@@ -510,7 +510,7 @@ function PortfolioFormDialog({ open, form, setForm, onClose, onSubmit, modeLabel
               </PortfolioSection>
             </div>
 
-            <PortfolioSection title="Ton role precise" hint="Texte long obligatoire. Indique ce que tu as fait exactement.">
+            <PortfolioSection title="Ton rôle précis" hint="Texte long obligatoire. Indique ce que tu as fait exactement.">
               <TextArea value={form.role_precis} onChange={(event) => updateField('role_precis', event.target.value)} rows="6" placeholder="Ce que tu as fait exactement..." required />
             </PortfolioSection>
           </div>

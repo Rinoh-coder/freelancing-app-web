@@ -199,7 +199,7 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
       </div>
 
       <div className="p-5">
-        <p className="text-sm leading-6 text-slate-700">{client.bio || 'Ce client est disponible pour presenter ses besoins et publier de nouvelles missions.'}</p>
+        <p className="text-sm leading-6 text-slate-700">{client.bio || 'Ce client est disponible pour présenter ses besoins et publier de nouvelles missions.'}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Ville" value={client.location?.ville || 'Privée'} tone="violet" />
         </div>
@@ -280,7 +280,7 @@ function PortfolioNewsCard({ item, owner, handleViewPortfolio, handleTogglePortf
           <img src={imageUrl} alt={item.titre} className="h-full w-full rounded-xl object-contain" />
         ) : (
           <div className="flex h-full items-center justify-center rounded-xl bg-[linear-gradient(145deg,rgba(254,226,226,0.6),rgba(255,255,255,0.95))] px-6 text-center text-sm text-slate-500">
-            Aucune image disponible pour cette realisation.
+            Aucune image disponible pour cette réalisation.
           </div>
         )}
       </div>
@@ -489,7 +489,7 @@ export function NewsView({ news = [], freelancers, clients = [], missions, curre
               handleOpenMission={handleOpenMission}
             />
           );
-        }) : <EmptyState title="Aucun contenu" text="Aucune actualité, profil ou mission à afficher." />}
+        }) : <EmptyState title="Aucun contenu" text="Aucun profil ou mission à afficher." />}
       </div>
     </PageSection>
   );

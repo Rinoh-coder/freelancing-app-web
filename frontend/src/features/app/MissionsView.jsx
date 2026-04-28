@@ -123,15 +123,15 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
       title={allowMissionCreate ? 'Publier et suivre les missions' : 'Missions sur la plateforme'}
       description={
         allowMissionCreate
-          ? 'Consultez vos missions et ouvrez le formulaire uniquement lorsque vous voulez en publier une nouvelle.'
-          : 'Consultez uniquement les missions auxquelles vous participez. La creation reste reservee aux comptes client.'
+          ? 'Consultez vos missions existantes ou bien créez-en une nouvelle.'
+          : 'Consultez les missions auxquelles vous participez.'
       }
       actions={
         allowMissionCreate ? (
           <IconButton
             type="button"
-            title={createOpen ? 'Fermer' : 'Creer une mission'}
-            aria-label={createOpen ? 'Fermer' : 'Creer une mission'}
+            title={createOpen ? 'Fermer' : 'Créer une mission'}
+            aria-label={createOpen ? 'Fermer' : 'Créer une mission'}
             onClick={() => (createOpen ? closeCreateMission() : openCreateMission())}
           >
             {createOpen ? <CloseIcon className="h-4.5 w-4.5" /> : <PlusIcon className="h-4.5 w-4.5" />}
@@ -146,7 +146,6 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
             <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4">
               <div className="min-w-0">
                 <h3 className="text-lg font-semibold text-slate-900">Nouvelle mission</h3>
-                <p className="mt-1 text-sm text-slate-600">Creation en superposition, la liste reste accessible derriere.</p>
               </div>
               <IconButton type="button" title="Fermer" aria-label="Fermer" onClick={closeCreateMission}>
                 <CloseIcon className="h-4.5 w-4.5" />
@@ -197,12 +196,12 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
                   <div className="grid gap-2 md:col-span-2">
                     <label className="text-sm font-medium text-slate-700">Candidatures freelance</label>
                     <SelectInput value={missionForm.applications_open ? 'open' : 'closed'} onChange={(event) => setMissionForm({ ...missionForm, applications_open: event.target.value === 'open' })}>
-                      <option value="open">Candidatures autorisees</option>
-                      <option value="closed">Candidatures desactivees</option>
+                      <option value="open">Candidatures autorisées</option>
+                      <option value="closed">Candidatures désactivées</option>
                     </SelectInput>
                   </div>
                   <div className="grid gap-2 md:col-span-2">
-                    <label className="text-sm font-medium text-slate-700">Afficher cette mission dans les actualites</label>
+                    <label className="text-sm font-medium text-slate-700">Afficher cette mission dans les actualités</label>
                     <SelectInput value={missionForm.visible_dans_actualites ? 'true' : 'false'} onChange={(event) => setMissionForm({ ...missionForm, visible_dans_actualites: event.target.value === 'true' })}>
                       <option value="false">Non</option>
                       <option value="true">Oui</option>
@@ -231,7 +230,7 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
             <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4">
               <div className="min-w-0">
                 <h3 className="text-lg font-semibold text-slate-900">Modifier la mission</h3>
-                <p className="mt-1 text-sm text-slate-600">Mettre a jour les informations de votre mission.</p>
+                <p className="mt-1 text-sm text-slate-600">Mettre à jour les informations de votre mission.</p>
               </div>
               <IconButton type="button" title="Fermer" aria-label="Fermer" onClick={closeEditMission}>
                 <CloseIcon className="h-4.5 w-4.5" />
@@ -282,16 +281,16 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
                     <TextInput value={editForm.budget} onChange={(event) => setEditForm({ ...editForm, budget: event.target.value })} placeholder="Budget" />
                   </div>
                   <div className="grid gap-2">
-                    <label className="text-sm font-medium text-slate-700">Date de debut</label>
+                    <label className="text-sm font-medium text-slate-700">Date de début</label>
                     <TextInput type="date" value={editForm.date_debut_prevue} onChange={(event) => setEditForm({ ...editForm, date_debut_prevue: event.target.value })} />
                   </div>
                   <div className="grid gap-2">
                     <label className="text-sm font-medium text-slate-700">Date de fin</label>
                     <TextInput type="date" value={editForm.date_fin_prevue} onChange={(event) => setEditForm({ ...editForm, date_fin_prevue: event.target.value })} />
-                    <p className="text-xs text-slate-500">Laissez vide si la periode n est pas encore determinee.</p>
+                    <p className="text-xs text-slate-500">Laissez vide si la période n'est pas encore déterminée.</p>
                   </div>
                   <div className="grid gap-2 md:col-span-2">
-                    <label className="text-sm font-medium text-slate-700">Afficher cette mission dans les actualites</label>
+                    <label className="text-sm font-medium text-slate-700">Afficher cette mission dans les actualités</label>
                     <SelectInput value={editForm.visible_dans_actualites ? 'true' : 'false'} onChange={(event) => setEditForm({ ...editForm, visible_dans_actualites: event.target.value === 'true' })}>
                       <option value="false">Non</option>
                       <option value="true">Oui</option>
@@ -399,7 +398,7 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
           <div>
             <h3 className="text-lg font-semibold text-slate-900">{allowMissionCreate ? 'Mes missions' : 'Missions visibles'}</h3>
             <p className="mt-1 text-sm text-slate-600">
-              {allowMissionCreate ? 'Toutes les missions que vous avez creees.' : 'Uniquement les missions auxquelles vous participez.'}
+              {allowMissionCreate ? 'Toutes les missions que vous avez créées.' : 'Uniquement les missions auxquelles vous participez.'}
             </p>
           </div>
           <div className="mt-4 grid gap-4">
@@ -487,7 +486,7 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
             )) : (
               <EmptyState
                 title="Aucune mission a afficher"
-                text={allowMissionCreate ? 'Publiez une mission pour la voir ici.' : 'Il n y a aucune mission ouverte ou en cours pour le moment.'}
+                text={allowMissionCreate ? 'Publiez une mission pour la voir ici.' : 'Il n\'y a aucune mission ouverte ou en cours pour le moment.'}
               />
             )}
           </div>

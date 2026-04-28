@@ -73,7 +73,7 @@ function ReportDialog({ open, conversationTitle, description, setDescription, on
             </div>
             <div>
               <h2 id="report-dialog-title" className="text-lg font-semibold text-slate-950">Signaler la discussion</h2>
-              <p className="mt-1 text-sm leading-6 text-slate-700">Explique brievement ce qui se passe pour nous aider a intervenir.</p>
+              <p className="mt-1 text-sm leading-6 text-slate-700">Explique brievement ce qui se passe pour nous aider à intervenir.</p>
               {conversationTitle ? <p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{conversationTitle}</p> : null}
             </div>
           </div>
@@ -89,10 +89,10 @@ function ReportDialog({ open, conversationTitle, description, setDescription, on
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               rows="5"
-              placeholder="Decrivez le probleme (spam, comportement inapproprie, etc.)."
+              placeholder="Décrivez le problème (spam, comportement inapproprié, etc.)."
             />
           </div>
-          <p className="text-xs leading-5 text-slate-500">Votre signalement sera transmis a notre equipe avec ce message. Minimum 10 caracteres.</p>
+          <p className="text-xs leading-5 text-slate-500">Votre signalement sera transmis à notre équipe avec ce message. Minimum 10 caractères.</p>
         </div>
 
         <div className="flex flex-col-reverse gap-2 border-t border-slate-200/70 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
@@ -187,7 +187,7 @@ function MessageBubble({ message, currentUser, onStartEdit, onDelete, onReact, o
             {message.deleted ? (
               <div className={isOwn ? 'flex items-center gap-2 text-blue-100' : 'flex items-center gap-2 text-slate-500'}>
                 <TrashIcon className="h-4 w-4" />
-                <p className="text-sm italic">Message supprime</p>
+                <p className="text-sm italic">Message supprimé</p>
               </div>
             ) : (
               <>
@@ -356,7 +356,7 @@ function AudioAttachment({ attachment, onPreviewAttachment }) {
       </div>
       <div className="mt-3">
         {loading ? (
-          <p className="text-xs text-slate-500">Chargement de l audio...</p>
+          <p className="text-xs text-slate-500">Chargement de l'audio...</p>
         ) : audioUrl ? (
           <audio controls src={audioUrl} className="w-full" />
         ) : null}

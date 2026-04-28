@@ -47,8 +47,8 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
       title="Mon compte"
       description={
         isFreelanceAccount
-          ? 'Profil freelance : identite, localisation et vitrine professionnelle.'
-          : 'Profil client : vos informations et votre localisation pour publier des missions et echanger avec les freelances.'
+          ? 'Profil freelance '
+          : 'Profil client '
       }
     >
       <div className="grid gap-4">
@@ -140,7 +140,7 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
                   <TextInput value={profileForm.photoUrl} onChange={(event) => { setAvatarError(false); setProfileForm({ ...profileForm, photoUrl: event.target.value }); }} placeholder="https://... ou /uploads/avatars/..." />
                 </div>
                 <div className="grid gap-2 md:col-span-2">
-                  <label className="text-sm font-medium text-slate-700">Photo de profil (depuis votre appareil)</label>
+                  <label className="text-sm font-medium text-slate-700">Telecharger une photo</label>
                   <input
                     type="file"
                     accept="image/*"
@@ -173,7 +173,7 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
                       <TextArea value={freelanceForm.description} onChange={(event) => setFreelanceForm({ ...freelanceForm, description: event.target.value })} placeholder="Description freelance" rows="4" />
                     </div>
                     <div className="grid gap-2">
-                      <label className="text-sm font-medium text-slate-700">Disponibilite</label>
+                      <label className="text-sm font-medium text-slate-700">Disponibilité</label>
                       <SelectInput value={freelanceForm.disponibilite} onChange={(event) => setFreelanceForm({ ...freelanceForm, disponibilite: event.target.value })}>
                         <option value="disponible">Disponible</option>
                         <option value="occupe">Occupé</option>
@@ -203,7 +203,7 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
                       <TextInput value={currentUser?.accountStatus || ''} readOnly />
                     </div>
                     <div className="grid gap-2 md:col-span-2">
-                      <label className="text-sm font-medium text-slate-700">Site web (optionnel)</label>
+                      <label className="text-sm font-medium text-slate-700">Votre site web (optionnel)</label>
                       <TextInput type="url" value={freelanceForm.site_web} onChange={(event) => setFreelanceForm({ ...freelanceForm, site_web: event.target.value })} placeholder="https://..." />
                     </div>
                     <div className="grid gap-2 md:col-span-2">
@@ -215,7 +215,7 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
                       <TextInput value={freelanceForm.competences} onChange={(event) => setFreelanceForm({ ...freelanceForm, competences: event.target.value })} placeholder="Compétences (séparées par des virgules)" />
                     </div>
                     <div className="grid gap-2 md:col-span-2">
-                      <label className="text-sm font-medium text-slate-700">Afficher mon profil freelance dans les actualités</label>
+                      <label className="text-sm font-medium text-slate-700">Afficher mon profil freelance dans l'accueil'</label>
                       <SelectInput value={freelanceForm.visible_dans_actualites ? 'true' : 'false'} onChange={(event) => setFreelanceForm({ ...freelanceForm, visible_dans_actualites: event.target.value === 'true' })}>
                         <option value="false">Non</option>
                         <option value="true">Oui</option>
@@ -236,7 +236,7 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
                       <TextInput value={clientForm.entreprise} onChange={(event) => setClientForm({ ...clientForm, entreprise: event.target.value })} placeholder="Entreprise" />
                     </div>
                     <div className="grid gap-2 md:col-span-2">
-                      <label className="text-sm font-medium text-slate-700">Afficher mon profil client dans les actualités</label>
+                      <label className="text-sm font-medium text-slate-700">Afficher mon profil client dans l'accueil'</label>
                       <SelectInput value={clientForm.visible_dans_actualites ? 'true' : 'false'} onChange={(event) => setClientForm({ ...clientForm, visible_dans_actualites: event.target.value === 'true' })}>
                         <option value="false">Non</option>
                         <option value="true">Oui</option>
@@ -265,7 +265,7 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
                     <label className="text-sm font-medium text-slate-700">Visibilite de la ville</label>
                     <SelectInput value={location.ville_publique ? 'true' : 'false'} onChange={(event) => setLocation({ ...location, ville_publique: event.target.value === 'true' })}>
                       <option value="true">Ville publique</option>
-                      <option value="false">Ville privee</option>
+                      <option value="false">Ville privée</option>
                     </SelectInput>
                   </div>
                 </div>
