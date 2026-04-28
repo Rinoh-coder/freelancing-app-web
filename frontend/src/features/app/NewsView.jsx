@@ -187,57 +187,124 @@ function AnimatedCard({ index = 0, children }) {
 /* ─── FreelancerCard ────────────────────────────────────────── */
 
 function FreelancerCard({ freelancer, currentUserId, handleContactFreelancer, handleViewFreelancerProfile, isFollowed, handleToggleFollow, workspaceKind }) {
-  const domainsPreview = (freelancer.domaines || []).slice(0, 2).join(', ');
-  const skillsPreview  = (freelancer.competences || []).slice(0, 3).join(', ');
+  // Affichage de TOUS les domaines sans limitation
+  const allDomains = (freelancer.domaines || []).join(', ');
+  // Affichage de TOUTES les compétences sans limitation
+  const allSkills = (freelancer.competences || []).join(', ');
   const fullName       = `${freelancer.prenom || ''} ${freelancer.nom || ''}`.trim();
   const ratePeriodLabel = getFreelanceRateLabel(freelancer.tarif_type || freelancer.freelanceProfile?.tarif_type);
   const rateValue       = getFreelanceRateValue(freelancer.freelanceProfile || freelancer, freelancer.tarif_type || freelancer.freelanceProfile?.tarif_type);
 
   return (
-    <Panel className="group overflow-hidden p-0 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_32px_rgba(15,23,42,0.08)]">
+    <Panel className="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 p-0 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-12px_rgba(15,23,42,0.12)]">
       {/* Header */}
-      <div className="border-b border-slate-100 bg-gradient-to-br from-blue-50/40 via-white to-white px-5 py-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="border-b border-slate-100/80 bg-gradient-to-br from-blue-50/30 via-white to-white px-5 py-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 flex-1 items-start gap-3.5">
             <AvatarBadge name={fullName} photoUrl={freelancer.photo_profil_url} tone="blue" />
             <div className="min-w-0 flex-1">
-              <TypeBadge icon={<SparkIcon className="h-3 w-3" />} label="Freelance" tone="blue" />
-              <h3 className="mt-1.5 break-words text-[15px] font-bold tracking-tight text-slate-900">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200/60 bg-blue-50/80 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-blue-700 backdrop-blur-sm">
+                <SparkIcon className="h-3 w-3" />
+                Freelance
+              </div>
+              <h3 className="mt-2 break-words text-lg font-bold tracking-tight text-slate-900 transition-colors duration-200 group-hover:text-blue-700">
                 {fullName || 'Freelance'}
               </h3>
-              <p className="mt-0.5 text-sm text-slate-500 font-medium">{freelancer.titre_professionnel}</p>
+              <p className="mt-0.5 text-sm font-medium text-slate-500">{freelancer.titre_professionnel}</p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <StatChip icon={<StarIcon className="h-3 w-3 text-amber-500" />} label="Note" value={`${freelancer.note_moyenne || 0}/5`} tone="slate" />
-            <EngagementChip score={freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0} />
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/70 bg-white/70 px-2.5 py-1 text-xs font-medium text-slate-700 backdrop-blur-sm">
+              <StarIcon className="h-3 w-3 text-amber-500" />
+              <span>{freelancer.note_moyenne || 0}/5</span>
+            </div>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/70 bg-white/70 px-2.5 py-1 text-xs font-medium text-slate-700 backdrop-blur-sm">
+              <div className={`h-1.5 w-1.5 rounded-full ${
+                (freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0) >= 80 ? 'bg-emerald-500' :
+                (freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0) >= 60 ? 'bg-amber-500' : 'bg-slate-400'
+              }`} />
+              <span>Engagement {freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0}%</span>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Body */}
       <div className="px-5 pb-5 pt-4">
-        <p className="text-sm leading-relaxed text-slate-600">{freelancer.description}</p>
-        <div className="mt-4 space-y-2 text-sm">
-          <p className="inline-flex items-center gap-2 text-slate-600">
-            <SparkIcon className="h-3.5 w-3.5 shrink-0 text-blue-500" />
-            <span className="font-semibold text-slate-800">Domaines :</span>
-            <span>{domainsPreview || 'Non renseigné'}</span>
-          </p>
-          <p className="inline-flex items-center gap-2 text-slate-600">
-            <CheckIcon className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-            <span className="font-semibold text-slate-800">Compétences :</span>
-            <span>{skillsPreview || 'Non renseigné'}</span>
-          </p>
-          <p className="inline-flex items-center gap-2 text-slate-600">
-            <CoinIcon className="h-3.5 w-3.5 shrink-0 text-amber-500" />
-            <span className="font-semibold text-slate-800">Tarif min :</span>
-            <span>{rateValue > 0 ? `${rateValue} Ar / ${ratePeriodLabel}` : 'Non renseigné'}</span>
-          </p>
+        <p className="text-sm leading-relaxed text-slate-600 line-clamp-3">{freelancer.description}</p>
+        
+        {/* Section informations - chaque élément sur sa propre ligne avec TOUS les contenus */}
+        <div className="mt-4 space-y-3">
+          {/* Domaines - ligne complète avec TOUS les domaines */}
+          <div className="flex items-start gap-2.5 text-sm">
+            <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-blue-50">
+              <SparkIcon className="h-3.5 w-3.5 text-blue-600" />
+            </div>
+            <div className="flex flex-col gap-1 flex-1">
+              <span className="font-semibold text-slate-800">Domaines</span>
+              <div className="flex flex-wrap gap-1.5">
+                {(freelancer.domaines || []).map((domaine, index) => (
+                  <span key={index} className="inline-block rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700 border border-blue-100">
+                    {domaine}
+                  </span>
+                ))}
+                {(!freelancer.domaines || freelancer.domaines.length === 0) && (
+                  <span className="text-slate-400 italic">Non renseigné</span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Compétences - ligne complète avec TOUTES les compétences */}
+          <div className="flex items-start gap-2.5 text-sm">
+            <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-emerald-50">
+              <CheckIcon className="h-3.5 w-3.5 text-emerald-600" />
+            </div>
+            <div className="flex flex-col gap-1 flex-1">
+              <span className="font-semibold text-slate-800">Compétences</span>
+              <div className="flex flex-wrap gap-1.5">
+                {(freelancer.competences || []).map((competence, index) => (
+                  <span key={index} className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 border border-emerald-100">
+                    {competence}
+                  </span>
+                ))}
+                {(!freelancer.competences || freelancer.competences.length === 0) && (
+                  <span className="text-slate-400 italic">Non renseigné</span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Tarif - ligne complète */}
+          <div className="flex items-start gap-2.5 text-sm">
+            <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-amber-50">
+              <CoinIcon className="h-3.5 w-3.5 text-amber-600" />
+            </div>
+            <div className="flex flex-col gap-1 flex-1">
+              <span className="font-semibold text-slate-800">Tarif</span>
+              <div>
+                {rateValue > 0 ? (
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 text-sm font-semibold text-amber-700 border border-amber-100">
+                    {rateValue.toLocaleString()} Ar
+                    <span className="text-xs font-normal text-amber-600">/ {ratePeriodLabel}</span>
+                  </span>
+                ) : (
+                  <span className="text-slate-400 italic">Non renseigné</span>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
+
+        {/* Localisation */}
         <div className="mt-4">
-          <StatChip icon={<LocationIcon className="h-3 w-3" />} label="Pays" value={freelancer.location?.pays || 'Madagascar'} tone="blue" />
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1.5 text-xs font-medium text-slate-700 backdrop-blur-sm">
+            <LocationIcon className="h-3 w-3" />
+            {freelancer.location?.pays || 'Madagascar'}
+          </div>
         </div>
+
+        {/* Actions */}
         <ProfileActions
           freelancer={freelancer}
           currentUserId={currentUserId}
