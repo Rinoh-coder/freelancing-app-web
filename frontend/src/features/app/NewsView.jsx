@@ -202,7 +202,6 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
                 Client
               </div>
               <h3 className="mt-1 break-words text-lg font-semibold text-slate-950">{displayName || 'Profil client'}</h3>
-              <p className="mt-1 text-sm text-slate-600">{'Client'}</p>
             </div>
           </div>
         </div>
@@ -403,7 +402,7 @@ function MissionCard({ mission, setView, currentUser, workspaceKind, handleApply
         <p className="text-sm leading-6 text-slate-700">{mission.description}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <StatChip icon={<BriefcaseIcon className="h-3.5 w-3.5" />} label="Domaine" value={mission.domaine || 'N/A'} tone="blue" />
-          <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Zone" value={mission.pays || 'Madagascar'} tone="violet" />
+          <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Pays" value={mission.pays || 'Madagascar'} tone="violet" />
         </div>
         <div className="mt-4 text-sm text-slate-700">
           <p><span className="font-semibold text-slate-900">Publication :</span> {formatDate(mission.date_publication, 'Date non definie')}</p>

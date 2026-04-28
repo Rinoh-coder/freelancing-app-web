@@ -180,10 +180,6 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
               </div>
             </div>
           </div>
-          <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-slate-500">
-            <ClockIcon className="h-4 w-4 shrink-0" />
-            <span className="break-words">Analyse sur {periodLabel}</span>
-          </div>
         </Panel>
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
