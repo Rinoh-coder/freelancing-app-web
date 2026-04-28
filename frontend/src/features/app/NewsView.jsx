@@ -321,21 +321,27 @@ function FreelancerCard({ freelancer, currentUserId, handleContactFreelancer, ha
 
 /* ─── ClientCard ────────────────────────────────────────────── */
 
-function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContactClient, workspaceKind }) {
-  const displayName     = client.clientProfile?.nom_affichage || `${client.prenom || ''} ${client.nom || ''}`.trim();
-  const totalMissions   = client.missions?.length || 0;
-  const missionsEnCours = client.missions?.filter((m) => m.statut === 'en_cours' || m.statut === 'ouverte').length || 0;
+function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContactClient, workspaceKind, allMissions = [] }) {
+  const displayName = client.clientProfile?.nom_affichage || `${client.prenom || ''} ${client.nom || ''}`.trim();
+  
+  // Calculer les missions du client à partir de toutes les missions disponibles
+  const clientMissions = allMissions.filter((mission) => Number(mission.owner?.id) === Number(client.id));
+  const totalMissions = clientMissions.length;
+  const missionsEnCours = clientMissions.filter((m) => m.statut === 'en_cours' || m.statut === 'ouverte').length;
 
   return (
-    <Panel className="group overflow-hidden p-0 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_32px_rgba(16,185,129,0.08)]">
+    <Panel className="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 p-0 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-12px_rgba(16,185,129,0.15)]">
       {/* Header */}
-      <div className="border-b border-slate-100 bg-gradient-to-br from-emerald-50/50 via-white to-white px-5 py-4">
+      <div className="border-b border-slate-100/80 bg-gradient-to-br from-emerald-50/30 via-white to-white px-5 py-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-start gap-3.5">
             <AvatarBadge name={displayName} photoUrl={client.photo_profil_url} tone="violet" />
             <div className="min-w-0 flex-1">
-              <TypeBadge icon={<UserIcon className="h-3 w-3" />} label="Client" tone="emerald" />
-              <h3 className="mt-1.5 break-words text-[15px] font-bold tracking-tight text-slate-900">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/60 bg-emerald-50/80 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-700 backdrop-blur-sm">
+                <UserIcon className="h-3 w-3" />
+                Client
+              </div>
+              <h3 className="mt-2 break-words text-lg font-bold tracking-tight text-slate-900 transition-colors duration-200 group-hover:text-emerald-700">
                 {displayName || 'Profil client'}
               </h3>
             </div>
@@ -345,33 +351,43 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
 
       {/* Body */}
       <div className="px-5 pb-5 pt-4">
-        <p className="text-sm leading-relaxed text-slate-600">
+        <p className="text-sm leading-relaxed text-slate-600 line-clamp-3">
           {client.bio || 'Ce client est disponible pour présenter ses besoins et publier de nouvelles missions.'}
         </p>
 
-        {/* Stats grid */}
-        <div className="mt-4 grid grid-cols-2 gap-2.5">
-          <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-3 text-center transition-all duration-200 hover:border-emerald-100 hover:bg-emerald-50/40">
-            <BriefcaseIcon className="mx-auto h-4 w-4 text-emerald-500" />
-            <p className="mt-1.5 text-[11px] font-medium text-slate-500">Missions totales</p>
-            <p className="text-2xl font-bold tracking-tight text-slate-900">{totalMissions}</p>
+        {/* Stats grid - maintenant avec les vraies valeurs */}
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="group/stat rounded-xl border border-slate-100 bg-gradient-to-br from-slate-50/50 to-white p-3 text-center transition-all duration-200 hover:border-emerald-200 hover:bg-emerald-50/20 hover:shadow-sm">
+            <BriefcaseIcon className="mx-auto h-5 w-5 text-emerald-500 transition-transform duration-200 group-hover/stat:scale-110" />
+            <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Missions totales</p>
+            <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">{totalMissions}</p>
           </div>
-          <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-3 text-center transition-all duration-200 hover:border-emerald-100 hover:bg-emerald-50/40">
-            <span className="block text-center text-base leading-none">📋</span>
-            <p className="mt-1.5 text-[11px] font-medium text-slate-500">En cours</p>
-            <p className="text-2xl font-bold tracking-tight text-emerald-600">{missionsEnCours}</p>
+          <div className="group/stat rounded-xl border border-slate-100 bg-gradient-to-br from-slate-50/50 to-white p-3 text-center transition-all duration-200 hover:border-emerald-200 hover:bg-emerald-50/20 hover:shadow-sm">
+            <div className="mx-auto flex h-5 w-5 items-center justify-center">
+              <span className="text-lg leading-none">📋</span>
+            </div>
+            <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Missions en cours</p>
+            <p className="mt-1 text-2xl font-bold tracking-tight text-emerald-600">{missionsEnCours}</p>
           </div>
         </div>
 
+        {/* Localisation */}
         <div className="mt-4">
-          <StatChip icon={<LocationIcon className="h-3 w-3" />} label="Pays" value={client.location?.pays || 'Madagascar'} tone="emerald" />
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1.5 text-xs font-medium text-slate-700 backdrop-blur-sm">
+            <LocationIcon className="h-3 w-3" />
+            {client.location?.pays || 'Madagascar'}
+          </div>
         </div>
 
+        {/* Actions */}
         {workspaceKind !== 'admin' && (
           <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-            <IconButton type="button" title="Message" aria-label="Message"
+            <IconButton 
+              type="button" 
+              title="Message" 
+              aria-label="Message"
               onClick={() => handleContactClient(client.id, displayName)}
-              className="hover:bg-emerald-50 hover:text-emerald-600 transition-all duration-150"
+              className="transition-all duration-200 hover:scale-110 hover:bg-emerald-50 hover:text-emerald-600"
             >
               <MessageIcon className="h-4.5 w-4.5" />
             </IconButton>
@@ -672,6 +688,7 @@ export function NewsView({
                     handleToggleFollowClient={handleToggleFollowClient}
                     workspaceKind={workspaceKind}
                     isFollowed={followedClients.some((f) => f.id === item.data.id)}
+                    allMissions={missions}
                   />
                 )}
                 {item.type === 'mission' && (
