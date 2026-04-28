@@ -5,19 +5,28 @@ import { SecondaryButton } from '../../components/ui/SecondaryButton.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { IconButton } from '../../components/ui/IconButton.jsx';
 import { TextArea } from '../../components/ui/TextArea.jsx';
-import { CheckDoubleIcon, CheckIcon, CloseIcon, DotsIcon, DownloadIcon, EyeIcon, EyeOffIcon, FileIcon, FlagIcon, LockIcon, MicIcon, PaperclipIcon, PencilIcon, SearchIcon, SendIcon, SmileIcon, StopIcon, TrashIcon, UnlockIcon, UserIcon } from '../../components/ui/icons.jsx';
+import {
+  CheckDoubleIcon, CheckIcon, CloseIcon, DotsIcon, DownloadIcon,
+  EyeIcon, EyeOffIcon, FileIcon, FlagIcon, LockIcon, MicIcon,
+  PaperclipIcon, PencilIcon, SearchIcon, SendIcon, SmileIcon,
+  StopIcon, TrashIcon, UnlockIcon, UserIcon,
+} from '../../components/ui/icons.jsx';
 import { resolvePhotoUrl } from '../../utils/url.js';
 
 const QUICK_REACTIONS = ['\u{2764}\u{FE0F}', '\u{1F62E}', '\u{1F602}', '\u{1F91D}', '\u{1F44E}'];
 
+/* ─── Avatar ──────────────────────────────────────────────── */
+
 function Avatar({ label, photoUrl, className = '', online = false }) {
   const [avatarError, setAvatarError] = useState(false);
-  const initials = String(label || 'B').split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
+  const initials = String(label || 'B')
+    .split(' ').filter(Boolean).slice(0, 2)
+    .map((p) => p[0]).join('').toUpperCase();
   const resolvedUrl = resolvePhotoUrl(photoUrl || '');
 
   return (
-    <div className="relative">
-      <div className={`flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-blue-500 to-violet-500 text-sm font-bold text-white shadow-md transition-transform hover:scale-105 ${className}`}>
+    <div className="relative shrink-0">
+      <div className={`flex items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-blue-500 via-violet-500 to-fuchsia-500 font-bold text-white shadow-sm ring-2 ring-white transition-all duration-200 hover:shadow-md hover:ring-blue-100 ${className}`}>
         {resolvedUrl && !avatarError ? (
           <img
             src={resolvedUrl}
@@ -30,78 +39,105 @@ function Avatar({ label, photoUrl, className = '', online = false }) {
         )}
       </div>
       {online && (
-        <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500"></span>
+        <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500 shadow-sm" />
       )}
     </div>
   );
 }
 
+/* ─── PresenceDot ─────────────────────────────────────────── */
+
 function PresenceDot({ online }) {
   return (
     <span
-      className={`inline-flex h-2.5 w-2.5 shrink-0 rounded-full transition-all duration-300 ${online ? 'bg-emerald-500 shadow-lg shadow-emerald-500/30' : 'bg-rose-400'}`}
+      className={`inline-flex h-2 w-2 shrink-0 rounded-full transition-all duration-500 ${
+        online
+          ? 'bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.15)]'
+          : 'bg-slate-300'
+      }`}
       title={online ? 'En ligne' : 'Hors ligne'}
       aria-label={online ? 'En ligne' : 'Hors ligne'}
     />
   );
 }
 
+/* ─── ReportDialog ────────────────────────────────────────── */
+
 function ReportDialog({ open, conversationTitle, description, setDescription, onCancel, onConfirm, submitting }) {
   useEffect(() => {
     if (!open) return undefined;
-
-    const previousOverflow = document.body.style.overflow;
+    const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onCancel();
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
+    const onKey = (e) => { if (e.key === 'Escape') onCancel(); };
+    window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
     };
   }, [open, onCancel]);
 
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200" role="dialog" aria-modal="true" aria-labelledby="report-dialog-title">
-      <button type="button" className="absolute inset-0 bg-slate-950/45 backdrop-blur-[2px]" aria-label="Fermer le signalement" onClick={onCancel} />
-      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl animate-in zoom-in-95 duration-200">
-        <div className="flex items-start justify-between gap-3 bg-gradient-to-r from-rose-50 to-white px-5 py-5 sm:px-6">
-          <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-rose-600 text-white shadow-md">
-              <FlagIcon className="h-5 w-5" />
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="report-dialog-title"
+    >
+      {/* Backdrop */}
+      <button
+        type="button"
+        className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm transition-opacity"
+        aria-label="Fermer le signalement"
+        onClick={onCancel}
+      />
+
+      {/* Modal */}
+      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-gradient-to-br from-rose-50/60 to-white px-5 py-5 sm:px-6">
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-rose-600 text-white shadow-sm">
+              <FlagIcon className="h-4.5 w-4.5" />
             </div>
             <div>
-              <h2 id="report-dialog-title" className="text-lg font-semibold text-slate-950">Signaler la discussion</h2>
-              <p className="mt-1 text-sm leading-6 text-slate-600">Explique brievement ce qui se passe pour nous aider à intervenir.</p>
-              {conversationTitle ? <p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{conversationTitle}</p> : null}
+              <h2 id="report-dialog-title" className="text-[15px] font-bold text-slate-900">
+                Signaler la discussion
+              </h2>
+              <p className="mt-0.5 text-sm text-slate-500">
+                Décris brièvement le problème pour nous aider à intervenir.
+              </p>
+              {conversationTitle && (
+                <p className="mt-2 text-[11px] font-semibold uppercase tracking-widest text-slate-400">
+                  {conversationTitle}
+                </p>
+              )}
             </div>
           </div>
           <IconButton type="button" onClick={onCancel} aria-label="Fermer" title="Fermer">
-            <CloseIcon className="h-4.5 w-4.5" />
+            <CloseIcon className="h-4 w-4" />
           </IconButton>
         </div>
 
-        <div className="space-y-4 px-5 py-5 sm:px-6">
-          <div className="grid gap-2">
-            <label className="text-sm font-medium text-slate-700">Raison du signalement</label>
-            <TextArea
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              rows="5"
-              placeholder="Décrivez le problème (spam, comportement inapproprié, etc.)"
-              className="focus:ring-2 focus:ring-rose-500/20"
-            />
-          </div>
-          <p className="text-xs leading-5 text-slate-500">Votre signalement sera transmis à notre équipe avec ce message. Minimum 10 caractères.</p>
+        {/* Body */}
+        <div className="space-y-3 px-5 py-5 sm:px-6">
+          <label className="block text-sm font-semibold text-slate-700">
+            Raison du signalement
+          </label>
+          <TextArea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows="5"
+            placeholder="Décrivez le problème (spam, comportement inapproprié, etc.)"
+          />
+          <p className="text-[12px] leading-5 text-slate-400">
+            Votre signalement sera transmis à notre équipe. Minimum 10 caractères.
+          </p>
         </div>
 
-        <div className="flex flex-col-reverse gap-2 border-t border-slate-200/70 bg-slate-50/50 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+        {/* Footer */}
+        <div className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
           <SecondaryButton type="button" className="w-full sm:w-auto" onClick={onCancel}>
             Annuler
           </SecondaryButton>
@@ -109,9 +145,9 @@ function ReportDialog({ open, conversationTitle, description, setDescription, on
             type="button"
             onClick={onConfirm}
             disabled={submitting || String(description || '').trim().length < 10}
-            className="w-full !bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 sm:w-auto"
+            className="w-full !bg-rose-600 hover:!bg-rose-700 sm:w-auto"
           >
-            {submitting ? 'Envoi...' : 'Envoyer'}
+            {submitting ? 'Envoi…' : 'Envoyer le signalement'}
           </PrimaryButton>
         </div>
       </div>
@@ -119,193 +155,255 @@ function ReportDialog({ open, conversationTitle, description, setDescription, on
   );
 }
 
+/* ─── ConversationItem ────────────────────────────────────── */
+
 function ConversationItem({ conversation, isActive, onSelect }) {
-  const preview = conversation.lastMessage?.contenu || 'Aucun message';
+  const preview     = conversation.lastMessage?.contenu || 'Aucun message';
   const unreadCount = Number(conversation.unreadCount || 0);
-  const isDirect = conversation.type_conversation === 'directe';
+  const isDirect    = conversation.type_conversation === 'directe';
 
   return (
     <button
       type="button"
       onClick={onSelect}
-      className={`
-        group flex h-16 items-center gap-3 px-4 text-left transition-all duration-200
-        ${isActive 
-          ? 'bg-gradient-to-r from-blue-50 to-white border-l-4 border-blue-500 shadow-inner' 
-          : 'hover:bg-gradient-to-r hover:from-slate-50 hover:to-white'
-        }
-      `}
+      className={`group flex w-full items-center gap-3 px-4 py-3.5 text-left transition-all duration-150 ${
+        isActive
+          ? 'bg-blue-50/80 ring-inset ring-1 ring-blue-100'
+          : 'hover:bg-slate-50/80 active:bg-slate-100/80'
+      }`}
     >
-      <Avatar label={conversation.titre} photoUrl={conversation.avatar_url} online={conversation.other_online} className="h-10 w-10 text-[11px]" />
+      <Avatar
+        label={conversation.titre}
+        photoUrl={conversation.avatar_url}
+        online={conversation.other_online}
+        className="h-10 w-10 text-[11px]"
+      />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            {isDirect ? <PresenceDot online={Boolean(conversation.other_online)} /> : null}
-            <p className={`truncate text-sm font-semibold ${isActive ? 'text-blue-700' : 'text-slate-900'}`}>{conversation.titre}</p>
+            {isDirect && <PresenceDot online={Boolean(conversation.other_online)} />}
+            <p className={`truncate text-[13px] font-semibold transition-colors ${
+              isActive ? 'text-blue-700' : 'text-slate-900 group-hover:text-slate-800'
+            }`}>
+              {conversation.titre}
+            </p>
           </div>
-          {unreadCount > 0 ? (
-            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-blue-600 px-1.5 py-0.5 text-[11px] font-bold text-white shadow-sm animate-pulse">
+          {unreadCount > 0 && (
+            <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-blue-500 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
               {unreadCount > 99 ? '99+' : unreadCount}
             </span>
-          ) : null}
+          )}
         </div>
-        <p className="mt-1 truncate text-xs text-slate-500">{preview}</p>
+        <p className={`mt-0.5 truncate text-[12px] transition-colors ${
+          isActive ? 'text-blue-500/70' : 'text-slate-400'
+        }`}>
+          {preview}
+        </p>
       </div>
     </button>
   );
 }
 
-function MessageBubble({ message, currentUser, onStartEdit, onDelete, onReact, onDownloadAttachment, onPreviewAttachment, editingMessageId, openMenuId, setOpenMenuId, openReactionId, setOpenReactionId }) {
-  const isOwn = message.author?.id === currentUser?.id;
-  const reactions = message.reactions || [];
-  const attachments = message.attachments || [];
-  const canReact = !isOwn && !message.deleted;
-  const canManage = isOwn && !message.deleted;
-  const showMenu = openMenuId === message.id;
-  const showReactions = openReactionId === message.id;
+/* ─── ActionButton (header de conversation) ───────────────── */
+
+function HeaderActionButton({ onClick, title, tone = 'slate', children }) {
+  const toneClass =
+    tone === 'emerald' ? 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:shadow-emerald-100' :
+    tone === 'amber'   ? 'bg-amber-50   text-amber-600   hover:bg-amber-100   hover:shadow-amber-100'   :
+    tone === 'blue'    ? 'bg-blue-50    text-blue-600    hover:bg-blue-100    hover:shadow-blue-100'     :
+    tone === 'rose'    ? 'bg-rose-50    text-rose-600    hover:bg-rose-100    hover:shadow-rose-100'     :
+    tone === 'red'     ? 'bg-red-50     text-red-600     hover:bg-red-100     hover:shadow-red-100'      :
+                         'bg-slate-100  text-slate-600   hover:bg-slate-200   hover:shadow-slate-100';
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={title}
+      className={`flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-150 hover:shadow-md active:scale-95 ${toneClass}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+/* ─── MessageBubble ───────────────────────────────────────── */
+
+function MessageBubble({
+  message, currentUser, onStartEdit, onDelete, onReact,
+  onDownloadAttachment, onPreviewAttachment,
+  editingMessageId, openMenuId, setOpenMenuId, openReactionId, setOpenReactionId,
+}) {
+  const isOwn        = message.author?.id === currentUser?.id;
+  const reactions    = message.reactions || [];
+  const attachments  = message.attachments || [];
+  const canReact     = !isOwn && !message.deleted;
+  const canManage    = isOwn && !message.deleted;
+  const showMenu     = openMenuId === message.id;
+  const showReactions= openReactionId === message.id;
 
   function toggleMenu() {
     setOpenReactionId(null);
     setOpenMenuId(showMenu ? null : message.id);
   }
-
   function toggleReactions() {
     setOpenMenuId(null);
     setOpenReactionId(showReactions ? null : message.id);
   }
-
   function handleReactionClick(emoji) {
     onReact(message.id, emoji);
     setOpenReactionId(null);
   }
-
   function handleReactionBadgeClick(emoji, byCurrentUser) {
     if (!byCurrentUser) return;
     onReact(message.id, emoji);
   }
 
   return (
-    <div className={`group flex ${isOwn ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-2 duration-300`}>
-      <div className="relative flex max-w-[min(92%,28rem)] items-end gap-2 sm:max-w-[82%]">
+    <div className={`group flex ${isOwn ? 'justify-end' : 'justify-start'}`}>
+      <div className={`relative flex max-w-[min(88%,26rem)] items-end gap-2 sm:max-w-[78%] ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}>
+
+        {/* Avatar */}
         {!isOwn && (
-          <div className="transition-transform hover:scale-105">
-            <Avatar label={`${message.author?.prenom || ''} ${message.author?.nom || ''}`} photoUrl={message.author?.photo_profil_url} className="h-8 w-8 text-[10px]" />
-          </div>
+          <Avatar
+            label={`${message.author?.prenom || ''} ${message.author?.nom || ''}`}
+            photoUrl={message.author?.photo_profil_url}
+            className="h-8 w-8 text-[10px]"
+          />
         )}
 
-        <div>
-          {!isOwn && <p className="mb-1 ml-2 text-xs font-medium text-slate-500">{message.author ? `${message.author.prenom} ${message.author.nom}` : 'Auteur'}</p>}
-          <div className={`
-            relative overflow-hidden transition-all duration-200
-            ${isOwn 
-              ? 'rounded-[20px] rounded-br-md bg-gradient-to-r from-blue-500 to-violet-600 text-white shadow-md hover:shadow-lg' 
-              : 'rounded-[20px] rounded-bl-md bg-white shadow-md ring-1 ring-slate-200 hover:shadow-lg'
-            }
-          `}>
+        <div className="min-w-0">
+          {/* Auteur */}
+          {!isOwn && (
+            <p className="mb-1.5 ml-1 text-[11px] font-semibold text-slate-400">
+              {message.author ? `${message.author.prenom} ${message.author.nom}` : 'Auteur'}
+            </p>
+          )}
+
+          {/* Bulle */}
+          <div className={`relative overflow-hidden transition-all duration-200 ${
+            isOwn
+              ? 'rounded-[18px] rounded-br-[4px] bg-gradient-to-br from-blue-500 to-violet-600 text-white shadow-md shadow-blue-500/20 hover:shadow-lg hover:shadow-blue-500/25'
+              : 'rounded-[18px] rounded-bl-[4px] bg-white text-slate-800 shadow-sm ring-1 ring-slate-200/80 hover:shadow-md hover:ring-slate-300/60'
+          }`}>
             {message.deleted ? (
-              <div className={isOwn ? 'flex items-center gap-2 px-4 py-3 text-blue-100' : 'flex items-center gap-2 px-4 py-3 text-slate-500'}>
-                <TrashIcon className="h-4 w-4" />
+              <div className={`flex items-center gap-2 px-4 py-3 ${isOwn ? 'text-blue-200' : 'text-slate-400'}`}>
+                <TrashIcon className="h-3.5 w-3.5" />
                 <p className="text-sm italic">Message supprimé</p>
               </div>
             ) : (
               <>
-                {message.contenu && <p className="px-4 py-3 text-sm leading-6">{message.contenu}</p>}
+                {message.contenu && (
+                  <p className="px-4 py-3 text-sm leading-relaxed">{message.contenu}</p>
+                )}
                 {attachments.length > 0 && (
-                  <div className="mt-2 grid gap-2 px-4 pb-3">
-                    {attachments.map((attachment) => (
-                      attachment.mime_type?.startsWith('audio/')
-                        ? (
-                          <AudioAttachment
-                            key={attachment.id}
-                            attachment={attachment}
-                            onPreviewAttachment={onPreviewAttachment}
-                          />
-                        )
-                        : (
-                          <button
-                            key={attachment.id}
-                            type="button"
-                            disabled={!attachment.available}
-                            onClick={() => attachment.available ? onDownloadAttachment?.(attachment.id, attachment.nom_original) : null}
-                            className={`group/attach flex items-center gap-3 rounded-xl transition-all duration-200 ${
-                              attachment.available 
-                                ? 'bg-white/90 px-3 py-2 text-left shadow-sm hover:shadow-md hover:scale-[1.02]' 
-                                : 'bg-white/50 px-3 py-2 text-left opacity-70'
-                            }`}
-                          >
-                            <span className={attachment.available ? 'flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-emerald-200 text-emerald-700' : 'flex h-9 w-9 items-center justify-center rounded-xl bg-rose-100 text-rose-700'}>
-                              <FileIcon className="h-4.5 w-4.5" />
+                  <div className="mt-1 grid gap-2 px-3 pb-3">
+                    {attachments.map((attachment) =>
+                      attachment.mime_type?.startsWith('audio/') ? (
+                        <AudioAttachment
+                          key={attachment.id}
+                          attachment={attachment}
+                          onPreviewAttachment={onPreviewAttachment}
+                        />
+                      ) : (
+                        <button
+                          key={attachment.id}
+                          type="button"
+                          disabled={!attachment.available}
+                          onClick={() => attachment.available && onDownloadAttachment?.(attachment.id, attachment.nom_original)}
+                          className={`group/att flex items-center gap-3 rounded-xl text-left transition-all duration-150 ${
+                            attachment.available
+                              ? 'bg-white/90 px-3 py-2.5 shadow-sm hover:bg-white hover:shadow-md active:scale-[0.98]'
+                              : 'bg-white/40 px-3 py-2.5 opacity-60'
+                          }`}
+                        >
+                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                            attachment.available
+                              ? 'bg-emerald-100 text-emerald-600'
+                              : 'bg-slate-100 text-slate-400'
+                          }`}>
+                            <FileIcon className="h-4 w-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[13px] font-semibold text-slate-800">{attachment.nom_original}</span>
+                            <span className="block text-[11px] text-slate-400">
+                              {attachment.available ? 'Télécharger' : 'Indisponible'}
                             </span>
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate text-sm font-semibold">{attachment.nom_original}</span>
-                              <span className="block text-[11px] text-slate-500">
-                                {attachment.available ? 'Disponible' : 'Indisponible'}
-                              </span>
-                            </span>
-                            <span className={attachment.available ? 'text-emerald-600 group-hover/attach:translate-x-0.5 transition-transform' : 'text-rose-500'}>
-                              <DownloadIcon className="h-4 w-4" />
-                            </span>
-                          </button>
-                        )
-                    ))}
+                          </span>
+                          {attachment.available && (
+                            <DownloadIcon className="h-3.5 w-3.5 shrink-0 text-emerald-500 transition-transform duration-150 group-hover/att:translate-y-0.5" />
+                          )}
+                        </button>
+                      )
+                    )}
                   </div>
                 )}
               </>
             )}
-            {message.edited && <p className={isOwn ? 'px-4 pb-2 text-[11px] text-blue-100' : 'px-4 pb-2 text-[11px] text-slate-400'}>Modifié</p>}
+            {message.edited && (
+              <p className={`px-4 pb-2 text-[10px] ${isOwn ? 'text-blue-200' : 'text-slate-400'}`}>
+                Modifié
+              </p>
+            )}
           </div>
-          <div className={isOwn ? 'mt-1 flex items-center justify-end gap-2 pr-1' : 'mt-1 flex items-center gap-2 pl-1'}>
+
+          {/* Meta : reactions + lu */}
+          <div className={`mt-1.5 flex items-center gap-2 ${isOwn ? 'justify-end pr-1' : 'pl-1'}`}>
             {reactions.length > 0 && (
-              <div className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-1 text-xs shadow-md ring-1 ring-slate-200 animate-in fade-in duration-200">
+              <div className="inline-flex items-center gap-0.5 rounded-full bg-white px-2 py-1 text-xs shadow-sm ring-1 ring-slate-200/80">
                 {reactions.map((reaction) => (
                   <button
                     key={`${message.id}-${reaction.emoji}`}
                     type="button"
                     onClick={() => handleReactionBadgeClick(reaction.emoji, reaction.byCurrentUser)}
-                    className={`transition-all duration-200 ${
-                      reaction.byCurrentUser 
-                        ? 'rounded-full bg-gradient-to-r from-blue-50 to-blue-100 px-1.5 py-0.5 font-semibold text-blue-700 hover:scale-110' 
-                        : 'cursor-default rounded-full px-1.5 py-0.5 text-slate-600 hover:scale-110'
+                    className={`rounded-full px-1 py-0.5 transition-all duration-150 ${
+                      reaction.byCurrentUser
+                        ? 'bg-blue-50 font-semibold text-blue-700 hover:bg-blue-100 hover:scale-110'
+                        : 'text-slate-600 hover:scale-110'
                     }`}
-                    title={reaction.byCurrentUser ? `Retirer ${reaction.emoji}` : `${reaction.emoji} ${reaction.count}`}
+                    title={reaction.byCurrentUser ? `Retirer ${reaction.emoji}` : `${reaction.emoji}`}
                   >
-                    {reaction.emoji} {reaction.count > 1 ? reaction.count : ''}
+                    {reaction.emoji}{reaction.count > 1 ? ` ${reaction.count}` : ''}
                   </button>
                 ))}
               </div>
             )}
             {isOwn && (
               <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-                {message.seenByOthers ? <CheckDoubleIcon className="h-3.5 w-3.5 text-blue-400 animate-in fade-in" /> : <CheckIcon className="h-3.5 w-3.5" />}
-                {message.deleted ? 'Supprimé' : message.seenByOthers ? null : 'Envoyé'}
+                {message.seenByOthers
+                  ? <CheckDoubleIcon className="h-3.5 w-3.5 text-blue-400" />
+                  : <CheckIcon className="h-3.5 w-3.5" />
+                }
+                {!message.deleted && !message.seenByOthers && <span>Envoyé</span>}
               </span>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-1 opacity-0 transition-all duration-200 group-hover:opacity-100">
+        {/* Actions (hover) */}
+        <div className={`flex shrink-0 items-center gap-1 opacity-0 transition-all duration-150 group-hover:opacity-100 ${isOwn ? 'flex-row-reverse' : ''}`}>
           {canReact && (
             <div className="relative">
-              <button 
-                type="button" 
-                title="Réagir au message" 
-                onClick={toggleReactions} 
-                className={`transition-all duration-200 hover:scale-110 ${
-                  showReactions 
-                    ? 'flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-blue-100 to-blue-200 text-blue-700 shadow-md ring-1 ring-blue-300' 
-                    : 'flex h-8 w-8 items-center justify-center rounded-full bg-white text-slate-500 shadow-md ring-1 ring-slate-200 hover:bg-slate-50'
+              <button
+                type="button"
+                title="Réagir"
+                onClick={toggleReactions}
+                className={`flex h-7 w-7 items-center justify-center rounded-full transition-all duration-150 hover:scale-110 ${
+                  showReactions
+                    ? 'bg-blue-100 text-blue-700 shadow-sm ring-1 ring-blue-200'
+                    : 'bg-white text-slate-400 shadow-sm ring-1 ring-slate-200 hover:text-slate-600'
                 }`}
               >
-                <SmileIcon className="h-4 w-4" />
+                <SmileIcon className="h-3.5 w-3.5" />
               </button>
               {showReactions && (
-                <div className="absolute bottom-10 right-0 z-10 flex items-center gap-1 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-slate-200 animate-in zoom-in-95 duration-150">
+                <div className="absolute bottom-9 right-0 z-20 flex items-center gap-1 rounded-2xl bg-white px-2 py-2 shadow-xl ring-1 ring-slate-200/80">
                   {QUICK_REACTIONS.map((emoji) => (
-                    <button 
-                      key={emoji} 
-                      type="button" 
-                      onClick={() => handleReactionClick(emoji)} 
-                      className="flex h-9 w-9 items-center justify-center rounded-full text-lg transition-all duration-200 hover:scale-125 hover:bg-gradient-to-br hover:from-slate-100 hover:to-slate-200"
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={() => handleReactionClick(emoji)}
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-base transition-all duration-150 hover:scale-125 hover:bg-slate-100"
                     >
                       {emoji}
                     </button>
@@ -317,26 +415,35 @@ function MessageBubble({ message, currentUser, onStartEdit, onDelete, onReact, o
 
           {canManage && (
             <div className="relative">
-              <button 
-                type="button" 
-                title="Actions du message" 
-                onClick={toggleMenu} 
-                className={`transition-all duration-200 hover:scale-110 ${
-                  showMenu 
-                    ? 'flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-blue-100 to-blue-200 text-blue-700 shadow-md ring-1 ring-blue-300' 
-                    : 'flex h-8 w-8 items-center justify-center rounded-full bg-white text-slate-500 shadow-md ring-1 ring-slate-200 hover:bg-slate-50'
+              <button
+                type="button"
+                title="Actions"
+                onClick={toggleMenu}
+                className={`flex h-7 w-7 items-center justify-center rounded-full transition-all duration-150 hover:scale-110 ${
+                  showMenu
+                    ? 'bg-blue-100 text-blue-700 shadow-sm ring-1 ring-blue-200'
+                    : 'bg-white text-slate-400 shadow-sm ring-1 ring-slate-200 hover:text-slate-600'
                 }`}
               >
-                <DotsIcon className="h-4 w-4" />
+                <DotsIcon className="h-3.5 w-3.5" />
               </button>
               {showMenu && (
-                <div className="absolute right-0 top-10 z-10 min-w-40 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-slate-200 animate-in slide-in-from-top-2 duration-150">
-                  <button type="button" onClick={() => { onStartEdit(message); setOpenMenuId(null); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition-all duration-200 hover:bg-gradient-to-r hover:from-slate-50 hover:to-slate-100 hover:translate-x-0.5">
-                    <PencilIcon className="h-4 w-4" />
+                <div className="absolute right-0 top-9 z-20 min-w-[148px] overflow-hidden rounded-xl bg-white shadow-xl ring-1 ring-slate-200/80">
+                  <button
+                    type="button"
+                    onClick={() => { onStartEdit(message); setOpenMenuId(null); }}
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition-all duration-150 hover:bg-slate-50 hover:text-slate-900"
+                  >
+                    <PencilIcon className="h-3.5 w-3.5 text-slate-400" />
                     Modifier
                   </button>
-                  <button type="button" onClick={() => { onDelete(message.id); setOpenMenuId(null); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-red-600 transition-all duration-200 hover:bg-gradient-to-r hover:from-red-50 hover:to-red-100 hover:translate-x-0.5">
-                    <TrashIcon className="h-4 w-4" />
+                  <div className="h-px bg-slate-100" />
+                  <button
+                    type="button"
+                    onClick={() => { onDelete(message.id); setOpenMenuId(null); }}
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-[13px] font-medium text-red-600 transition-all duration-150 hover:bg-red-50"
+                  >
+                    <TrashIcon className="h-3.5 w-3.5" />
                     Supprimer
                   </button>
                 </div>
@@ -349,26 +456,20 @@ function MessageBubble({ message, currentUser, onStartEdit, onDelete, onReact, o
   );
 }
 
+/* ─── AudioAttachment ─────────────────────────────────────── */
+
 function AudioAttachment({ attachment, onPreviewAttachment }) {
   const [audioUrl, setAudioUrl] = useState('');
-  const [loading, setLoading] = useState(true);
-  const objectUrlRef = useRef('');
+  const [loading, setLoading]   = useState(true);
+  const objectUrlRef            = useRef('');
 
   useEffect(() => {
     let cancelled = false;
-
     async function loadAudio() {
-        if (!attachment.available) {
-          setLoading(false);
-          return;
-        }
-
-        try {
+      if (!attachment.available) { setLoading(false); return; }
+      try {
         const url = await onPreviewAttachment?.(attachment.id, attachment.nom_original);
-        if (cancelled) {
-          if (url) window.URL.revokeObjectURL(url);
-          return;
-        }
+        if (cancelled) { if (url) URL.revokeObjectURL(url); return; }
         objectUrlRef.current = url || '';
         setAudioUrl(url || '');
       } catch {
@@ -377,90 +478,96 @@ function AudioAttachment({ attachment, onPreviewAttachment }) {
         if (!cancelled) setLoading(false);
       }
     }
-
     loadAudio();
-
     return () => {
       cancelled = true;
-      if (objectUrlRef.current) {
-        window.URL.revokeObjectURL(objectUrlRef.current);
-        objectUrlRef.current = '';
-      }
+      if (objectUrlRef.current) { URL.revokeObjectURL(objectUrlRef.current); objectUrlRef.current = ''; }
     };
   }, [attachment.available, attachment.id, attachment.nom_original, onPreviewAttachment]);
 
   return (
-    <div className={`rounded-xl transition-all duration-200 ${
-      attachment.available 
-        ? 'bg-white/90 p-3 shadow-sm hover:shadow-md' 
-        : 'bg-white/50 p-3 opacity-70'
+    <div className={`rounded-xl transition-all duration-150 ${
+      attachment.available ? 'bg-white/90 p-3 shadow-sm hover:shadow-md' : 'bg-white/40 p-3 opacity-60'
     }`}>
       <div className="flex items-center gap-3">
-        <span className={attachment.available ? 'flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-100 to-blue-200 text-blue-700' : 'flex h-9 w-9 items-center justify-center rounded-xl bg-rose-100 text-rose-700'}>
-          <MicIcon className="h-4.5 w-4.5" />
+        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+          attachment.available ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-400'
+        }`}>
+          <MicIcon className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-slate-900">{attachment.nom_original}</p>
-          <p className="text-[11px] text-slate-500">{attachment.available ? 'Audio disponible' : 'Audio indisponible'}</p>
+          <p className="truncate text-[13px] font-semibold text-slate-800">{attachment.nom_original}</p>
+          <p className="text-[11px] text-slate-400">
+            {attachment.available ? 'Message vocal' : 'Audio indisponible'}
+          </p>
         </div>
       </div>
-      <div className="mt-3">
-        {loading ? (
-          <p className="text-xs text-slate-500">Chargement de l'audio...</p>
-        ) : audioUrl ? (
-          <audio controls src={audioUrl} className="w-full rounded-lg" />
-        ) : null}
+      <div className="mt-2.5">
+        {loading
+          ? <p className="text-[12px] text-slate-400">Chargement…</p>
+          : audioUrl
+            ? <audio controls src={audioUrl} className="w-full rounded-lg" />
+            : null
+        }
       </div>
     </div>
   );
 }
 
-export function MessagesView({ conversations, selectedConversationId, setSelectedConversationId, selectedConversation, messages, workspaceKind, currentUser, messageText, setMessageText, handleSendMessage, handleDownloadMessageAttachment, handlePreviewMessageAttachment, handleEditMessage, handleDeleteMessage, handleDeleteConversation, handleReportConversation, handleReactMessage, handleViewFreelancerProfile, handleToggleConversationBlock, handleToggleConversationVisibility }) {
+/* ─── MessagesView ────────────────────────────────────────── */
+
+export function MessagesView({
+  conversations, selectedConversationId, setSelectedConversationId,
+  selectedConversation, messages, workspaceKind, currentUser,
+  messageText, setMessageText, handleSendMessage,
+  handleDownloadMessageAttachment, handlePreviewMessageAttachment,
+  handleEditMessage, handleDeleteMessage, handleDeleteConversation,
+  handleReportConversation, handleReactMessage, handleViewFreelancerProfile,
+  handleToggleConversationBlock, handleToggleConversationVisibility,
+}) {
   const [editingMessageId, setEditingMessageId] = useState(null);
-  const [editingText, setEditingText] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [openMenuId, setOpenMenuId] = useState(null);
-  const [openReactionId, setOpenReactionId] = useState(null);
-  const [reportOpen, setReportOpen] = useState(false);
-  const [reportReason, setReportReason] = useState('');
+  const [editingText, setEditingText]           = useState('');
+  const [searchQuery, setSearchQuery]           = useState('');
+  const [openMenuId, setOpenMenuId]             = useState(null);
+  const [openReactionId, setOpenReactionId]     = useState(null);
+  const [reportOpen, setReportOpen]             = useState(false);
+  const [reportReason, setReportReason]         = useState('');
   const [reportSubmitting, setReportSubmitting] = useState(false);
-  const [selectedFiles, setSelectedFiles] = useState([]);
-  const [filePickerKey, setFilePickerKey] = useState(0);
-  const [isRecording, setIsRecording] = useState(false);
+  const [selectedFiles, setSelectedFiles]       = useState([]);
+  const [filePickerKey, setFilePickerKey]       = useState(0);
+  const [isRecording, setIsRecording]           = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
-  const [recordingStatus, setRecordingStatus] = useState('');
+  const [recordingStatus, setRecordingStatus]   = useState('');
   const recorderRef = useRef(null);
-  const chunksRef = useRef([]);
-  const timerRef = useRef(null);
-  const streamRef = useRef(null);
+  const chunksRef   = useRef([]);
+  const timerRef    = useRef(null);
+  const streamRef   = useRef(null);
 
   const filteredConversations = useMemo(() => {
     if (!searchQuery.trim()) return conversations;
-    return conversations.filter((conversation) => String(conversation.titre || '').toLowerCase().includes(searchQuery.trim().toLowerCase()));
+    return conversations.filter((c) =>
+      String(c.titre || '').toLowerCase().includes(searchQuery.trim().toLowerCase())
+    );
   }, [conversations, searchQuery]);
 
   function startEdit(message) {
     setEditingMessageId(message.id);
     setEditingText(message.contenu);
   }
-
   function cancelEdit() {
     setEditingMessageId(null);
     setEditingText('');
   }
-
   function openReportDialog() {
     setOpenMenuId(null);
     setReportReason('');
     setReportOpen(true);
   }
-
   function cancelReportDialog() {
     if (reportSubmitting) return;
     setReportOpen(false);
     setReportReason('');
   }
-
   async function submitReportDialog() {
     const cleaned = String(reportReason || '').trim();
     if (cleaned.length < 10 || reportSubmitting) return;
@@ -473,252 +580,215 @@ export function MessagesView({ conversations, selectedConversationId, setSelecte
       setReportSubmitting(false);
     }
   }
-
   async function submitEdit() {
     if (!editingMessageId || !editingText.trim()) return;
     await handleEditMessage(editingMessageId, editingText.trim());
     cancelEdit();
   }
-
-  function handleFilePick(event) {
-    const files = Array.from(event.target.files || []);
-    if (files.length === 0) return;
-    setSelectedFiles((current) => [...current, ...files].slice(0, 5));
-    setFilePickerKey((current) => current + 1);
+  function handleFilePick(e) {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    setSelectedFiles((cur) => [...cur, ...files].slice(0, 5));
+    setFilePickerKey((cur) => cur + 1);
   }
-
-  function removeSelectedFile(index) {
-    setSelectedFiles((current) => current.filter((_, fileIndex) => fileIndex !== index));
+  function removeSelectedFile(idx) {
+    setSelectedFiles((cur) => cur.filter((_, i) => i !== idx));
   }
-
   function clearRecordingTimer() {
-    if (timerRef.current) {
-      window.clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
+    if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
   }
-
   function stopRecordingStream() {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
+    if (streamRef.current) { streamRef.current.getTracks().forEach((t) => t.stop()); streamRef.current = null; }
   }
-
   async function startRecording() {
     if (isRecording) return;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
       setRecordingStatus('Enregistrement audio indisponible sur ce navigateur.');
       return;
     }
-
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const preferredMimeType =
+      const mime =
         MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' :
         MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' :
-        MediaRecorder.isTypeSupported('audio/ogg;codecs=opus') ? 'audio/ogg;codecs=opus' :
-        '';
-
-      const recorder = preferredMimeType ? new MediaRecorder(stream, { mimeType: preferredMimeType }) : new MediaRecorder(stream);
+        MediaRecorder.isTypeSupported('audio/ogg;codecs=opus') ? 'audio/ogg;codecs=opus' : '';
+      const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
       recorderRef.current = recorder;
-      chunksRef.current = [];
-      streamRef.current = stream;
+      chunksRef.current   = [];
+      streamRef.current   = stream;
       setRecordingSeconds(0);
-      setRecordingStatus('Enregistrement en cours...');
+      setRecordingStatus('Enregistrement en cours…');
       setIsRecording(true);
-
-      recorder.ondataavailable = (event) => {
-        if (event.data && event.data.size > 0) {
-          chunksRef.current.push(event.data);
-        }
-      };
-
+      recorder.ondataavailable = (e) => { if (e.data?.size > 0) chunksRef.current.push(e.data); };
       recorder.onstop = async () => {
         clearRecordingTimer();
         stopRecordingStream();
         setIsRecording(false);
-
-        const mimeType = recorder.mimeType || 'audio/webm';
+        const mimeType  = recorder.mimeType || 'audio/webm';
         const extension = mimeType.includes('ogg') ? 'ogg' : 'webm';
-        const blob = new Blob(chunksRef.current, { type: mimeType });
+        const blob      = new Blob(chunksRef.current, { type: mimeType });
         if (blob.size > 0) {
           const file = new File([blob], `message-audio-${Date.now()}.${extension}`, { type: mimeType });
-          setSelectedFiles((current) => [...current, file].slice(0, 5));
+          setSelectedFiles((cur) => [...cur, file].slice(0, 5));
         }
         chunksRef.current = [];
         setRecordingStatus('');
       };
-
       recorder.start();
-      timerRef.current = window.setInterval(() => {
-        setRecordingSeconds((current) => {
-          const next = current + 1;
-          if (next >= 30) {
-            stopRecording();
-            return 30;
-          }
+      timerRef.current = setInterval(() => {
+        setRecordingSeconds((cur) => {
+          const next = cur + 1;
+          if (next >= 30) { stopRecording(); return 30; }
           return next;
         });
       }, 1000);
-    } catch (error) {
+    } catch (err) {
       setIsRecording(false);
       stopRecordingStream();
       clearRecordingTimer();
-      setRecordingStatus(error?.message || "Impossible de démarrer l'enregistrement.");
+      setRecordingStatus(err?.message || "Impossible de démarrer l'enregistrement.");
     }
   }
-
   function stopRecording() {
     if (!isRecording) return;
     clearRecordingTimer();
-    try {
-      recorderRef.current?.stop();
-    } catch {
-      stopRecordingStream();
-      setIsRecording(false);
-    }
+    try { recorderRef.current?.stop(); } catch { stopRecordingStream(); setIsRecording(false); }
   }
-
   useEffect(() => () => {
     clearRecordingTimer();
     stopRecordingStream();
-    try {
-      recorderRef.current?.stop?.();
-    } catch {
-      // noop
-    }
+    try { recorderRef.current?.stop?.(); } catch { /* noop */ }
   }, []);
-
-  async function submitMessage(event) {
-    event.preventDefault();
+  async function submitMessage(e) {
+    e.preventDefault();
     await handleSendMessage({ text: messageText, files: selectedFiles });
     setSelectedFiles([]);
-    setFilePickerKey((current) => current + 1);
+    setFilePickerKey((cur) => cur + 1);
   }
 
   return (
     <section className="h-[calc(100dvh-5rem)] min-h-0">
-      <div className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-4 xl:grid-cols-[360px_minmax(0,1fr)] xl:grid-rows-1">
-        {/* Liste des conversations - Style amélioré */}
-        <Panel className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xl">
-          <div className="border-b border-slate-200/80 bg-gradient-to-r from-white to-slate-50/50 px-4 py-5">
-            <h3 className="text-xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">Discussions</h3>
-            <div className="mt-4 flex items-center gap-3 rounded-full bg-slate-100 px-4 py-3 text-slate-500 transition-all duration-200 focus-within:bg-white focus-within:shadow-md">
-              <SearchIcon className="h-4 w-4" />
-              <input 
-                value={searchQuery} 
-                onChange={(event) => setSearchQuery(event.target.value)} 
-                placeholder="Rechercher une conversation..." 
-                className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+      <div className="grid h-full min-h-0 gap-3 grid-rows-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)] xl:grid-rows-1">
+
+        {/* ── Sidebar conversations ── */}
+        <Panel className="flex h-full min-h-0 flex-col overflow-hidden p-0 shadow-sm">
+          {/* Search header */}
+          <div className="shrink-0 border-b border-slate-100 px-4 pt-5 pb-4">
+            <h3 className="text-[15px] font-bold tracking-tight text-slate-900">Discussions</h3>
+            <div className="mt-3 flex items-center gap-2.5 rounded-xl bg-slate-100/80 px-3.5 py-2.5 transition-all duration-200 focus-within:bg-white focus-within:shadow-sm focus-within:ring-1 focus-within:ring-slate-200">
+              <SearchIcon className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+              <input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Rechercher…"
+                className="w-full bg-transparent text-[13px] text-slate-700 outline-none placeholder:text-slate-400"
               />
             </div>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-auto custom-scrollbar">
+          {/* List */}
+          <div className="min-h-0 flex-1 overflow-y-auto">
             {filteredConversations.length > 0 ? (
-              <div className="flex flex-col divide-y divide-slate-200/60">
-                {filteredConversations.map((conversation, index) => (
-                  <div key={conversation.id} className="animate-in slide-in-from-left duration-300" style={{ animationDelay: `${index * 50}ms` }}>
-                    <ConversationItem
-                      conversation={conversation}
-                      isActive={selectedConversationId === conversation.id}
-                      onSelect={() => setSelectedConversationId(conversation.id)}
-                    />
-                  </div>
+              <div className="flex flex-col divide-y divide-slate-100">
+                {filteredConversations.map((conversation) => (
+                  <ConversationItem
+                    key={conversation.id}
+                    conversation={conversation}
+                    isActive={selectedConversationId === conversation.id}
+                    onSelect={() => setSelectedConversationId(conversation.id)}
+                  />
                 ))}
               </div>
             ) : (
-              <div className="p-6"><EmptyState title="Aucune conversation" text="Les discussions apparaitront ici." /></div>
+              <div className="p-6">
+                <EmptyState title="Aucune conversation" text="Les discussions apparaîtront ici." />
+              </div>
             )}
           </div>
         </Panel>
 
-        {/* Zone de conversation principale */}
-        <Panel className="grid h-full min-h-0 grid-rows-[auto_1fr_auto] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xl">
-          {/* En-tête de conversation */}
-          <div className="flex items-center gap-3 border-b border-slate-200/80 bg-gradient-to-r from-white to-slate-50/30 px-5 py-4">
+        {/* ── Conversation principale ── */}
+        <Panel className="grid h-full min-h-0 grid-rows-[auto_1fr_auto] overflow-hidden p-0 shadow-sm">
+
+          {/* Header */}
+          <div className="flex shrink-0 items-center gap-3 border-b border-slate-100 bg-white px-5 py-3.5">
             <div className="flex min-w-0 flex-1 items-center gap-3">
-              <Avatar 
-                label={selectedConversation?.titre || 'Bridge'} 
-                photoUrl={selectedConversation?.avatar_url} 
+              <Avatar
+                label={selectedConversation?.titre || 'Bridge'}
+                photoUrl={selectedConversation?.avatar_url}
                 online={selectedConversation?.other_online}
+                className="h-9 w-9 text-[10px]"
               />
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  {selectedConversation?.type_conversation === 'directe' && <PresenceDot online={Boolean(selectedConversation?.other_online)} />}
-                  <h3 className="truncate text-lg font-bold text-slate-900">{selectedConversation?.titre || 'Sélectionnez une conversation'}</h3>
+                  {selectedConversation?.type_conversation === 'directe' && (
+                    <PresenceDot online={Boolean(selectedConversation?.other_online)} />
+                  )}
+                  <h3 className="truncate text-[15px] font-bold text-slate-900">
+                    {selectedConversation?.titre || 'Sélectionnez une conversation'}
+                  </h3>
                 </div>
-                <p className="truncate text-sm text-slate-500">
-                  {selectedConversation?.type_conversation || 'Messagerie'}
-                  {selectedConversation?.type_conversation === 'directe' && (selectedConversation?.other_online ? ' · En ligne' : ' · Hors ligne')}
+                <p className="truncate text-[12px] text-slate-400">
+                  {selectedConversation?.type_conversation === 'directe'
+                    ? selectedConversation?.other_online ? 'En ligne' : 'Hors ligne'
+                    : selectedConversation?.type_conversation || 'Messagerie'}
                 </p>
               </div>
             </div>
+
             {selectedConversation && (
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1.5">
                 {workspaceKind === 'admin' && (
                   <>
-                    <button
-                      type="button"
+                    <HeaderActionButton
                       onClick={() => handleToggleConversationBlock?.(selectedConversation)}
-                      title={selectedConversation.blocked ? 'Débloquer la discussion' : 'Bloquer la discussion'}
-                      className={`flex h-10 w-10 items-center justify-center rounded-full transition-all duration-200 hover:scale-110 ${
-                        selectedConversation.blocked 
-                          ? 'bg-gradient-to-r from-emerald-100 to-emerald-200 text-emerald-700 hover:shadow-md' 
-                          : 'bg-gradient-to-r from-amber-50 to-amber-100 text-amber-600 hover:shadow-md'
-                      }`}
+                      title={selectedConversation.blocked ? 'Débloquer' : 'Bloquer'}
+                      tone={selectedConversation.blocked ? 'emerald' : 'amber'}
                     >
-                      {selectedConversation.blocked ? <UnlockIcon className="h-4.5 w-4.5" /> : <LockIcon className="h-4.5 w-4.5" />}
-                    </button>
-                    <button
-                      type="button"
+                      {selectedConversation.blocked
+                        ? <UnlockIcon className="h-4 w-4" />
+                        : <LockIcon className="h-4 w-4" />}
+                    </HeaderActionButton>
+                    <HeaderActionButton
                       onClick={() => handleToggleConversationVisibility?.(selectedConversation)}
-                      title={selectedConversation.hidden ? 'Réafficher la discussion' : 'Masquer la discussion'}
-                      className={`flex h-10 w-10 items-center justify-center rounded-full transition-all duration-200 hover:scale-110 ${
-                        selectedConversation.hidden 
-                          ? 'bg-gradient-to-r from-blue-100 to-blue-200 text-blue-700 hover:shadow-md' 
-                          : 'bg-gradient-to-r from-slate-100 to-slate-200 text-slate-700 hover:shadow-md'
-                      }`}
+                      title={selectedConversation.hidden ? 'Réafficher' : 'Masquer'}
+                      tone={selectedConversation.hidden ? 'blue' : 'slate'}
                     >
-                      {selectedConversation.hidden ? <EyeIcon className="h-4.5 w-4.5" /> : <EyeOffIcon className="h-4.5 w-4.5" />}
-                    </button>
+                      {selectedConversation.hidden
+                        ? <EyeIcon className="h-4 w-4" />
+                        : <EyeOffIcon className="h-4 w-4" />}
+                    </HeaderActionButton>
                   </>
                 )}
-                {selectedConversation.type_conversation === 'directe' && selectedConversation.other_role_code === 'freelance' && selectedConversation.other_user_id && (
-                  <button
-                    type="button"
+                {selectedConversation.type_conversation === 'directe' &&
+                  selectedConversation.other_role_code === 'freelance' &&
+                  selectedConversation.other_user_id && (
+                  <HeaderActionButton
                     onClick={() => handleViewFreelancerProfile?.(selectedConversation.other_user_id)}
                     title="Voir profil"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-slate-100 to-slate-200 text-slate-700 transition-all duration-200 hover:scale-110 hover:shadow-md"
+                    tone="slate"
                   >
-                    <UserIcon className="h-4.5 w-4.5" />
-                  </button>
+                    <UserIcon className="h-4 w-4" />
+                  </HeaderActionButton>
                 )}
-                <button
-                  type="button"
-                  onClick={openReportDialog}
-                  title="Signaler la discussion"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-rose-50 to-rose-100 text-rose-600 transition-all duration-200 hover:scale-110 hover:shadow-md"
-                >
-                  <FlagIcon className="h-4.5 w-4.5" />
-                </button>
-                <button
-                  type="button"
+                <HeaderActionButton onClick={openReportDialog} title="Signaler" tone="rose">
+                  <FlagIcon className="h-4 w-4" />
+                </HeaderActionButton>
+                <HeaderActionButton
                   onClick={() => handleDeleteConversation(selectedConversation.id)}
-                  title="Supprimer la discussion"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-red-50 to-red-100 text-red-600 transition-all duration-200 hover:scale-110 hover:shadow-md"
+                  title="Supprimer"
+                  tone="red"
                 >
-                  <TrashIcon className="h-4.5 w-4.5" />
-                </button>
+                  <TrashIcon className="h-4 w-4" />
+                </HeaderActionButton>
               </div>
             )}
           </div>
 
-          {/* Messages */}
-          <div className="grid min-h-0 content-start gap-3 overflow-auto bg-gradient-to-b from-slate-50 via-white to-slate-50 px-4 py-5 custom-scrollbar">
+          {/* Messages feed */}
+          <div className="flex min-h-0 flex-col gap-3 overflow-y-auto bg-slate-50/40 px-4 py-5">
             {messages.length > 0 ? (
-              messages.map((message, index) => (
+              messages.map((message) => (
                 <MessageBubble
                   key={message.id}
                   message={message}
@@ -743,71 +813,100 @@ export function MessagesView({ conversations, selectedConversationId, setSelecte
           </div>
 
           {/* Zone de saisie */}
-          <div className="border-t border-slate-200/80 bg-white px-4 py-4">
-            {editingMessageId ? (
-              <div className="mb-3 rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 to-white p-3 animate-in slide-in-from-top duration-200">
-                <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">Modification du message</p>
-                <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
-                  <input 
-                    value={editingText} 
-                    onChange={(event) => setEditingText(event.target.value)} 
-                    className="min-w-0 w-full rounded-xl border border-blue-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" 
+          <div className="shrink-0 border-t border-slate-100 bg-white px-4 py-3.5">
+            {/* Édition en cours */}
+            {editingMessageId && (
+              <div className="mb-3 rounded-xl border border-blue-100 bg-blue-50/60 px-3.5 py-3">
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-blue-500">
+                  Modification
+                </p>
+                <div className="flex items-center gap-2">
+                  <input
+                    value={editingText}
+                    onChange={(e) => setEditingText(e.target.value)}
+                    className="min-w-0 flex-1 rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition-all duration-150 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20"
                   />
-                  <IconButton type="button" title="Mettre à jour" tone="primary" onClick={submitEdit} className="hover:scale-105 transition-transform">
-                    <CheckIcon className="h-4.5 w-4.5" />
+                  <IconButton type="button" title="Valider" tone="primary" onClick={submitEdit}>
+                    <CheckIcon className="h-4 w-4" />
                   </IconButton>
-                  <IconButton type="button" title="Annuler" onClick={cancelEdit} className="hover:scale-105 transition-transform">
-                    <CloseIcon className="h-4.5 w-4.5" />
+                  <IconButton type="button" title="Annuler" onClick={cancelEdit}>
+                    <CloseIcon className="h-4 w-4" />
                   </IconButton>
                 </div>
               </div>
-            ) : null}
+            )}
 
-            <form className="grid gap-3" onSubmit={submitMessage}>
-              <div className="flex flex-wrap items-end gap-2 sm:flex-nowrap sm:gap-3">
-                <div className="min-w-0 flex-1 rounded-full bg-slate-100 px-4 py-3 transition-all duration-200 focus-within:bg-white focus-within:shadow-md">
-                  <input 
-                    value={messageText} 
-                    onChange={(event) => setMessageText(event.target.value)} 
-                    placeholder="Écrire un message..." 
-                    className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" 
+            <form className="grid gap-2.5" onSubmit={submitMessage}>
+              {/* Input row */}
+              <div className="flex items-end gap-2">
+                {/* Message input pill */}
+                <div className="flex min-w-0 flex-1 items-center rounded-2xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm transition-all duration-150 focus-within:border-slate-300 focus-within:shadow-md">
+                  <input
+                    value={messageText}
+                    onChange={(e) => setMessageText(e.target.value)}
+                    placeholder="Écrire un message…"
+                    className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
                   />
                 </div>
-                <label className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-all duration-200 hover:scale-110 hover:bg-slate-200 hover:shadow-md" title="Joindre des fichiers">
-                  <PaperclipIcon className="h-4.5 w-4.5" />
+
+                {/* Attach */}
+                <label
+                  className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700 active:scale-95"
+                  title="Joindre des fichiers"
+                >
+                  <PaperclipIcon className="h-4 w-4" />
                   <input key={filePickerKey} type="file" multiple className="hidden" onChange={handleFilePick} />
                 </label>
+
+                {/* Record */}
                 <button
                   type="button"
                   onClick={isRecording ? stopRecording : startRecording}
                   title={isRecording ? "Arrêter l'enregistrement" : 'Enregistrer un message audio'}
-                  className={`flex h-11 w-11 items-center justify-center rounded-full transition-all duration-200 hover:scale-110 hover:shadow-md ${
-                    isRecording 
-                      ? 'bg-gradient-to-r from-rose-500 to-rose-600 text-white animate-pulse' 
-                      : 'bg-gradient-to-r from-blue-500 to-violet-500 text-white'
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm transition-all duration-150 active:scale-95 ${
+                    isRecording
+                      ? 'bg-rose-500 text-white hover:bg-rose-600'
+                      : 'border border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700'
                   }`}
                 >
-                  {isRecording ? <StopIcon className="h-4.5 w-4.5" /> : <MicIcon className="h-4.5 w-4.5" />}
+                  {isRecording
+                    ? <StopIcon className="h-4 w-4" />
+                    : <MicIcon className="h-4 w-4" />}
                 </button>
-                <IconButton type="submit" tone="primary" size="lg" title="Envoyer" className="hover:scale-105 transition-transform">
-                  <SendIcon className="h-5 w-5" />
-                </IconButton>
+
+                {/* Send */}
+                <button
+                  type="submit"
+                  title="Envoyer"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm transition-all duration-150 hover:bg-slate-800 active:scale-95 active:bg-slate-950"
+                >
+                  <SendIcon className="h-4 w-4" />
+                </button>
               </div>
+
+              {/* Recording status */}
               {recordingStatus && (
-                <p className={`text-xs font-semibold transition-all duration-200 ${
-                  isRecording ? 'text-rose-500 animate-pulse' : 'text-slate-500'
-                }`}>
-                  {recordingStatus}{isRecording ? ` (${recordingSeconds}/30s)` : ''}
+                <p className={`text-[12px] font-medium ${isRecording ? 'text-rose-500' : 'text-slate-400'}`}>
+                  {recordingStatus}{isRecording ? ` · ${recordingSeconds}/30s` : ''}
                 </p>
               )}
+
+              {/* Fichiers sélectionnés */}
               {selectedFiles.length > 0 && (
-                <div className="flex flex-wrap gap-2 animate-in slide-in-from-top duration-200">
-                  {selectedFiles.map((file, index) => (
-                    <span key={`${file.name}-${index}`} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-gradient-to-r from-slate-50 to-white px-3 py-1 text-xs font-medium text-slate-700 shadow-sm">
-                      <FileIcon className="h-3.5 w-3.5 text-blue-500" />
-                      <span className="max-w-40 truncate">{file.name}</span>
-                      <button type="button" onClick={() => removeSelectedFile(index)} className="rounded-full p-0.5 text-slate-400 transition-all duration-200 hover:scale-110 hover:bg-slate-200 hover:text-slate-700">
-                        <CloseIcon className="h-3.5 w-3.5" />
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedFiles.map((file, idx) => (
+                    <span
+                      key={`${file.name}-${idx}`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[12px] font-medium text-slate-600 shadow-sm"
+                    >
+                      <FileIcon className="h-3 w-3 text-blue-500" />
+                      <span className="max-w-[120px] truncate">{file.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeSelectedFile(idx)}
+                        className="ml-0.5 rounded-full p-0.5 text-slate-400 transition-all duration-150 hover:bg-slate-100 hover:text-slate-600 active:scale-95"
+                      >
+                        <CloseIcon className="h-3 w-3" />
                       </button>
                     </span>
                   ))}
@@ -817,6 +916,7 @@ export function MessagesView({ conversations, selectedConversationId, setSelecte
           </div>
         </Panel>
       </div>
+
       <ReportDialog
         open={reportOpen}
         conversationTitle={selectedConversation?.titre || ''}
@@ -826,22 +926,6 @@ export function MessagesView({ conversations, selectedConversationId, setSelecte
         onConfirm={submitReportDialog}
         submitting={reportSubmitting}
       />
-      <style jsx>{`
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: #f1f1f1;
-          border-radius: 10px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-          border-radius: 10px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: linear-gradient(135deg, #2563eb, #7c3aed);
-        }
-      `}</style>
     </section>
   );
 }
