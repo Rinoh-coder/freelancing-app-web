@@ -1,4 +1,3 @@
-//AppShell.jsx
 import { useEffect, useState } from 'react';
 import { IconButton } from '../../components/ui/IconButton.jsx';
 import {
@@ -34,7 +33,6 @@ function SidebarNav({
   view,
   setView,
   currentUser,
-  location,
   navItems,
   unreadMessageCount,
   id,
@@ -44,16 +42,10 @@ function SidebarNav({
     <div id={id} className="flex h-full min-h-0 flex-col">
       <div className={`shrink-0 border-b border-slate-200/80 py-4 ${collapsed ? 'px-2' : 'px-4'}`}>
         <div className={`flex items-center gap-3 ${collapsed ? 'flex-col' : ''}`}>
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 via-violet-600 to-fuchsia-500 text-white shadow-sm">
-            <UserIcon className="h-5 w-5" />
-          </div>
           {!collapsed ? (
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-slate-900">
                 {currentUser?.prenom || ''} {currentUser?.nom || ''}
-              </p>
-              <p className="truncate text-xs text-slate-500">
-                {location?.ville || 'Localisation non renseignee'}
               </p>
             </div>
           ) : null}
@@ -140,13 +132,16 @@ export function AppShell({ currentUser, location, view, setView, onLogout, child
     : (mobileNavOpen ? 'Fermer le menu' : 'Ouvrir le menu');
 
   return (
-    <div className="relative min-h-screen min-h-[100dvh] pb-6 sm:pb-8">
-          {/* 🌌 BACKGROUND GLOBAL BRIDGE */}
-      <div className="pointer-events-none absolute inset-0 -z-10 opacity-40">
+    <div className="relative min-h-screen min-h-[100dvh]">
+      {/* 🌌 BACKGROUND GLOBAL BRIDGE */}
+      <div className="pointer-events-none fixed inset-0 -z-10 opacity-40">
         <BridgeNetwork />
       </div>
+      
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-3 sm:gap-3 lg:px-5">
+          
+          {/* LEFT */}
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 sm:flex-initial">
             <IconButton
               type="button"
@@ -157,17 +152,28 @@ export function AppShell({ currentUser, location, view, setView, onLogout, child
             >
               <MenuIcon className="h-5 w-5" />
             </IconButton>
+
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 via-violet-600 to-fuchsia-500 text-white shadow-sm sm:h-11 sm:w-11">
               <SparkIcon className="h-5 w-5" />
             </div>
+
             <div className="min-w-0">
-              <p className="font-display truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">Bridge</p>
+              <p className="font-display truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+                Bridge
+              </p>
             </div>
           </div>
 
+          {/* RIGHT */}
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
             <div className="hidden items-center gap-2 lg:flex">
-              <IconButton type="button" className="relative" onClick={() => setView('messages')} aria-label="Messages" title="Messages">
+              <IconButton
+                type="button"
+                className="relative"
+                onClick={() => setView('messages')}
+                aria-label="Messages"
+                title="Messages"
+              >
                 <MessageIcon className="h-5 w-5" />
                 {unreadMessageCount > 0 ? (
                   <span className="absolute -right-1 -top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 py-0.5 text-[11px] font-bold text-white">
@@ -176,6 +182,7 @@ export function AppShell({ currentUser, location, view, setView, onLogout, child
                 ) : null}
               </IconButton>
             </div>
+
             <IconButton
               type="button"
               onClick={onLogout}
@@ -185,6 +192,7 @@ export function AppShell({ currentUser, location, view, setView, onLogout, child
               <LogoutIcon className="h-5 w-5" />
             </IconButton>
           </div>
+
         </div>
       </header>
 
@@ -224,13 +232,10 @@ export function AppShell({ currentUser, location, view, setView, onLogout, child
         </div>
       ) : null}
 
-      <div
-        className={`mx-auto grid max-w-7xl grid-cols-1 gap-4 px-3 py-4 sm:px-4 lg:px-5 ${
-          sidebarCollapsed ? 'lg:grid-cols-[4.5rem_minmax(0,1fr)]' : 'lg:grid-cols-[16.25rem_minmax(0,1fr)]'
-        }`}
-      >
-        <aside className="hidden rounded-[28px] border border-slate-200/80 bg-white lg:block">
-          <div className="sticky top-[5.5rem] flex max-h-[calc(100dvh-5.5rem)] flex-col">
+      <div className="flex">
+        {/* Sidebar - sans padding/margin et qui remplit toute la hauteur */}
+        <aside className="hidden lg:block fixed left-0 top-[4rem] h-[calc(100dvh-4rem)] bg-gradient-to-b from-white to-slate-50 border-r border-slate-200/80">
+          <div className="flex h-full flex-col w-full">
             <SidebarNav
               collapsed={sidebarCollapsed}
               view={view}
@@ -244,8 +249,17 @@ export function AppShell({ currentUser, location, view, setView, onLogout, child
           </div>
         </aside>
 
-        <main className="min-w-0">{children}</main>
+        {/* Main content - avec margin-left pour compenser la sidebar */}
+        <main className={`min-w-0 flex-1 transition-all duration-300 ${
+          sidebarCollapsed ? 'lg:ml-[4.5rem]' : 'lg:ml-[16.25rem]'
+        }`}>
+          <div className="mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-5">
+            {children}
+          </div>
+        </main>
       </div>
+
+      {/* Suppression du padding-bottom existant */}
     </div>
   );
 }

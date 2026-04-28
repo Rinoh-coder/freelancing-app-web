@@ -1,4 +1,6 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react';
+﻿//src/features/app/PortfolioView.jsx
+
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PageSection } from '../../components/ui/PageSection.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
@@ -65,9 +67,13 @@ function PortfolioField({ label, value }) {
 
 function PortfolioArticleSection({ title, children }) {
   return (
-    <section className="border-t border-slate-200/80 pt-5 first:border-t-0 first:pt-0">
-      <h4 className="text-center text-sm font-semibold uppercase tracking-[0.18em] text-slate-700">{title}</h4>
-      <div className="mt-4 text-center text-sm leading-7 text-slate-800">{children}</div>
+    <section className="border-t border-slate-200/80 pt-6 first:border-t-0 first:pt-0 sm:pt-7">
+      <h4 className="text-center text-sm font-semibold uppercase tracking-[0.18em] text-slate-700">
+        {title}
+      </h4>
+      <div className="mt-4 text-center text-sm leading-7 text-slate-800 sm:mt-5 sm:px-2">
+        {children}
+      </div>
     </section>
   );
 }
@@ -575,7 +581,7 @@ export function PortfolioView({
     <PageSection
       eyebrow="Portfolio"
       title={headingTitle}
-      description={canEdit ? 'Vue continue, du plus récent au plus ancien, pour montrer les preuves de votre travail.' : `Portfolio de ${[owner?.prenom, owner?.nom].filter(Boolean).join(' ').trim() || 'ce freelance'}.`}
+      description={canEdit ? 'Vue continue, du plus récent au plus ancien.' : `Portfolio de ${[owner?.prenom, owner?.nom].filter(Boolean).join(' ').trim() || 'ce freelance'}.`}
       actions={
         canEdit ? (
           <IconButton type="button" tone="primary" title="Ajouter un portfolio" aria-label="Ajouter un portfolio" onClick={() => handleOpenPortfolioForm?.()}>
@@ -584,21 +590,19 @@ export function PortfolioView({
         ) : null
       }
     >
-      <div className="overflow-hidden rounded-[32px] border border-slate-200 bg-[linear-gradient(180deg,#fbfcfe_0%,#ffffff_100%)] p-4 shadow-[0_12px_40px_rgba(15,23,42,0.05)] sm:p-6">
+      <div className="overflow-hidden rounded-[32px] border border-slate-200 bg-[linear-gradient(180deg,#fbfcfe_0%,#ffffff_100%)] p-5 shadow-[0_12px_40px_rgba(15,23,42,0.05)] sm:p-7 md:p-8">
         <div className="grid min-w-0 gap-4">
-          <Panel className="border-0 bg-transparent p-0 shadow-none">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Portfolio freelance</p>
-                <h3 className="mt-1 text-xl font-semibold text-slate-900">Preuves, cas concrets et réalisations</h3>
-                <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">Chaque projet est affiche en sequence, avec une structure proche d'un article de journal: un titre, un résumé, des repères et le détail.</p>
-              </div>
-              <div className="grid gap-2 text-right text-xs text-slate-500">
-                <span className="font-semibold uppercase tracking-[0.16em] text-slate-500">{sortedItems.length} projet{sortedItems.length > 1 ? 's' : ''}</span>
-                <span>Plus recent en haut</span>
-              </div>
+        <Panel className="border-0 bg-transparent p-0 shadow-none">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-1 pb-5 sm:pb-6">
+
+            <div className="shrink-0 pl-2">
+              <span className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+                {sortedItems.length} projet{sortedItems.length > 1 ? 's' : ''}
+              </span>
             </div>
-          </Panel>
+
+          </div>
+        </Panel>
 
           {displayItems.length > 0 ? (
             <div className="grid min-w-0 gap-6">
@@ -631,9 +635,12 @@ export function PortfolioView({
                     ) : null}
                   </div>
 
-                  <div className="grid gap-6 py-5">
+                  <div className="grid gap-6 py-5 sm:py-6">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      {/* Contenu des métriques */}
+                    </div>
                     <PortfolioArticleSection title="Liens de référence">
-                      <div className="space-y-2">
+                      <div className="space-y-2 px-2 sm:px-4">
                         {String(item.external_url || item.lien_externe || '')
                           .split(/\n+/)
                           .map((link) => link.trim())
