@@ -201,7 +201,7 @@ function getRowCountry(row) {
 }
 
 function getRowCity(row) {
-  return String(row?.ville || row?.location?.ville || '').trim();
+  return '';
 }
 
 function getRowType(row) {
@@ -511,7 +511,7 @@ export function AdminFreelancersView({ freelancers = [], onRefresh, onSetStatus,
                 <th className="px-4 py-3">Freelance</th>
                 <th className="px-4 py-3">Titre</th>
                 <th className="px-4 py-3">Note</th>
-                <th className="px-4 py-3">Ville</th>
+                <th className="px-4 py-3">Pays</th>
                 <th className="px-4 py-3">Rôles</th>
                 <th className="px-4 py-3">Statut</th>
                 <th className="px-4 py-3 text-right">Actions</th>
@@ -530,7 +530,7 @@ export function AdminFreelancersView({ freelancers = [], onRefresh, onSetStatus,
                     </td>
                     <td className="px-4 py-3 text-slate-700">{row.titre_professionnel || '—'}</td>
                     <td className="px-4 py-3 text-slate-700">{Number(row.note_moyenne || 0).toFixed(1)} / 5 ({row.total_avis || 0})</td>
-                    <td className="px-4 py-3 text-slate-500">{row.ville || '—'}</td>
+                    <td className="px-4 py-3 text-slate-500">{row.pays || '—'}</td>
                     <td className="px-4 py-3 text-slate-500">{row.roles || 'freelance'}</td>
                     <td className="px-4 py-3"><StatusPill statut={row.statut_compte} /></td>
                     <td className="px-4 py-3">
@@ -573,7 +573,7 @@ export function AdminClientsView({ clients = [], onRefresh, onSetStatus, onDelet
               <tr>
                 <th className="px-4 py-3">Client</th>
                 <th className="px-4 py-3">Entreprise</th>
-                <th className="px-4 py-3">Ville</th>
+                <th className="px-4 py-3">Pays</th>
                 <th className="px-4 py-3">Accueil</th>
                 <th className="px-4 py-3">Rôles</th>
                 <th className="px-4 py-3">Statut</th>
@@ -591,7 +591,7 @@ export function AdminClientsView({ clients = [], onRefresh, onSetStatus, onDelet
                       <div className="text-xs text-slate-500">{row.email}</div>
                     </td>
                     <td className="px-4 py-3 text-slate-700">{row.entreprise || '—'}</td>
-                    <td className="px-4 py-3 text-slate-500">{row.ville || '—'}</td>
+                    <td className="px-4 py-3 text-slate-500">{row.pays || '—'}</td>
                     <td className="px-4 py-3 text-slate-700">{row.visible_dans_actualites ? 'Oui' : 'Non'}</td>
                     <td className="px-4 py-3 text-slate-500">{row.roles || 'client'}</td>
                     <td className="px-4 py-3"><StatusPill statut={row.statut_compte} /></td>
@@ -725,7 +725,7 @@ export function AdminMissionsView({ missions = [], onRefresh, onOpenMission, onD
                     <td className="px-4 py-3 text-slate-700">{row.owner_name || '—'}</td>
                     <td className="px-4 py-3 text-slate-700 capitalize">{row.statut}</td>
                     <td className="px-4 py-3 text-slate-700">{budget ? `${budget} Ar` : '—'}</td>
-                    <td className="px-4 py-3 text-slate-500">{[row.pays, row.ville].filter(Boolean).join(' / ') || '—'}</td>
+                    <td className="px-4 py-3 text-slate-500">{row.pays || '—'}</td>
                     <td className="px-4 py-3 text-slate-500">{row.domaine || row.domaines || '—'}</td>
                     <td className="px-4 py-3 text-slate-700">{Number(row.participants_count || 0)}</td>
                     <td className="px-4 py-3 text-slate-700">{row.visible_dans_actualites ? 'Oui' : 'Non'}</td>
@@ -814,12 +814,11 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
     const rateValue = getFreelanceRateValue(row, rateType);
     const rowCountry = getRowCountry(row);
     const rowContinent = getContinentName(rowCountry);
-    const tags = [row.email, buildFullName(row), row.titre_professionnel, row.description, row.ville, row.pays, row.roles, row.domaines, row.competences];
+    const tags = [row.email, buildFullName(row), row.titre_professionnel, row.description, row.pays, row.roles, row.domaines, row.competences];
 
     return (
       matchesText(tags, query) &&
       (!filters.status || row.statut_compte === filters.status) &&
-      (!filters.city || normalizeText(row.ville) === normalizeText(filters.city)) &&
       (!filters.country || normalizeText(rowCountry) === normalizeText(filters.country)) &&
       (!filters.continent || rowContinent === filters.continent) &&
       (!filters.rateType || normalizeText(rateType) === normalizeText(filters.rateType)) &&
@@ -833,15 +832,13 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
   const filteredClients = useMemo(() => clients.filter((row) => {
     const rowCountry = getRowCountry(row);
     const rowContinent = getContinentName(rowCountry);
-    const tags = [row.email, buildFullName(row), row.nom_affichage, row.entreprise, row.ville, row.pays, row.roles];
+    const tags = [row.email, buildFullName(row), row.nom_affichage, row.pays, row.roles];
     return (
       matchesText(tags, query) &&
       (!filters.status || row.statut_compte === filters.status) &&
-      (!filters.city || normalizeText(row.ville) === normalizeText(filters.city)) &&
       (!filters.country || normalizeText(rowCountry) === normalizeText(filters.country)) &&
       (!filters.continent || rowContinent === filters.continent) &&
       matchesBooleanFilter(filters.newsVisible, row.visible_dans_actualites) &&
-      (!filters.company || matchesText([row.entreprise, row.nom_affichage], normalizeText(filters.company))) &&
       (!filters.doubleRole || (filters.doubleRole === 'true' ? isDoubleRole(row) : !isDoubleRole(row)))
     );
   }), [clients, query, filters]);
@@ -853,7 +850,7 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
     const endsAt = parseDate(row.date_fin_prevue);
     const rowCountry = getRowCountry(row);
     const rowContinent = getContinentName(rowCountry);
-    const tags = [row.titre, row.description, row.owner_name, row.ville, row.pays, row.domaines, row.domaine, row.statut];
+    const tags = [row.titre, row.description, row.owner_name, row.pays, row.domaines, row.domaine, row.statut];
     const dateFrom = filters.dateFrom ? parseDate(filters.dateFrom) : null;
     const dateTo = filters.dateTo ? parseDate(filters.dateTo) : null;
     const matchesDateFrom = !dateFrom || (publishedAt && publishedAt >= dateFrom) || (startsAt && startsAt >= dateFrom) || (endsAt && endsAt >= dateFrom);
@@ -862,7 +859,6 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
     return (
       matchesText(tags, query) &&
       (!filters.status || row.statut === filters.status) &&
-      (!filters.city || normalizeText(row.ville) === normalizeText(filters.city)) &&
       (!filters.country || normalizeText(rowCountry) === normalizeText(filters.country)) &&
       (!filters.continent || rowContinent === filters.continent) &&
       (!filters.domain || normalizeText(row.domaine || row.domaines).includes(normalizeText(filters.domain))) &&
@@ -903,7 +899,7 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
           </div>
           <div className="grid gap-2 lg:col-span-2">
             <label className="text-sm font-medium text-slate-700">Recherche globale</label>
-            <TextInput value={filters.query} onChange={(event) => updateFilter('query', event.target.value)} placeholder="Nom, ville, pays, domaine, mot-cl?..." />
+            <TextInput value={filters.query} onChange={(event) => updateFilter('query', event.target.value)} placeholder="Nom, pays, domaine, mot-clé..." />
           </div>
         </div>
 
@@ -931,10 +927,6 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
           <div className="grid gap-2">
             <label className="text-sm font-medium text-slate-700">Pays</label>
             <CountrySelect value={filters.country || 'Madagascar'} onChange={(event) => updateFilter('country', event.target.value)} />
-          </div>
-          <div className="grid gap-2">
-            <label className="text-sm font-medium text-slate-700">Ville</label>
-            <TextInput value={filters.city} onChange={(event) => updateFilter('city', event.target.value)} placeholder="Antananarivo..." />
           </div>
         </div>
 
@@ -1023,7 +1015,7 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
             </div>
             <div className="grid gap-2 lg:col-span-2">
               <label className="text-sm font-medium text-slate-700">Focus mission</label>
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">Vous pouvez combiner ville, pays, domaine, budget, statut, visibilit? et plage de dates.</div>
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">Vous pouvez combiner pays, domaine, budget, statut, visibilité et plage de dates.</div>
             </div>
           </div>
         ) : null}
@@ -1042,7 +1034,7 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
                     key={row.id}
                     title={buildFullName(row) || row.email}
                     subtitle={row.titre_professionnel || 'Freelance'}
-                    meta={`${row.ville || 'Ville inconnue'} ? ${row.pays || 'Pays inconnu'} ? ${Number(row.note_moyenne || 0).toFixed(1)} / 5`}
+                    meta={`${row.pays || 'Pays inconnu'} · ${Number(row.note_moyenne || 0).toFixed(1)} / 5`}
                     tone="blue"
                     icon={<SparkIcon className="h-4 w-4" />}
                     onOpen={onOpenFreelancer ? () => onOpenFreelancer(row.id) : null}
@@ -1069,7 +1061,7 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
                     key={row.id}
                     title={row.nom_affichage || buildFullName(row) || row.email}
                     subtitle={row.entreprise || 'Client'}
-                    meta={`${row.ville || 'Ville inconnue'} ? ${row.pays || 'Pays inconnu'}`}
+                    meta={`${row.pays || 'Pays inconnu'}`}
                     tone="violet"
                     icon={<UserIcon className="h-4 w-4" />}
                     onOpen={onOpenClient ? () => onOpenClient(row.id) : null}
@@ -1092,7 +1084,7 @@ export function AdminSearchView({ freelancers = [], clients = [], missions = [],
                     key={row.id}
                     title={row.titre}
                     subtitle={row.owner_name || 'Propriétaire'}
-                    meta={`${[row.pays, row.ville].filter(Boolean).join(' / ') || 'Localisation inconnue'} · ${Number(row.budget_max || row.budget_min || row.budget || 0)} Ar`}
+                    meta={`${row.pays || 'Localisation inconnue'} · ${Number(row.budget_max || row.budget_min || row.budget || 0)} Ar`}
                     tone="emerald"
                     icon={<BriefcaseIcon className="h-4 w-4" />}
                     onOpen={onOpenMission ? () => onOpenMission(row.id) : null}
@@ -1207,7 +1199,6 @@ export function AdminDetailPanel({ focus, onClose }) {
             <div className="grid gap-3 md:grid-cols-2">
               <InfoRow label="Téléphone" value={data.telephone || '—'} />
               <InfoRow label="Date de naissance" value={data.date_naissance ? formatDate(data.date_naissance) : '—'} />
-              <InfoRow label="Ville" value={data.location?.ville || '—'} />
               <InfoRow label="Pays" value={data.location?.pays || '—'} />
             </div>
             <SectionCard title="Bio" icon={<InfoIcon className="h-4 w-4" />}>
@@ -1216,12 +1207,9 @@ export function AdminDetailPanel({ focus, onClose }) {
           </div>
 
           <div className="space-y-4">
-            <SectionCard title="Localisation" icon={<LocationIcon className="h-4 w-4" />}>
+            <SectionCard title="Informations" icon={<LocationIcon className="h-4 w-4" />}>
               <div className="grid gap-2 text-sm text-slate-700">
-                <InfoRow label="Adresse" value={data.location?.adresse || '—'} />
-                <InfoRow label="Code postal" value={data.location?.code_postal || '—'} />
-                <InfoRow label="Latitude" value={data.location?.latitude || '—'} />
-                <InfoRow label="Longitude" value={data.location?.longitude || '—'} />
+                <InfoRow label="Pays" value={data.location?.pays || '—'} />
               </div>
             </SectionCard>
 
@@ -1229,7 +1217,6 @@ export function AdminDetailPanel({ focus, onClose }) {
               <SectionCard title="Profil client" icon={<BriefcaseIcon className="h-4 w-4" />}>
                 <div className="grid gap-2 text-sm text-slate-700">
                   <InfoRow label="Nom affiché" value={data.clientProfile.nom_affichage || '—'} />
-                  <InfoRow label="Entreprise" value={data.clientProfile.entreprise || '—'} />
                   <InfoRow label="Visibilité actualités" value={data.clientProfile.visible_dans_actualites ? 'Oui' : 'Non'} />
                 </div>
               </SectionCard>
@@ -1280,7 +1267,7 @@ export function AdminDetailPanel({ focus, onClose }) {
                 <div className="grid gap-2 text-sm text-slate-700">
                 <InfoRow label="Propriétaire" value={buildFullName(data.owner) || '—'} />
                 <InfoRow label="ID propriétaire" value={data.owner?.id || '—'} />
-                <InfoRow label="Localisation" value={[data.pays, data.ville, data.code_postal].filter(Boolean).join(' / ') || '—'} />
+                <InfoRow label="Localisation" value={data.pays || '—'} />
                 <InfoRow label="Domaine" value={data.domaine || '—'} />
                 <InfoRow label="Budget" value={data.budget ? `${data.budget} Ar` : '—'} />
                 <InfoRow label="Publication" value={data.date_publication ? formatDateTime(data.date_publication) : '—'} />

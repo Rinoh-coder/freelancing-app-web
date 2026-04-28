@@ -32,7 +32,6 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
     titre: '',
     description: '',
     domaine: '',
-    ville: '',
     pays: 'Madagascar',
     budget: '',
     date_debut_prevue: '',
@@ -83,7 +82,6 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
       titre: mission.titre || '',
       description: mission.description || '',
       domaine: mission.domaine || '',
-      ville: mission.ville || '',
       pays: mission.pays || 'Madagascar',
       budget: String(mission.budget || ''),
       date_debut_prevue: toDateInputValue(mission.date_debut_prevue),
@@ -173,10 +171,6 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
                     <TextInput value={missionForm.domaine} onChange={(event) => setMissionForm({ ...missionForm, domaine: event.target.value })} placeholder="Domaine" />
                   </div>
                   <div className="grid gap-2">
-                    <label className="text-sm font-medium text-slate-700">Ville</label>
-                    <TextInput value={missionForm.ville} onChange={(event) => setMissionForm({ ...missionForm, ville: event.target.value })} placeholder="Ville" />
-                  </div>
-                  <div className="grid gap-2">
                     <label className="text-sm font-medium text-slate-700">Pays</label>
                     <CountrySelect value={missionForm.pays || 'Madagascar'} onChange={(event) => setMissionForm({ ...missionForm, pays: event.target.value })} />
                   </div>
@@ -245,7 +239,6 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
                     titre: editForm.titre,
                     description: editForm.description,
                     domaine: editForm.domaine,
-                    ville: editForm.ville || null,
                     pays: editForm.pays || 'Madagascar',
                     budget: Number(editForm.budget || 0),
                     date_debut_prevue: editForm.date_debut_prevue || null,
@@ -267,10 +260,6 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
                   <div className="grid gap-2">
                     <label className="text-sm font-medium text-slate-700">Domaine</label>
                     <TextInput value={editForm.domaine} onChange={(event) => setEditForm({ ...editForm, domaine: event.target.value })} placeholder="Domaine" />
-                  </div>
-                  <div className="grid gap-2">
-                    <label className="text-sm font-medium text-slate-700">Ville</label>
-                    <TextInput value={editForm.ville} onChange={(event) => setEditForm({ ...editForm, ville: event.target.value })} placeholder="Ville" />
                   </div>
                   <div className="grid gap-2">
                     <label className="text-sm font-medium text-slate-700">Pays</label>
@@ -471,7 +460,7 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
                       </span>
                       <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-slate-700 backdrop-blur">
                         <LocationIcon className="h-3.5 w-3.5" />
-                        {mission.ville || mission.pays || 'Madagascar'}
+                        {mission.pays || 'Madagascar'}
                       </span>
                     </div>
                     <div className="mt-4 grid gap-2 text-sm text-slate-700 md:grid-cols-2">

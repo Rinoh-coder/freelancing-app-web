@@ -89,7 +89,7 @@ function PersonRow({ person, label, dateKey = 'created_at' }) {
       <AvatarBadge name={fullName} photoUrl={person.photo_profil_url} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-slate-900">{fullName || 'Utilisateur'}</p>
-        <p className="truncate text-xs text-slate-500">{person.pays || 'Madagascar'}{person.ville ? ` · ${person.ville}` : ''}</p>
+        <p className="truncate text-xs text-slate-500">{person.pays || 'Madagascar'}</p>
       </div>
       <div className="text-left sm:ml-auto sm:text-right">
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">{label}</p>
@@ -146,7 +146,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
                 <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-slate-600">
                   <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/80 px-3 py-1">
                     <LocationIcon className="h-3.5 w-3.5 text-blue-600" />
-                    <span className="break-words">{currentUser?.location?.ville || 'Ville privée'}</span>
+                    <span className="break-words">{currentUser?.location?.pays || 'Madagascar'}</span>
                   </span>
                   <span className="inline-flex items-center gap-2 rounded-full border border-violet-200/80 bg-violet-50/80 px-3 py-1">
                     <SparkIcon className="h-3.5 w-3.5 text-violet-600" />

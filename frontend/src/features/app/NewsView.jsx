@@ -161,7 +161,7 @@ function FreelancerCard({ freelancer, currentUserId, handleContactFreelancer, ha
           </p>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Ville" value={freelancer.location.ville || 'Privée'} tone="blue" />
+          <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Pays" value={freelancer.location?.pays || 'Madagascar'} tone="blue" />
         </div>
         <ProfileActions
           freelancer={freelancer}
@@ -192,7 +192,7 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
                 Client
               </div>
               <h3 className="mt-1 break-words text-lg font-semibold text-slate-950">{displayName || 'Profil client'}</h3>
-              <p className="mt-1 text-sm text-slate-600">{client.clientProfile?.entreprise || 'Client'}</p>
+              <p className="mt-1 text-sm text-slate-600">{'Client'}</p>
             </div>
           </div>
         </div>
@@ -201,7 +201,7 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
       <div className="p-5">
         <p className="text-sm leading-6 text-slate-700">{client.bio || 'Ce client est disponible pour présenter ses besoins et publier de nouvelles missions.'}</p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Ville" value={client.location?.ville || 'Privée'} tone="violet" />
+          <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Pays" value={client.location?.pays || 'Madagascar'} tone="violet" />
         </div>
 
         {workspaceKind === 'admin' ? null : (
@@ -375,7 +375,7 @@ function MissionCard({ mission, setView, currentUser, workspaceKind, handleApply
         <p className="text-sm leading-6 text-slate-700">{mission.description}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <StatChip icon={<BriefcaseIcon className="h-3.5 w-3.5" />} label="Domaine" value={mission.domaine || 'N/A'} tone="blue" />
-          <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Zone" value={mission.ville || mission.pays || 'Madagascar'} tone="violet" />
+          <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Zone" value={mission.pays || 'Madagascar'} tone="violet" />
         </div>
         <div className="mt-4 text-sm text-slate-700">
           <p><span className="font-semibold text-slate-900">Publication :</span> {formatDate(mission.date_publication, 'Date non definie')}</p>

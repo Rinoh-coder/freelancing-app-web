@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api } from './api.js';
 import { LandingPage } from '../pages/LandingPage.jsx';
 import { LoginPage } from '../pages/LoginPage.jsx';
@@ -10,9 +10,9 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog.jsx';
 const TOKEN_KEY = 'bridge_token';
 const initialLogin = { email: '', password: '' };
 const initialRegister = { fullName: '', email: '', password: '' };
-const initialMission = { titre: '', description: '', domaine: '', ville: '', code_postal: '', pays: 'Madagascar', budget: '', date_debut_prevue: '', date_fin_prevue: '', applications_open: true, visible_dans_actualites: true };
+const initialMission = { titre: '', description: '', domaine: '', pays: 'Madagascar', budget: '', date_debut_prevue: '', date_fin_prevue: '', applications_open: true, visible_dans_actualites: true };
 const initialProfile = { fullName: '', telephone: '', bio: '', photoUrl: '' };
-const initialClientProfile = { nom_affichage: '', entreprise: '', visible_dans_actualites: true };
+const initialClientProfile = { nom_affichage: '', visible_dans_actualites: true };
 const initialFreelanceProfile = { titre_professionnel: '', description: '', disponibilite: 'disponible', domaines: '', competences: '', visible_dans_actualites: true, tarif_horaire_min: '', tarif_journalier_min: '', tarif_projet_min: '', tarif_type: 'heure', site_web: '' };
 const initialPortfolioForm = {
   type_item: 'mix',
@@ -134,7 +134,7 @@ function normalizeFreelancer(freelancer) {
     tarif_journalier_min: freelancer.tarif_journalier_min ?? freelancer.freelanceProfile?.tarif_journalier_min ?? null,
     tarif_projet_min: freelancer.tarif_projet_min ?? freelancer.freelanceProfile?.tarif_projet_min ?? null,
     tarif_type: freelancer.tarif_type || freelancer.freelanceProfile?.tarif_type || 'heure',
-    location: freelancer.location || { ville: '', pays: 'Madagascar' },
+    location: freelancer.location || { pays: 'Madagascar' },
   };
 }
 
@@ -1259,7 +1259,7 @@ export default function App() {
       bio: profileForm.bio,
       photo_profil_url: profileForm.photoUrl || currentUser?.photo_profil_url || null,
     });
-    const nextLocation = await api.updateLocation(token, { ...location, map_visible: false });
+    const nextLocation = await api.updateLocation(token, { pays: location.pays });
     setLocation(nextLocation);
     await api.updateMyFreelancerProfile(token, {
       titre_professionnel: freelanceForm.titre_professionnel,

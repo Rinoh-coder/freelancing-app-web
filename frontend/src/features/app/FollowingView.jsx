@@ -139,16 +139,12 @@ export function FollowingView({ followedFreelancers, followedClients = [], curre
                       Client
                     </div>
                     <h3 className="mt-2 break-words text-lg font-semibold text-slate-900">{displayName || 'Profil client'}</h3>
-                    <p className="mt-1 text-sm text-slate-500">{client.clientProfile?.entreprise || 'Client Bridge'}</p>
+                    <p className="mt-1 text-sm text-slate-500">{'Client Bridge'}</p>
                     </div>
                   </div>
                 </div>
                 <p className="mt-4 text-sm leading-6 text-slate-600">{client.bio || 'Profil client suivi.'}</p>
                 <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-violet-200/80 bg-white/80 px-3 py-1 text-violet-700">
-                    <LocationIcon className="h-3.5 w-3.5" />
-                    {client.location?.ville || 'Privée'}
-                  </span>
                   <span className="inline-flex items-center gap-2 rounded-full border border-violet-200/80 bg-white/80 px-3 py-1 text-violet-700">
                     <UserIcon className="h-3.5 w-3.5" />
                     {client.location?.pays || 'Madagascar'}
@@ -203,10 +199,6 @@ export function FollowingView({ followedFreelancers, followedClients = [], curre
                   </p>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/80 px-3 py-1 text-blue-700">
-                    <LocationIcon className="h-3.5 w-3.5" />
-                    {freelancer.location?.ville || profile.location?.ville || 'Privée'}
-                  </span>
                   <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/80 px-3 py-1 text-blue-700">
                     <UserIcon className="h-3.5 w-3.5" />
                     {freelancer.location?.pays || profile.location?.pays || 'Madagascar'}

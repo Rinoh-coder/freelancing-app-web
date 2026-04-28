@@ -158,7 +158,7 @@ async function getFreelanceProfile(userId, viewerUserId = null) {
 
 async function getClientProfile(userId) {
   const [rows] = await pool.query(
-    `SELECT id, nom_affichage, entreprise, visible_dans_actualites
+    `SELECT id, nom_affichage, visible_dans_actualites
      FROM client_profiles
      WHERE utilisateur_id = ?`,
     [userId]
@@ -169,7 +169,6 @@ async function getClientProfile(userId) {
   return {
     id: rows[0].id,
     nom_affichage: rows[0].nom_affichage,
-    entreprise: rows[0].entreprise,
     visible_dans_actualites: Boolean(rows[0].visible_dans_actualites),
   };
 }
@@ -177,7 +176,7 @@ async function getClientProfile(userId) {
 export async function getUserById(userId, viewerUserId = null) {
   const [rows] = await pool.query(
     `SELECT u.id, u.email, u.nom, u.prenom, u.telephone, u.bio, u.statut_compte, u.date_naissance, u.photo_profil_url,
-            ul.ville, ul.adresse, ul.code_postal, ul.pays, ul.ville_publique, ul.adresse_publique, ul.map_visible, ul.latitude, ul.longitude
+            ul.pays
      FROM users u
      LEFT JOIN user_locations ul ON ul.utilisateur_id = u.id
      WHERE u.id = ?`,
@@ -204,15 +203,7 @@ export async function getUserById(userId, viewerUserId = null) {
     accountStatus: user.statut_compte,
     admin2faEnabled: roles.includes('admin'),
     location: {
-      ville: user.ville || '',
-      adresse: user.adresse || '',
-      code_postal: user.code_postal || '',
       pays: user.pays || 'Madagascar',
-      ville_publique: Boolean(user.ville_publique),
-      adresse_publique: Boolean(user.adresse_publique),
-      map_visible: Boolean(user.map_visible),
-      latitude: user.latitude,
-      longitude: user.longitude,
     },
     clientProfile,
     freelanceProfile,

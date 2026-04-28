@@ -10,7 +10,7 @@ import {
 
 async function missionDto(missionId) {
   const [rows] = await pool.query(
-    `SELECT m.id, m.titre, m.description, m.visible_dans_actualites, m.budget_min, m.budget_max, m.ville, m.code_postal, m.pays, m.statut, m.auteur_id,
+    `SELECT m.id, m.titre, m.description, m.visible_dans_actualites, m.budget_min, m.budget_max, m.pays, m.statut, m.auteur_id,
             m.date_publication, m.date_debut_prevue, m.date_fin_prevue, m.delai_estime,
             u.nom AS owner_nom, u.prenom AS owner_prenom,
             GROUP_CONCAT(DISTINCT d.nom ORDER BY d.nom SEPARATOR ', ') AS domaines
@@ -40,8 +40,6 @@ async function missionDto(missionId) {
     description: mission.description,
     visible_dans_actualites: Boolean(mission.visible_dans_actualites),
     domaine: mission.domaines || '',
-    ville: mission.ville,
-    code_postal: mission.code_postal,
     pays: mission.pays,
     budget: Number(mission.budget_max || mission.budget_min || 0),
     statut: mission.statut,
@@ -476,10 +474,7 @@ export const missionService = {
       params.push(`%${filters.query}%`, `%${filters.query}%`);
     }
 
-    if (filters.city) {
-      where.push('m.ville = ?');
-      params.push(filters.city);
-    }
+
 
     if (filters.country) {
       where.push('m.pays = ?');
@@ -521,8 +516,8 @@ export const missionService = {
 
   async create(userId, payload) {
     const [result] = await pool.query(
-      `INSERT INTO missions (auteur_id, titre, description, visible_dans_actualites, budget_min, budget_max, ville, code_postal, pays, delai_estime, date_debut_prevue, date_fin_prevue, statut)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ouverte')`,
+      `INSERT INTO missions (auteur_id, titre, description, visible_dans_actualites, budget_min, budget_max, pays, delai_estime, date_debut_prevue, date_fin_prevue, statut)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ouverte')`,
       [
         userId,
         payload.titre,
@@ -530,8 +525,6 @@ export const missionService = {
         payload.visible_dans_actualites ?? false,
         Number(payload.budget || 0),
         Number(payload.budget || 0),
-        payload.ville || null,
-        payload.code_postal || null,
         payload.pays || 'Madagascar',
         payload.delai_estime || null,
         payload.date_debut_prevue || null,
@@ -561,8 +554,6 @@ export const missionService = {
            visible_dans_actualites = COALESCE(?, visible_dans_actualites),
            budget_min = COALESCE(?, budget_min),
            budget_max = COALESCE(?, budget_max),
-           ville = COALESCE(?, ville),
-           code_postal = COALESCE(?, code_postal),
            pays = COALESCE(?, pays),
            delai_estime = COALESCE(?, delai_estime),
            date_debut_prevue = COALESCE(?, date_debut_prevue),
@@ -574,8 +565,6 @@ export const missionService = {
         payload.visible_dans_actualites ?? null,
         payload.budget ?? null,
         payload.budget ?? null,
-        payload.ville ?? null,
-        payload.code_postal ?? null,
         payload.pays ?? null,
         payload.delai_estime ?? null,
         payload.date_debut_prevue ?? null,

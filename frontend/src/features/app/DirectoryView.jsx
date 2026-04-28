@@ -190,7 +190,7 @@ function FreelancerSearchCard({ freelancer, currentUserId, isFollowed, handleCon
         <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
           <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-slate-700 backdrop-blur">
             <LocationIcon className="h-3.5 w-3.5" />
-            {freelancer.location?.ville || 'Privée'}
+            {freelancer.location?.pays || 'Madagascar'}
           </span>
           <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-slate-700 backdrop-blur">
             <StarIcon className="h-3.5 w-3.5" />
@@ -320,7 +320,6 @@ function SelectedFreelancerPanel({
 
           <p className="mt-5 text-sm leading-6 text-slate-600">{focusedFreelancer.freelanceProfile?.description || focusedFreelancer.description}</p>
           <div className="mt-4 grid gap-2 text-sm text-slate-700">
-            <p><span className="font-medium text-slate-900">Ville :</span> {focusedFreelancer.location?.ville || 'Privée'}</p>
             <p><span className="font-medium text-slate-900">Pays :</span> {focusedFreelancer.location?.pays || 'Madagascar'}</p>
             <p><span className="font-medium text-slate-900">Domaines :</span> {(focusedFreelancer.freelanceProfile?.domaines || focusedFreelancer.domaines || []).join(', ')}</p>
             <p><span className="font-medium text-slate-900">Compétences :</span> {(focusedFreelancer.freelanceProfile?.competences || focusedFreelancer.competences || []).join(', ')}</p>
@@ -409,7 +408,7 @@ function MissionCard({ mission, workspaceKind, currentUser, handleApplyToMission
           </span>
           <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-slate-700 backdrop-blur">
             <LocationIcon className="h-3.5 w-3.5" />
-            {mission.ville || mission.pays || 'Madagascar'}
+            {mission.pays || 'Madagascar'}
           </span>
         </div>
         <div className="mt-4 grid gap-2 text-sm text-slate-700 md:grid-cols-2">
@@ -504,7 +503,7 @@ export function DirectoryView({
               <form id="freelancer-search-form" className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3" onSubmit={(event) => { event.preventDefault(); refreshFreelancers(); }}>
                 <div className="grid gap-2 md:col-span-2 xl:col-span-3">
                   <label className="text-sm font-medium text-slate-700">Mot-clé</label>
-                  <TextInput value={search.keyword} onChange={(event) => setSearch({ ...search, keyword: event.target.value })} placeholder="Nom, ville, pays, domaine, description ou competence" />
+                  <TextInput value={search.keyword} onChange={(event) => setSearch({ ...search, keyword: event.target.value })} placeholder="Nom, pays, domaine, description ou competence" />
                 </div>
                 <div className="grid gap-2">
                   <label className="text-sm font-medium text-slate-700">Note minimale</label>
@@ -581,7 +580,6 @@ export function DirectoryView({
             <form id="mission-search-form" className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3" onSubmit={(event) => { event.preventDefault(); refreshMissions(); }}>
               <TextInput value={missionSearch.query} onChange={(event) => setMissionSearch({ ...missionSearch, query: event.target.value })} placeholder="Titre ou mot-clé" />
               <TextInput value={missionSearch.domain} onChange={(event) => setMissionSearch({ ...missionSearch, domain: event.target.value })} placeholder="Domaine recherché" />
-              <TextInput value={missionSearch.city} onChange={(event) => setMissionSearch({ ...missionSearch, city: event.target.value })} placeholder="Ville" />
               <CountrySelect value={missionSearch.country || 'Madagascar'} onChange={(event) => setMissionSearch({ ...missionSearch, country: event.target.value })} />
               <TextInput type="date" value={missionSearch.dateFrom} onChange={(event) => setMissionSearch({ ...missionSearch, dateFrom: event.target.value })} />
               <TextInput value={missionSearch.status} onChange={(event) => setMissionSearch({ ...missionSearch, status: event.target.value })} placeholder="Statut" />

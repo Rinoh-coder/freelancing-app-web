@@ -133,7 +133,7 @@ export const adminListLogs = async (req, res) => {
 
 export const adminListFreelancers = async (_req, res) => {
   const [rows] = await pool.query(
-    `SELECT u.id, u.email, u.nom, u.prenom, u.photo_profil_url, u.statut_compte, ul.ville, ul.pays,
+    `SELECT u.id, u.email, u.nom, u.prenom, u.photo_profil_url, u.statut_compte, ul.pays,
             fp.titre_professionnel, fp.note_moyenne, fp.total_avis, fp.disponibilite, fp.tarif_type,
             (SELECT GROUP_CONCAT(DISTINCT r2.code ORDER BY r2.code SEPARATOR ', ')
              FROM user_roles ur2
@@ -159,8 +159,8 @@ export const adminGetFreelancerById = async (req, res) => {
 
 export const adminListClients = async (_req, res) => {
   const [rows] = await pool.query(
-    `SELECT u.id, u.email, u.nom, u.prenom, u.photo_profil_url, u.statut_compte, ul.ville, ul.pays,
-            cp.nom_affichage, cp.entreprise, cp.visible_dans_actualites,
+    `SELECT u.id, u.email, u.nom, u.prenom, u.photo_profil_url, u.statut_compte, ul.pays,
+            cp.nom_affichage, cp.visible_dans_actualites,
             (SELECT GROUP_CONCAT(DISTINCT r2.code ORDER BY r2.code SEPARATOR ', ')
              FROM user_roles ur2
              INNER JOIN roles r2 ON r2.id = ur2.role_id
@@ -185,7 +185,7 @@ export const adminGetClientById = async (req, res) => {
 
 export const adminListMissions = async (_req, res) => {
   const [rows] = await pool.query(
-    `SELECT m.id, m.titre, m.description, m.visible_dans_actualites, m.statut, m.pays, m.ville, m.code_postal,
+    `SELECT m.id, m.titre, m.description, m.visible_dans_actualites, m.statut, m.pays,
             m.budget_min, m.budget_max, m.date_publication, m.date_debut_prevue, m.date_fin_prevue, m.delai_estime,
             COUNT(DISTINCT mp.utilisateur_id) AS participants_count,
             GROUP_CONCAT(DISTINCT d.nom ORDER BY d.nom SEPARATOR ', ') AS domaines,
@@ -209,7 +209,7 @@ export const adminListMissions = async (_req, res) => {
 
 export const adminGetMissionById = async (req, res) => {
   const [rows] = await pool.query(
-    `SELECT m.id, m.titre, m.description, m.visible_dans_actualites, m.budget_min, m.budget_max, m.ville, m.code_postal, m.pays, m.statut, m.auteur_id,
+    `SELECT m.id, m.titre, m.description, m.visible_dans_actualites, m.budget_min, m.budget_max, m.pays, m.statut, m.auteur_id,
             m.date_publication, m.date_debut_prevue, m.date_fin_prevue, m.delai_estime,
             u.nom AS owner_nom, u.prenom AS owner_prenom,
             GROUP_CONCAT(DISTINCT d.nom ORDER BY d.nom SEPARATOR ', ') AS domaines
@@ -246,8 +246,6 @@ export const adminGetMissionById = async (req, res) => {
       description: mission.description,
       visible_dans_actualites: Boolean(mission.visible_dans_actualites),
       domaine: mission.domaines || '',
-      ville: mission.ville,
-      code_postal: mission.code_postal,
       pays: mission.pays,
       budget: Number(mission.budget_max || mission.budget_min || 0),
       statut: mission.statut,

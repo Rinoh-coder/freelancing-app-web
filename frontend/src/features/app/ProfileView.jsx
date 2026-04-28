@@ -18,7 +18,7 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
 
   const fullName = profileForm.fullName || [currentUser?.prenom, currentUser?.nom].filter(Boolean).join(' ').trim();
   const title = isFreelanceAccount ? (freelanceForm.titre_professionnel || 'Profil freelance') : (clientForm.nom_affichage || fullName || 'Profil client');
-  const subtitle = isFreelanceAccount ? (freelanceForm.description || '') : (clientForm.entreprise || '');
+  const subtitle = isFreelanceAccount ? (freelanceForm.description || '') : '';
   const domainsPreview = isFreelanceAccount ? String(freelanceForm.domaines || '').trim() : '';
   const skillsPreview = isFreelanceAccount ? String(freelanceForm.competences || '').trim() : '';
   const avatarUrl = resolvePhotoUrl(profileForm.photoUrl || currentUser?.photo_profil_url || '');
@@ -84,8 +84,7 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
 
             <div className="mt-5 grid gap-3 text-sm text-slate-700 md:grid-cols-2">
               <p className="inline-flex items-center gap-2"><PhoneIcon className="h-4 w-4 text-blue-600" /><span className="font-semibold text-slate-900">Téléphone :</span> {profileForm.telephone || currentUser?.telephone || 'Non renseigné'}</p>
-              <p className="inline-flex items-center gap-2"><LocationIcon className="h-4 w-4 text-violet-600" /><span className="font-semibold text-slate-900">Ville :</span> {location.ville || 'Non renseignée'}</p>
-              <p className="inline-flex items-center gap-2 md:col-span-2"><LocationIcon className="h-4 w-4 text-violet-600" /><span className="font-semibold text-slate-900">Pays :</span> {location.pays || 'Madagascar'}</p>
+              <p className="inline-flex items-center gap-2"><LocationIcon className="h-4 w-4 text-violet-600" /><span className="font-semibold text-slate-900">Pays :</span> {location.pays || 'Madagascar'}</p>
               <p className="md:col-span-2"><span className="font-semibold text-slate-900">Bio :</span> {profileForm.bio || currentUser?.bio || 'Aucune description.'}</p>
             </div>
 
@@ -224,10 +223,6 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
                       <label className="text-sm font-medium text-slate-700">Nom d'affichage client</label>
                       <TextInput value={clientForm.nom_affichage} onChange={(event) => setClientForm({ ...clientForm, nom_affichage: event.target.value })} placeholder="Nom d'affichage" />
                     </div>
-                    <div className="grid gap-2">
-                      <label className="text-sm font-medium text-slate-700">Entreprise</label>
-                      <TextInput value={clientForm.entreprise} onChange={(event) => setClientForm({ ...clientForm, entreprise: event.target.value })} placeholder="Entreprise" />
-                    </div>
                     <div className="grid gap-2 md:col-span-2">
                       <label className="text-sm font-medium text-slate-700">Afficher mon profil client dans l'accueil'</label>
                       <SelectInput value={clientForm.visible_dans_actualites ? 'true' : 'false'} onChange={(event) => setClientForm({ ...clientForm, visible_dans_actualites: event.target.value === 'true' })}>
@@ -242,24 +237,9 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
               <div className="rounded-[22px] border border-slate-200 bg-slate-50/80 p-4">
                 <h4 className="text-sm font-semibold uppercase tracking-[0.14em] text-violet-700">Localisation</h4>
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
-                  <div className="grid gap-2">
-                    <label className="text-sm font-medium text-slate-700">Ville</label>
-                    <TextInput value={location.ville} onChange={(event) => setLocation({ ...location, ville: event.target.value })} placeholder="Ville" />
-                  </div>
-                  <div className="grid gap-2">
+                  <div className="grid gap-2 md:col-span-2">
                     <label className="text-sm font-medium text-slate-700">Pays</label>
                     <CountrySelect value={location.pays || 'Madagascar'} onChange={(event) => setLocation({ ...location, pays: event.target.value })} />
-                  </div>
-                  <div className="grid gap-2 md:col-span-2">
-                    <label className="text-sm font-medium text-slate-700">Adresse</label>
-                    <TextInput value={location.adresse} onChange={(event) => setLocation({ ...location, adresse: event.target.value })} placeholder="Adresse" />
-                  </div>
-                  <div className="grid gap-2">
-                    <label className="text-sm font-medium text-slate-700">Visibilite de la ville</label>
-                    <SelectInput value={location.ville_publique ? 'true' : 'false'} onChange={(event) => setLocation({ ...location, ville_publique: event.target.value === 'true' })}>
-                      <option value="true">Ville publique</option>
-                      <option value="false">Ville privée</option>
-                    </SelectInput>
                   </div>
                 </div>
               </div>

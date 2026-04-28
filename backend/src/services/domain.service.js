@@ -106,7 +106,6 @@ export const userService = {
           disponibilite: target.freelanceProfile.disponibilite || 'disponible',
           site_web: target.freelanceProfile.site_web || '',
           location: {
-            ville: target.location?.ville || '',
             pays: target.location?.pays || 'Madagascar',
           },
           freelanceProfile: target.freelanceProfile,
@@ -121,12 +120,10 @@ export const userService = {
           photo_profil_url: target.photo_profil_url,
           bio: target.bio || '',
           location: {
-            ville: target.location?.ville || '',
             pays: target.location?.pays || 'Madagascar',
           },
           clientProfile: {
             nom_affichage: target.clientProfile.nom_affichage || '',
-            entreprise: target.clientProfile.entreprise || '',
           },
         });
       }
@@ -176,22 +173,10 @@ export const locationService = {
   async updateMyLocation(userId, payload) {
     await pool.query(
       `UPDATE user_locations
-       SET ville = COALESCE(?, ville),
-           adresse = COALESCE(?, adresse),
-           code_postal = COALESCE(?, code_postal),
-           pays = COALESCE(?, pays),
-           ville_publique = COALESCE(?, ville_publique),
-           adresse_publique = COALESCE(?, adresse_publique),
-           map_visible = COALESCE(?, map_visible)
+       SET pays = COALESCE(?, pays)
        WHERE utilisateur_id = ?`,
       [
-        payload.ville ?? null,
-        payload.adresse ?? null,
-        payload.code_postal ?? null,
         payload.pays ?? null,
-        payload.ville_publique ?? null,
-        payload.adresse_publique ?? null,
-        payload.map_visible ?? null,
         userId,
       ]
     );
@@ -215,9 +200,8 @@ export const freelancerService = {
     );
 
     if (filters.keyword) {
-      where.push('(u.nom LIKE ? OR u.prenom LIKE ? OR fp.titre_professionnel LIKE ? OR fp.description LIKE ? OR ul.ville LIKE ? OR ul.pays LIKE ?)');
+      where.push('(u.nom LIKE ? OR u.prenom LIKE ? OR fp.titre_professionnel LIKE ? OR fp.description LIKE ? OR ul.pays LIKE ?)');
       params.push(
-        `%${filters.keyword}%`,
         `%${filters.keyword}%`,
         `%${filters.keyword}%`,
         `%${filters.keyword}%`,
@@ -246,7 +230,6 @@ export const freelancerService = {
           user.prenom,
           user.freelanceProfile.titre_professionnel,
           user.freelanceProfile.description,
-          user.location.ville,
           user.location.pays,
           ...(user.freelanceProfile.domaines || []),
           ...(user.freelanceProfile.competences || []),
@@ -287,31 +270,12 @@ export const freelancerService = {
         engagement_score: user.freelanceProfile.engagement_score || 0,
         portfolio: user.freelanceProfile.portfolio,
         location: {
-          ville: user.location.ville_publique ? user.location.ville : null,
-          code_postal: user.location.code_postal,
           pays: user.location.pays,
-          map_visible: user.location.map_visible,
-          latitude: user.location.map_visible ? user.location.latitude : null,
-          longitude: user.location.map_visible ? user.location.longitude : null,
         },
       });
     }
 
     return { items, meta: { page: 1, limit: items.length || 10, total: items.length, totalPages: 1 } };
-  },
-
-  async map(filters) {
-    const list = await this.list(filters);
-    return {
-      items: list.items.filter((item) => item.location.map_visible).map((item) => ({
-        id: item.id,
-        nom: item.nom,
-        titre_professionnel: item.titre_professionnel,
-        latitude: item.location.latitude,
-        longitude: item.location.longitude,
-        ville: item.location.ville,
-      })),
-    };
   },
 
   async getById(requesterId, userId) {
@@ -378,19 +342,19 @@ export const freelancerService = {
       pool.query('SELECT COUNT(*) AS total FROM follows WHERE target_user_id = ? AND created_at >= ?', [userId, start]),
       pool.query('SELECT COUNT(*) AS total FROM follows WHERE follower_id = ? AND created_at >= ?', [userId, start]),
       pool.query(
-        `SELECT COALESCE(ul.ville, 'Non renseignee') AS ville, COUNT(*) AS total
+        `SELECT COALESCE(ul.pays, 'Non renseignee') AS pays, COUNT(*) AS total
          FROM follows f
          INNER JOIN users u ON u.id = f.follower_id
          LEFT JOIN user_locations ul ON ul.utilisateur_id = u.id
          WHERE f.target_user_id = ?
-         GROUP BY COALESCE(ul.ville, 'Non renseignee')
-         ORDER BY total DESC, ville ASC
+         GROUP BY COALESCE(ul.pays, 'Non renseignee')
+         ORDER BY total DESC, pays ASC
          LIMIT 5`,
         [userId]
       ),
       pool.query(
         `SELECT f.created_at, u.id, u.nom, u.prenom, u.photo_profil_url,
-                COALESCE(ul.ville, '') AS ville, COALESCE(ul.pays, 'Madagascar') AS pays
+                COALESCE(ul.pays, 'Madagascar') AS pays
          FROM follows f
          INNER JOIN users u ON u.id = f.follower_id
          LEFT JOIN user_locations ul ON ul.utilisateur_id = u.id
@@ -401,7 +365,7 @@ export const freelancerService = {
       ),
       pool.query(
         `SELECT f.created_at, u.id, u.nom, u.prenom, u.photo_profil_url,
-                COALESCE(ul.ville, '') AS ville, COALESCE(ul.pays, 'Madagascar') AS pays
+                COALESCE(ul.pays, 'Madagascar') AS pays
          FROM follows f
          INNER JOIN users u ON u.id = f.target_user_id
          LEFT JOIN user_locations ul ON ul.utilisateur_id = u.id
@@ -538,7 +502,7 @@ export const freelancerService = {
         follower_ratio: Number(followerRatio.toFixed(2)),
         engagement_score: engagementScore,
         follower_sources: followerSourceRows.map((row) => ({
-          label: row.ville,
+          label: row.pays,
           total: Number(row.total || 0),
         })),
         recent_followers: followerRecentRows.map((row) => ({
@@ -546,7 +510,6 @@ export const freelancerService = {
           nom: row.nom,
           prenom: row.prenom,
           photo_profil_url: row.photo_profil_url,
-          ville: row.ville,
           pays: row.pays,
           created_at: row.created_at,
         })),
@@ -555,7 +518,6 @@ export const freelancerService = {
           nom: row.nom,
           prenom: row.prenom,
           photo_profil_url: row.photo_profil_url,
-          ville: row.ville,
           pays: row.pays,
           created_at: row.created_at,
         })),
@@ -823,12 +785,10 @@ export const clientService = {
     await pool.query(
       `UPDATE client_profiles
        SET nom_affichage = COALESCE(?, nom_affichage),
-           entreprise = COALESCE(?, entreprise),
            visible_dans_actualites = COALESCE(?, visible_dans_actualites)
        WHERE utilisateur_id = ?`,
       [
         payload.nom_affichage ?? null,
-        payload.entreprise ?? null,
         payload.visible_dans_actualites ?? null,
         userId,
       ]
@@ -865,7 +825,6 @@ export const clientService = {
         photo_profil_url: user.photo_profil_url,
         bio: user.bio,
         location: {
-          ville: user.location.ville_publique ? user.location.ville : null,
           pays: user.location.pays || 'Madagascar',
         },
         clientProfile: user.clientProfile,
