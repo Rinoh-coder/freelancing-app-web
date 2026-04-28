@@ -1,3 +1,4 @@
+//src/features/app/DirectoryView.jsx
 import { useMemo, useState } from 'react';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { SelectInput } from '../../components/ui/SelectInput.jsx';
@@ -13,6 +14,212 @@ import { formatDate, formatDateRange } from '../../utils/date.js';
 import { resolvePhotoUrl } from '../../utils/url.js';
 import { getFreelanceRateLabel, getFreelanceRateValue } from '../../utils/freelanceRates.js';
 import { PortfolioView } from './PortfolioView.jsx';
+
+function SelectedFreelancerPanel({
+  focusedFreelancer,
+  currentUser,
+  focusedFreelancerView,
+  selectedFreelancerReviews = [],
+  reviewForm,
+  setReviewForm,
+  existingFocusedReview,
+  handleSaveReview,
+  followedFreelancers = [],
+  handleContactFreelancer,
+  handleToggleFollow,
+  handleViewFreelancerProfile,
+  handleViewPortfolio,
+  handleTogglePortfolioLike,
+  portfolioFocusItemId,
+  setFocusedFreelancerView,
+  onClose,
+}) {
+  const freelancer = focusedFreelancer || null;
+  const isSelf = Number(freelancer?.id) === Number(currentUser?.id);
+  const isFollowed = followedFreelancers.some((item) => Number(item?.id) === Number(freelancer?.id));
+  const fullName = formatUserName(freelancer || {});
+  const { rateLabel, rateValue } = getRateInfo(freelancer || {});
+
+  if (!freelancer) return null;
+
+  return (
+    <div className="animate-fade-in-up">
+      <Panel className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white/95 shadow-xl shadow-slate-200/30 backdrop-blur-sm">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/70 bg-gradient-to-br from-white via-white to-blue-50/30 px-5 py-4 sm:px-6">
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            <button
+              type="button"
+              onClick={() => handleViewFreelancerProfile?.(freelancer.id)}
+              className="shrink-0 rounded-2xl transition hover:opacity-90"
+              title="Voir le profil"
+              aria-label="Voir le profil"
+            >
+              <AvatarBadge name={fullName} photoUrl={freelancer.photo_profil_url} className="h-14 w-14" roundedClass="rounded-2xl" />
+            </button>
+            <div className="min-w-0 flex-1">
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-blue-50/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-700">
+                <SparkIcon className="h-3.5 w-3.5" />
+                Freelance
+              </div>
+              <h3 className="mt-2 break-words text-xl font-semibold text-slate-950">{fullName || 'Freelance'}</h3>
+              <p className="mt-1 text-sm text-slate-600">{freelancer.titre_professionnel || freelancer.freelanceProfile?.titre_professionnel}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <IconButton type="button" title="Fermer" aria-label="Fermer" onClick={() => onClose?.()}>
+              <CloseIcon className="h-4.5 w-4.5" />
+            </IconButton>
+          </div>
+        </div>
+
+        <div className="px-5 py-5 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setFocusedFreelancerView?.('profile')}
+                className={focusedFreelancerView !== 'portfolio'
+                  ? 'rounded-full border border-slate-200 bg-slate-900 px-4 py-2 text-xs font-semibold text-white'
+                  : 'rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50'}
+              >
+                Profil
+              </button>
+              <button
+                type="button"
+                onClick={() => setFocusedFreelancerView?.('portfolio')}
+                className={focusedFreelancerView === 'portfolio'
+                  ? 'rounded-full border border-slate-200 bg-slate-900 px-4 py-2 text-xs font-semibold text-white'
+                  : 'rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50'}
+              >
+                Portfolio
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {isSelf ? null : (
+                <IconButton
+                  type="button"
+                  title="Message"
+                  aria-label="Message"
+                  tone="primary"
+                  onClick={() => handleContactFreelancer?.(freelancer.id, freelancer.prenom || freelancer.nom)}
+                >
+                  <MessageIcon className="h-4.5 w-4.5" />
+                </IconButton>
+              )}
+              <IconButton type="button" title="Voir profil" aria-label="Voir profil" onClick={() => handleViewFreelancerProfile?.(freelancer.id)}>
+                <UserIcon className="h-4.5 w-4.5" />
+              </IconButton>
+              <IconButton type="button" title="Voir projet" aria-label="Voir projet" onClick={() => handleViewPortfolio?.(freelancer.id)}>
+                <ScrollIcon className="h-4.5 w-4.5" />
+              </IconButton>
+              {isSelf ? null : (
+                <button
+                  type="button"
+                  title={isFollowed ? 'Ne plus suivre' : 'Suivre'}
+                  aria-label={isFollowed ? 'Ne plus suivre' : 'Suivre'}
+                  onClick={() => handleToggleFollow?.(freelancer)}
+                  className={`rounded-full border px-4 py-2 text-xs font-semibold transition hover:shadow-sm ${
+                    isFollowed ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                  }`}
+                >
+                  {isFollowed ? 'Suivi' : 'Suivre'}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {focusedFreelancerView === 'portfolio' ? (
+            <div className="mt-6">
+              <PortfolioView
+                currentUser={currentUser}
+                portfolioOwner={freelancer}
+                portfolioFocusItemId={portfolioFocusItemId}
+                handleTogglePortfolioLike={handleTogglePortfolioLike}
+              />
+            </div>
+          ) : (
+            <div className="mt-6 grid gap-5">
+              <Panel className="rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm">
+                <p className="text-sm leading-7 text-slate-700">
+                  {freelancer.description || freelancer.freelanceProfile?.description || 'Description non renseignée.'}
+                </p>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
+                    <CoinIcon className="h-3.5 w-3.5 text-amber-600" />
+                    {rateValue > 0 ? `${rateValue.toLocaleString()} Ar / ${rateLabel}` : 'Tarif non renseigné'}
+                  </span>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
+                    <LocationIcon className="h-3.5 w-3.5" />
+                    {freelancer.location?.pays || freelancer.freelanceProfile?.location?.pays || 'Madagascar'}
+                  </span>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
+                    <StarIcon className="h-3.5 w-3.5 text-amber-500" />
+                    {freelancer.note_moyenne || freelancer.freelanceProfile?.note_moyenne || 0}/5
+                  </span>
+                </div>
+              </Panel>
+
+              <Panel className="rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm">
+                <h4 className="text-sm font-semibold text-slate-900">Avis</h4>
+                {isSelf ? (
+                  <p className="mt-2 text-sm text-slate-600">Vous ne pouvez pas vous noter vous-même.</p>
+                ) : (
+                  <form className="mt-4 grid gap-4" onSubmit={(event) => handleSaveReview?.(event)}>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <RatingSelector value={Number(reviewForm?.note || 0)} onChange={(note) => setReviewForm?.({ ...reviewForm, note })} />
+                      <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(reviewForm?.is_anonymous)}
+                          onChange={(event) => setReviewForm?.({ ...reviewForm, is_anonymous: event.target.checked })}
+                        />
+                        Avis anonyme
+                      </label>
+                    </div>
+
+                    <TextArea
+                      value={reviewForm?.commentaire || ''}
+                      onChange={(event) => setReviewForm?.({ ...reviewForm, commentaire: event.target.value })}
+                      placeholder="Votre commentaire..."
+                    />
+
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span className="text-xs text-slate-500">
+                        {existingFocusedReview ? 'Vous modifiez votre avis.' : 'Vous publiez un nouvel avis.'}
+                      </span>
+                      <PrimaryButton type="submit">
+                        {existingFocusedReview ? 'Mettre à jour' : 'Publier'}
+                      </PrimaryButton>
+                    </div>
+                  </form>
+                )}
+
+                <div className="mt-6 grid gap-3">
+                  {selectedFreelancerReviews.length > 0 ? selectedFreelancerReviews.map((item) => (
+                    <Panel key={item.id} className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-none">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <span className="text-xs font-semibold text-slate-600">{item.is_anonymous ? 'Utilisateur anonyme' : 'Utilisateur'}</span>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700">
+                          <StarIcon className="h-3.5 w-3.5" />
+                          {Number(item.note || 0)}/5
+                        </span>
+                      </div>
+                      {item.commentaire ? <p className="mt-2 text-sm leading-6 text-slate-700">{item.commentaire}</p> : null}
+                    </Panel>
+                  )) : (
+                    <p className="text-sm text-slate-600">Aucun avis pour le moment.</p>
+                  )}
+                </div>
+              </Panel>
+            </div>
+          )}
+        </div>
+      </Panel>
+    </div>
+  );
+}
 
 function AvatarBadge({ name, photoUrl, className = 'h-12 w-12', roundedClass = 'rounded-2xl' }) {
   const [avatarError, setAvatarError] = useState(false);

@@ -13,7 +13,7 @@ import { getFreelanceRateLabel, getFreelanceRateValue } from '../../utils/freela
 
 /* ─── Avatar ───────────────────────────────────────── */
 
-function AvatarBadge({ name, photoUrl, tone = 'blue' }) {
+function AvatarBadge({ name, photoUrl, tone = 'blue', onClick }) {
   const [avatarError, setAvatarError] = useState(false);
 
   const initials = useMemo(() => {
@@ -34,12 +34,17 @@ function AvatarBadge({ name, photoUrl, tone = 'blue' }) {
   const resolvedUrl = resolvePhotoUrl(photoUrl || '');
 
   return (
-    <div className={`
-      flex h-12 w-12 items-center justify-center overflow-hidden
-      rounded-2xl border ${toneClass}
-      ring-2 ring-white shadow-sm
-      transition-transform duration-300 group-hover:scale-105
-    `}>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`
+        flex h-12 w-12 items-center justify-center overflow-hidden
+        rounded-2xl border ${toneClass}
+        ring-2 ring-white shadow-sm
+        transition-all duration-300 cursor-pointer
+        hover:scale-105 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2
+      `}
+    >
       {resolvedUrl && !avatarError ? (
         <img
           src={resolvedUrl}
@@ -50,23 +55,25 @@ function AvatarBadge({ name, photoUrl, tone = 'blue' }) {
       ) : (
         <span className="text-sm font-semibold">{initials}</span>
       )}
-    </div>
+    </button>
   );
 }
 
 /* ─── Buttons ─────────────────────────────────────── */
 
-const followBtnClass = `
-px-4 py-2 text-sm font-semibold rounded-xl
-border border-emerald-300/60 bg-white text-emerald-600
-shadow-sm transition-all duration-200 ease-out
-hover:bg-emerald-50 hover:shadow-md hover:-translate-y-[1px]
-active:scale-[0.98]
+const getFollowBtnClass = (isFollowed) => `
+  inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl
+  transition-all duration-200 ease-out
+  hover:shadow-md hover:-translate-y-[1px] active:scale-[0.98]
+  ${isFollowed 
+    ? 'border border-emerald-300/60 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' 
+    : 'border border-slate-300/60 bg-white text-slate-700 hover:bg-slate-50'
+  }
 `;
 
 /* ─── Actions ─────────────────────────────────────── */
 
-function ProfileActions({ freelancer, currentUserId, handleContactFreelancer, handleViewFreelancerProfile, handleToggleFollow }) {
+function ProfileActions({ freelancer, currentUserId, isFollowed, handleContactFreelancer, handleViewFreelancerProfile, handleToggleFollow }) {
   const isSelf = Number(freelancer.id) === Number(currentUserId);
 
   return (
@@ -74,39 +81,66 @@ function ProfileActions({ freelancer, currentUserId, handleContactFreelancer, ha
       {!isSelf && (
         <IconButton
           onClick={() => handleContactFreelancer(freelancer.id, freelancer.prenom || freelancer.nom)}
+          className="transition-all duration-200 hover:scale-110 hover:bg-blue-50 hover:text-blue-600"
         >
           <MessageIcon className="h-5 w-5" />
         </IconButton>
       )}
 
-      <IconButton onClick={() => handleViewFreelancerProfile(freelancer.id)}>
+      <IconButton 
+        onClick={() => handleViewFreelancerProfile(freelancer.id)}
+        className="transition-all duration-200 hover:scale-110 hover:bg-slate-100"
+      >
         <UserIcon className="h-5 w-5" />
       </IconButton>
 
       {!isSelf && (
-        <button onClick={() => handleToggleFollow(freelancer)} className={followBtnClass}>
-          Suivi
+        <button onClick={() => handleToggleFollow(freelancer)} className={getFollowBtnClass(isFollowed)}>
+          {isFollowed ? (
+            <>
+              <CheckIcon className="h-3.5 w-3.5" />
+              Suivi
+            </>
+          ) : (
+            <>
+              <BookmarkIcon className="h-3.5 w-3.5" />
+              Suivre
+            </>
+          )}
         </button>
       )}
     </div>
   );
 }
 
-function ClientActions({ client, handleContactClient, handleToggleFollowClient, currentUserId }) {
+function ClientActions({ client, isFollowed, handleContactClient, handleToggleFollowClient, currentUserId }) {
   const isSelf = Number(client.id) === Number(currentUserId);
   const displayName = client.clientProfile?.nom_affichage || `${client.prenom || ''} ${client.nom || ''}`.trim();
 
   return (
     <div className="mt-5 flex flex-wrap items-center gap-2">
       {!isSelf && (
-        <IconButton onClick={() => handleContactClient(client.id, displayName)}>
+        <IconButton 
+          onClick={() => handleContactClient(client.id, displayName)}
+          className="transition-all duration-200 hover:scale-110 hover:bg-violet-50 hover:text-violet-600"
+        >
           <MessageIcon className="h-5 w-5" />
         </IconButton>
       )}
 
       {!isSelf && (
-        <button onClick={() => handleToggleFollowClient(client)} className={followBtnClass}>
-          Suivi
+        <button onClick={() => handleToggleFollowClient(client)} className={getFollowBtnClass(isFollowed)}>
+          {isFollowed ? (
+            <>
+              <CheckIcon className="h-3.5 w-3.5" />
+              Suivi
+            </>
+          ) : (
+            <>
+              <BookmarkIcon className="h-3.5 w-3.5" />
+              Suivre
+            </>
+          )}
         </button>
       )}
     </div>
@@ -141,6 +175,9 @@ export function FollowingView({
   handleToggleFollow,
   handleToggleFollowClient
 }) {
+  // Créer un Set des IDs suivis pour une recherche rapide (bien que dans cette vue ils sont tous suivis)
+  // Mais on garde pour la cohérence et pour le toggle
+
   return (
     <PageSection title="Profils suivis">
       {followedFreelancers.length === 0 && followedClients.length === 0 ? (
@@ -167,7 +204,12 @@ export function FollowingView({
               ">
                 <div className="px-5 py-4 border-b border-slate-100 bg-gradient-to-br from-white to-violet-50/30">
                   <div className="flex items-start gap-3">
-                    <AvatarBadge name={displayName} photoUrl={client.photo_profil_url} tone="violet" />
+                    <AvatarBadge 
+                      name={displayName} 
+                      photoUrl={client.photo_profil_url} 
+                      tone="violet"
+                      onClick={() => handleViewFreelancerProfile(client.id)}
+                    />
 
                     <div className="flex-1 min-w-0">
                       <h3 className="text-[17px] font-bold tracking-tight text-slate-900">
@@ -189,6 +231,11 @@ export function FollowingView({
                       <p className="text-xs text-slate-500">Missions</p>
                       <p className="font-bold text-violet-600">{totalMissions}</p>
                     </div>
+                    <div className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm hover:shadow-md transition">
+                      <LocationIcon className="mx-auto h-5 w-5 text-violet-500" />
+                      <p className="text-xs text-slate-500">Localisation</p>
+                      <p className="font-bold text-violet-600">✓</p>
+                    </div>
                   </div>
 
                   <div className="mt-4">
@@ -200,6 +247,7 @@ export function FollowingView({
 
                   <ClientActions
                     client={client}
+                    isFollowed={true}
                     handleContactClient={handleContactClient}
                     handleToggleFollowClient={handleToggleFollowClient}
                     currentUserId={currentUser?.id}
@@ -213,7 +261,8 @@ export function FollowingView({
           {followedFreelancers.map((freelancer) => {
             const profile = freelancer.freelanceProfile || {};
             const displayName = `${freelancer.prenom || ''} ${freelancer.nom || ''}`.trim();
-            const rateMin = getFreelanceRateValue(profile, 'heure');
+            const rateMin = getFreelanceRateValue(profile, profile.tarif_type || 'heure');
+            const ratePeriodLabel = getFreelanceRateLabel(profile.tarif_type || 'heure');
             const note = profile.note_moyenne || 0;
 
             return (
@@ -226,40 +275,61 @@ export function FollowingView({
                 <div className="px-5 py-4 border-b border-slate-100 bg-gradient-to-br from-white to-blue-50/30">
                   <div className="flex justify-between items-start">
                     <div className="flex gap-3">
-                      <AvatarBadge name={displayName} photoUrl={freelancer.photo_profil_url} />
+                      <AvatarBadge 
+                        name={displayName} 
+                        photoUrl={freelancer.photo_profil_url}
+                        onClick={() => handleViewFreelancerProfile(freelancer.id)}
+                      />
 
                       <div>
-                        <h3 className="text-[17px] font-bold text-slate-900">
-                          {displayName}
-                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => handleViewFreelancerProfile(freelancer.id)}
+                          className="text-left hover:opacity-80 transition"
+                        >
+                          <h3 className="text-[17px] font-bold text-slate-900 hover:text-blue-600 transition-colors">
+                            {displayName}
+                          </h3>
+                        </button>
                         <p className="text-[13px] text-slate-500">
                           {profile.titre_professionnel}
                         </p>
                       </div>
                     </div>
 
-                    <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded-full">
-                      ⭐ {note}/5
+                    <span className="flex items-center gap-1 text-xs font-semibold text-amber-600 bg-amber-50 px-2 py-1 rounded-full">
+                      <StarIcon className="h-3 w-3" />
+                      {note}/5
                     </span>
                   </div>
                 </div>
 
                 <div className="p-5">
-                  <p className="text-[13px] text-slate-600 leading-relaxed">
-                    {profile.description || 'Freelance disponible.'}
+                  <p className="text-[13px] text-slate-600 leading-relaxed line-clamp-2">
+                    {profile.description || 'Freelance disponible pour de nouvelles missions.'}
                   </p>
 
-                  <p className="mt-3 text-sm text-slate-700">
-                    💰 {rateMin || 0} Ar / h
-                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                    <span className="inline-flex items-center gap-1 text-slate-700">
+                      <CoinIcon className="h-4 w-4 text-amber-500" />
+                      {rateMin > 0 ? `${rateMin.toLocaleString()} Ar / ${ratePeriodLabel}` : 'Tarif non renseigné'}
+                    </span>
+                  </div>
 
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {(freelancer.domaines || []).slice(0, 2).map((domaine, idx) => (
+                      <span key={idx} className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700">
+                        <SparkIcon className="h-2.5 w-2.5" />
+                        {domaine}
+                      </span>
+                    ))}
                     <EngagementChip score={profile.engagement_score || 0} />
                   </div>
 
                   <ProfileActions
                     freelancer={freelancer}
                     currentUserId={currentUser?.id}
+                    isFollowed={true}
                     handleContactFreelancer={handleContactFreelancer}
                     handleViewFreelancerProfile={handleViewFreelancerProfile}
                     handleToggleFollow={handleToggleFollow}

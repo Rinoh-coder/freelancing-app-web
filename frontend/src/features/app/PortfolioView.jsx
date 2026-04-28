@@ -688,22 +688,22 @@ export function PortfolioView({
                     <PortfolioArticleSection title="Mission">
                       <p className="break-words">{item.mission_detail || 'Non renseigné'}</p>
                     </PortfolioArticleSection>
-                    <PortfolioArticleSection title="Solution apportee">
+                    <PortfolioArticleSection title="Solution apportée">
                       <p className="break-words">{item.solution_apportee || 'Non renseignée'}</p>
                     </PortfolioArticleSection>
                     <PortfolioArticleSection title="Réalisation concrète">
                       <p className="break-words">{item.realisation_concrete || 'Non renseignée'}</p>
                     </PortfolioArticleSection>
-                    <PortfolioArticleSection title="Resultat">
+                    <PortfolioArticleSection title="Résultats">
                       <p className="break-words">{item.resultats_impact || 'Non renseignés'}</p>
                     </PortfolioArticleSection>
-                    <PortfolioArticleSection title="Outils et competences">
+                    <PortfolioArticleSection title="Outils et compétences">
                       <p className="break-words">{item.outils_competences || 'Non renseignés'}</p>
                     </PortfolioArticleSection>
-                    <PortfolioArticleSection title="Difficultes et solutions">
+                    <PortfolioArticleSection title="Difficultés et solutions">
                       <p className="break-words">{item.difficultes_solutions || 'Non renseignées'}</p>
                     </PortfolioArticleSection>
-                    <PortfolioArticleSection title="Role precise">
+                    <PortfolioArticleSection title="Rôle précise">
                       <p className="break-words">{item.role_precis || 'Non renseigné'}</p>
                     </PortfolioArticleSection>
                   </div>

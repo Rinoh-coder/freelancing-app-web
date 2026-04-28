@@ -70,7 +70,7 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
   const iconColor = isFreelanceAccount ? 'text-blue-500' : 'text-violet-500';
 
   return (
-    <PageSection title="Mon compte">
+    <PageSection title="Profil Bridge">
       <div className="mx-auto w-full">
         {!isEditing ? (
           // Vue affichage - Style premium

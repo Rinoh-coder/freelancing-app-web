@@ -1,4 +1,5 @@
 ﻿import { TextInput } from '../../components/ui/TextInput.jsx';
+import { SelectInput } from '../../components/ui/SelectInput.jsx';
 import { PasswordField } from '../../components/ui/PasswordField.jsx';
 import { PrimaryButton } from '../../components/ui/PrimaryButton.jsx';
 import { SecondaryButton } from '../../components/ui/SecondaryButton.jsx';
@@ -33,6 +34,18 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
             <TextInput value={form.fullName || ''} onChange={(event) => setForm({ ...form, fullName: event.target.value })} placeholder="Votre nom complet" />
           </div>
         ) : null}
+        {!isLogin ? (
+          <div className="grid gap-2">
+            <label className="text-sm font-medium text-slate-700">Type de compte</label>
+            <SelectInput
+              value={form.accountType || 'client'}
+              onChange={(event) => setForm({ ...form, accountType: event.target.value })}
+            >
+              <option value="client">Client </option>
+              <option value="freelance">Freelance </option>
+            </SelectInput>
+          </div>
+        ) : null}
         <div className="grid gap-2">
           <label className="text-sm font-medium text-slate-700">Email</label>
           <TextInput value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder="exemple@gmail.com" />
@@ -50,8 +63,6 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
           {isLogin ? 'Créer un compte' : 'J\'ai déja un compte'}
         </SecondaryButton>
       </div>
-
-      {error ? <p className="text-sm font-medium text-slate-700">{error}</p> : null}
     </div>
   );
 }

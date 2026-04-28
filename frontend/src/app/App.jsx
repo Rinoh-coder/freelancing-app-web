@@ -9,7 +9,7 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog.jsx';
 
 const TOKEN_KEY = 'bridge_token';
 const initialLogin = { email: '', password: '' };
-const initialRegister = { fullName: '', email: '', password: '' };
+const initialRegister = { fullName: '', email: '', password: '', accountType: 'client' };
 const initialMission = { titre: '', description: '', domaine: '', pays: 'Madagascar', budget: '', date_debut_prevue: '', date_fin_prevue: '', applications_open: true, visible_dans_actualites: true };
 const initialProfile = { fullName: '', telephone: '', bio: '', photoUrl: '' };
 const initialClientProfile = { nom_affichage: '', visible_dans_actualites: true };

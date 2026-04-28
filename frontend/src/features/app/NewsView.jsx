@@ -14,7 +14,6 @@ import { formatDate, formatDateRange, formatDateTime } from '../../utils/date.js
 import { resolvePhotoUrl } from '../../utils/url.js';
 import { getFreelanceRateLabel, getFreelanceRateValue } from '../../utils/freelanceRates.js';
 
-/* ─── helpers ──────────────────────────────────────────────── */
 
 function formatUserName(person) {
   return [person?.prenom, person?.nom].filter(Boolean).join(' ').trim();
@@ -27,7 +26,6 @@ function excerpt(value, maxLength = 50) {
   return `${normalized.slice(0, maxLength).trimEnd()}…`;
 }
 
-/* ─── StatChip ──────────────────────────────────────────────── */
 
 function StatChip({ icon, label, value, tone = 'slate' }) {
   const toneClass =
@@ -223,7 +221,7 @@ function FreelancerCard({ freelancer, currentUserId, handleContactFreelancer, ha
                 (freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0) >= 80 ? 'bg-emerald-500' :
                 (freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0) >= 60 ? 'bg-amber-500' : 'bg-slate-400'
               }`} />
-              <span>Engagement {freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0}%</span>
+              <span> {freelancer.freelanceProfile?.engagement_score || freelancer.engagement_score || 0}</span>
             </div>
           </div>
         </div>
