@@ -215,9 +215,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
             </Panel>
             <Panel className="p-5">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="text-base font-semibold text-slate-900">Derniers indicateurs</h3>
-                <MessageIcon className="h-5 w-5 shrink-0 text-blue-600" />
-              </div>
+                <h3 className="text-base font-semibold text-slate-900">Derniers indicateurs</h3>              </div>
               <div className="mt-4 grid gap-3">
                 <Panel className="p-4">
                   <p className="font-semibold text-slate-900">Derniers followers</p>
@@ -329,7 +327,7 @@ export function FreelanceDashboardView({ currentUser, dashboard, dashboardPeriod
               </div>
               <div className="mt-5 grid gap-3">
                 {[5, 4, 3, 2, 1].map((rating) => (
-                  <BarRow key={rating} label={`${rating} ?toiles`} value={reviews.distribution?.[rating] || 0} max={Math.max(reviews.total || 0, 1)} />
+                  <BarRow key={rating} label={`${rating} étoiles`} value={reviews.distribution?.[rating] || 0} max={Math.max(reviews.total || 0, 1)} />
                 ))}
               </div>
             </Panel>

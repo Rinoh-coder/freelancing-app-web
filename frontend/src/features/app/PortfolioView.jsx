@@ -581,7 +581,6 @@ export function PortfolioView({
     <PageSection
       eyebrow="Portfolio"
       title={headingTitle}
-      description={canEdit ? 'Vue continue, du plus récent au plus ancien.' : `Portfolio de ${[owner?.prenom, owner?.nom].filter(Boolean).join(' ').trim() || 'ce freelance'}.`}
       actions={
         canEdit ? (
           <IconButton type="button" tone="primary" title="Ajouter un portfolio" aria-label="Ajouter un portfolio" onClick={() => handleOpenPortfolioForm?.()}>

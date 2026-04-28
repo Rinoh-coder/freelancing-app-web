@@ -503,7 +503,7 @@ export function DirectoryView({
               <form id="freelancer-search-form" className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3" onSubmit={(event) => { event.preventDefault(); refreshFreelancers(); }}>
                 <div className="grid gap-2 md:col-span-2 xl:col-span-3">
                   <label className="text-sm font-medium text-slate-700">Mot-clé</label>
-                  <TextInput value={search.keyword} onChange={(event) => setSearch({ ...search, keyword: event.target.value })} placeholder="Nom, pays, domaine, description ou competence" />
+                  <TextInput value={search.keyword} onChange={(event) => setSearch({ ...search, keyword: event.target.value })} placeholder="Nom, pays, domaine, description ou compétence" />
                 </div>
                 <div className="grid gap-2">
                   <label className="text-sm font-medium text-slate-700">Note minimale</label>
