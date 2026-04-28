@@ -39,7 +39,6 @@ function SidebarNav({ collapsed, view, setView, currentUser, navItems, unreadMes
               <p className="truncate text-[13px] font-semibold text-slate-800 tracking-tight">
                 {currentUser?.prenom || ''} {currentUser?.nom || ''}
               </p>
-              <p className="text-[11px] text-slate-400 mt-0.5 truncate">Connecté</p>
             </div>
           ) : null}
         </div>
