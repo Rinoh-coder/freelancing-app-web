@@ -43,13 +43,7 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
 
   return (
     <PageSection
-      eyebrow="Profil"
       title="Mon compte"
-      description={
-        isFreelanceAccount
-          ? 'Profil freelance '
-          : 'Profil client '
-      }
     >
       <div className="grid gap-4">
         {!isEditing ? (
@@ -118,9 +112,8 @@ export function ProfileView({ profileForm, setProfileForm, clientForm, setClient
             <div className="flex items-start justify-between gap-3 rounded-[22px] bg-[linear-gradient(135deg,rgba(59,130,246,0.08),rgba(255,255,255,0.96),rgba(244,114,182,0.08))] p-4">
               <div className="min-w-0">
                 <h3 className="text-lg font-semibold text-slate-900">Modifier le profil</h3>
-                <p className="mt-1 text-sm text-slate-600">{isFreelanceAccount ? 'Mettez ? jour vos informations freelance.' : 'Mettez ? jour vos informations client.'}</p>
               </div>
-              <IconButton type="button" title="Fermer" aria-label="Fermer" onClick={() => setIsEditing(false)}>
+              <IconButton type="button" title="Annuler" aria-label="Annuler" onClick={() => setIsEditing(false)}>
                 <CloseIcon className="h-4.5 w-4.5" />
               </IconButton>
             </div>
