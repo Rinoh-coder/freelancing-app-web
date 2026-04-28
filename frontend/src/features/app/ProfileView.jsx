@@ -1,3 +1,5 @@
+//src/features/app/ProfileView.jsx
+
 import { useEffect, useMemo, useState } from 'react';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { SelectInput } from '../../components/ui/SelectInput.jsx';

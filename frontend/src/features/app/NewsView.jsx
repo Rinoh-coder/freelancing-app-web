@@ -1,3 +1,5 @@
+//src/features/app/NewsView.jsx
+
 import { useMemo, useState } from 'react';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { PageSection } from '../../components/ui/PageSection.jsx';
@@ -179,10 +181,14 @@ function FreelancerCard({ freelancer, currentUserId, handleContactFreelancer, ha
 
 function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContactClient, workspaceKind }) {
   const displayName = client.clientProfile?.nom_affichage || `${client.prenom || ''} ${client.nom || ''}`.trim();
+  
+  // Calculer les statistiques des missions
+  const totalMissions = client.missions?.length || 0;
+  const missionsEnCours = client.missions?.filter(mission => mission.statut === 'en_cours' || mission.statut === 'ouverte').length || 0;
 
   return (
-    <Panel className="overflow-hidden p-0">
-      <div className="border-b border-slate-200/70 bg-white/60 px-5 py-4 backdrop-blur">
+    <Panel className="overflow-hidden p-0 border-2 border-emerald-400/40 shadow-lg shadow-emerald-500/10 transition-all duration-300 hover:shadow-emerald-200/50 hover:shadow-xl">
+      <div className="border-b border-slate-200/70 bg-gradient-to-br from-white via-white to-emerald-50/20 px-5 py-4 backdrop-blur">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-start gap-3">
             <AvatarBadge name={displayName} photoUrl={client.photo_profil_url} tone="violet" />
@@ -200,6 +206,21 @@ function ClientCard({ client, isFollowed, handleToggleFollowClient, handleContac
 
       <div className="p-5">
         <p className="text-sm leading-6 text-slate-700">{client.bio || 'Ce client est disponible pour présenter ses besoins et publier de nouvelles missions.'}</p>
+        
+        {/* NOUVEAU: Affichage des statistiques des missions */}
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="rounded-xl border border-emerald-200/60 bg-gradient-to-br from-emerald-50/40 to-white p-3 text-center">
+            <BriefcaseIcon className="mx-auto h-5 w-5 text-emerald-600" />
+            <p className="mt-1 text-xs font-medium text-slate-600">Missions totales</p>
+            <p className="text-xl font-bold text-emerald-700">{totalMissions}</p>
+          </div>
+          <div className="rounded-xl border border-emerald-200/60 bg-gradient-to-br from-emerald-50/40 to-white p-3 text-center">
+            <div className="mx-auto h-5 w-5 text-emerald-600">📋</div>
+            <p className="mt-1 text-xs font-medium text-slate-600">Missions en cours</p>
+            <p className="text-xl font-bold text-emerald-700">{missionsEnCours}</p>
+          </div>
+        </div>
+
         <div className="mt-4 flex flex-wrap gap-2">
           <StatChip icon={<LocationIcon className="h-3.5 w-3.5" />} label="Pays" value={client.location?.pays || 'Madagascar'} tone="violet" />
         </div>

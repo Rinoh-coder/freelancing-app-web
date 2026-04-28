@@ -1,3 +1,5 @@
+//src/features/app/AppWorkspace.jsx
+
 import { AppShell } from '../app/AppShell.jsx';
 import { DirectoryView } from '../app/DirectoryView.jsx';
 import { MissionsView } from '../app/MissionsView.jsx';
