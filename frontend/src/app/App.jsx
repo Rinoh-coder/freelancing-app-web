@@ -1,5 +1,7 @@
+
 import { useEffect, useMemo, useState } from 'react';
 import { api } from './api.js';
+import.meta.env.VITE_API_URL
 import { LandingPage } from '../pages/LandingPage.jsx';
 import { LoginPage } from '../pages/LoginPage.jsx';
 import { RegisterPage } from '../pages/RegisterPage.jsx';
