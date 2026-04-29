@@ -11,4 +11,7 @@ export const pool = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0,
   multipleStatements: true,
+  ssl: {
+    rejectUnauthorized: false
+  }
 });
