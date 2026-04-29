@@ -5,11 +5,14 @@ import { SecondaryButton } from '../../components/ui/SecondaryButton.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { IconButton } from '../../components/ui/IconButton.jsx';
 import { TextArea } from '../../components/ui/TextArea.jsx';
+import { TextInput } from '../../components/ui/TextInput.jsx';
+import { CountrySelect } from '../../components/ui/CountrySelect.jsx';
 import {
   CheckDoubleIcon, CheckIcon, CloseIcon, DotsIcon, DownloadIcon,
   EyeIcon, EyeOffIcon, FileIcon, FlagIcon, LockIcon, MicIcon,
   PaperclipIcon, PencilIcon, SearchIcon, SendIcon, SmileIcon,
   StopIcon, TrashIcon, UnlockIcon, UserIcon,
+  BriefcaseIcon,
 } from '../../components/ui/icons.jsx';
 import { resolvePhotoUrl } from '../../utils/url.js';
 
@@ -524,6 +527,7 @@ export function MessagesView({
   handleEditMessage, handleDeleteMessage, handleDeleteConversation,
   handleReportConversation, handleReactMessage, handleViewFreelancerProfile,
   handleToggleConversationBlock, handleToggleConversationVisibility,
+  handleListMissionProposals, handleCreateMissionProposal, handleAcceptMissionProposal,
 }) {
   const [editingMessageId, setEditingMessageId] = useState(null);
   const [editingText, setEditingText]           = useState('');
@@ -538,6 +542,11 @@ export function MessagesView({
   const [isRecording, setIsRecording]           = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [recordingStatus, setRecordingStatus]   = useState('');
+  const [proposalOpen, setProposalOpen]         = useState(false);
+  const [proposals, setProposals]               = useState([]);
+  const [proposalForm, setProposalForm]         = useState({
+    titre: '', description: '', budget: '', pays: 'Madagascar', date_debut_prevue: '', date_fin_prevue: '',
+  });
   const recorderRef = useRef(null);
   const chunksRef   = useRef([]);
   const timerRef    = useRef(null);
@@ -666,6 +675,13 @@ export function MessagesView({
     setFilePickerKey((cur) => cur + 1);
   }
 
+  useEffect(() => {
+    if (!selectedConversationId) return;
+    handleListMissionProposals?.(selectedConversationId)
+      .then((result) => setProposals(result?.items || []))
+      .catch(() => setProposals([]));
+  }, [selectedConversationId, handleListMissionProposals]);
+
   return (
     <section className="h-[calc(100dvh-5rem)] min-h-0">
       <div className="grid h-full min-h-0 gap-3 grid-rows-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)] xl:grid-rows-1">
@@ -771,6 +787,19 @@ export function MessagesView({
                     <UserIcon className="h-4 w-4" />
                   </HeaderActionButton>
                 )}
+                {workspaceKind === 'client' &&
+                selectedConversation?.type_conversation === 'directe' &&
+                selectedConversation?.other_role_code === 'freelance' ? (
+                  <HeaderActionButton onClick={() => setProposalOpen(true)} title="Proposer mission" tone="blue">
+                    <BriefcaseIcon className="h-4 w-4" />
+                  </HeaderActionButton>
+                ) : null}
+                {workspaceKind === 'freelance' &&
+                selectedConversation?.type_conversation === 'directe' ? (
+                  <HeaderActionButton onClick={() => setProposalOpen(true)} title="Voir propositions" tone="blue">
+                    <BriefcaseIcon className="h-4 w-4" />
+                  </HeaderActionButton>
+                ) : null}
                 <HeaderActionButton onClick={openReportDialog} title="Signaler" tone="rose">
                   <FlagIcon className="h-4 w-4" />
                 </HeaderActionButton>
@@ -926,6 +955,74 @@ export function MessagesView({
         onConfirm={submitReportDialog}
         submitting={reportSubmitting}
       />
+      {proposalOpen ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button type="button" className="absolute inset-0 bg-slate-900/40" onClick={() => setProposalOpen(false)} aria-label="Fermer" />
+          <Panel className="relative z-10 w-full max-w-xl space-y-3">
+            {workspaceKind === 'client' ? (
+              <>
+                <h3 className="text-lg font-semibold text-slate-900">Proposer une mission directe</h3>
+                <TextInput value={proposalForm.titre} onChange={(e) => setProposalForm((c) => ({ ...c, titre: e.target.value }))} placeholder="Titre" />
+                <TextArea value={proposalForm.description} onChange={(e) => setProposalForm((c) => ({ ...c, description: e.target.value }))} rows="4" placeholder="Description" />
+                <TextInput value={proposalForm.budget} onChange={(e) => setProposalForm((c) => ({ ...c, budget: e.target.value }))} placeholder="Budget (MGA)" />
+                <CountrySelect value={proposalForm.pays} onChange={(e) => setProposalForm((c) => ({ ...c, pays: e.target.value }))} />
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <TextInput type="date" value={proposalForm.date_debut_prevue} onChange={(e) => setProposalForm((c) => ({ ...c, date_debut_prevue: e.target.value }))} />
+                  <TextInput type="date" value={proposalForm.date_fin_prevue} onChange={(e) => setProposalForm((c) => ({ ...c, date_fin_prevue: e.target.value }))} />
+                </div>
+                <div className="flex justify-end gap-2">
+                  <SecondaryButton type="button" onClick={() => setProposalOpen(false)}>Annuler</SecondaryButton>
+                  <PrimaryButton
+                    type="button"
+                    onClick={async () => {
+                      await handleCreateMissionProposal?.(selectedConversationId, {
+                        ...proposalForm,
+                        budget: Number(proposalForm.budget || 0),
+                        date_debut_prevue: proposalForm.date_debut_prevue || null,
+                        date_fin_prevue: proposalForm.date_fin_prevue || null,
+                      });
+                      const result = await handleListMissionProposals?.(selectedConversationId);
+                      setProposals(result?.items || []);
+                      setProposalOpen(false);
+                    }}
+                  >
+                    Envoyer proposition
+                  </PrimaryButton>
+                </div>
+              </>
+            ) : (
+              <>
+                <h3 className="text-lg font-semibold text-slate-900">Propositions de mission</h3>
+                <div className="grid gap-2">
+                  {proposals.filter((proposal) => proposal.statut === 'en_attente').length === 0 ? (
+                    <p className="text-sm text-slate-500">Aucune proposition en attente.</p>
+                  ) : proposals.filter((proposal) => proposal.statut === 'en_attente').map((proposal) => (
+                    <div key={proposal.id} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
+                      <p className="font-semibold text-slate-800">{proposal.titre} - {Number(proposal.budget || 0).toFixed(2)} Ar</p>
+                      <p>{proposal.description}</p>
+                      <PrimaryButton
+                        type="button"
+                        className="mt-2"
+                        onClick={async () => {
+                          await handleAcceptMissionProposal?.(proposal.id);
+                          const result = await handleListMissionProposals?.(selectedConversationId);
+                          setProposals(result?.items || []);
+                          setProposalOpen(false);
+                        }}
+                      >
+                        Confirmer et démarrer la mission
+                      </PrimaryButton>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex justify-end">
+                  <SecondaryButton type="button" onClick={() => setProposalOpen(false)}>Fermer</SecondaryButton>
+                </div>
+              </>
+            )}
+          </Panel>
+        </div>
+      ) : null}
     </section>
   );
 }

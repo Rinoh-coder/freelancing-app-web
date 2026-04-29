@@ -102,6 +102,18 @@ async function isAdminUser(userId) {
   return rows.length > 0;
 }
 
+async function isRole(userId, roleCode) {
+  const [rows] = await pool.query(
+    `SELECT 1
+     FROM user_roles ur
+     INNER JOIN roles r ON r.id = ur.role_id
+     WHERE ur.utilisateur_id = ? AND r.code = ?
+     LIMIT 1`,
+    [Number(userId), String(roleCode)]
+  );
+  return rows.length > 0;
+}
+
 async function ensureMissionStakeholder(userId, missionId) {
   const normalizedUserId = Number(userId);
   const normalizedMissionId = Number(missionId);
@@ -465,9 +477,26 @@ function publishConversationDeleted(participantIds, conversationId, deletedBy) {
 }
 
 export const missionService = {
-  async list(filters) {
+  async list(userId, filters) {
+    const normalizedUserId = Number(userId);
+    const adminViewer = await isAdminUser(normalizedUserId);
     const where = ['1=1'];
     const params = [];
+
+    if (!adminViewer) {
+      where.push(
+        `(m.visible_dans_actualites = TRUE
+          OR m.auteur_id = ?
+          OR EXISTS (
+            SELECT 1
+            FROM mission_participants mpv
+            WHERE mpv.mission_id = m.id
+              AND mpv.utilisateur_id = ?
+              AND mpv.statut_participation = 'actif'
+          ))`
+      );
+      params.push(normalizedUserId, normalizedUserId);
+    }
 
     if (filters.query) {
       where.push('(m.titre LIKE ? OR m.description LIKE ?)');
@@ -515,20 +544,26 @@ export const missionService = {
   getById: (missionId) => missionDto(Number(missionId)),
 
   async create(userId, payload) {
+    const missionType = payload.mission_type === 'directe' ? 'directe' : 'publication';
+    const isDirectMission = missionType === 'directe';
+    const missionStatus = isDirectMission ? 'en_cours' : 'ouverte';
+    const visibleInNews = isDirectMission ? false : (payload.visible_dans_actualites ?? false);
+
     const [result] = await pool.query(
       `INSERT INTO missions (auteur_id, titre, description, visible_dans_actualites, budget_min, budget_max, pays, delai_estime, date_debut_prevue, date_fin_prevue, statut)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ouverte')`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         userId,
         payload.titre,
         payload.description,
-        payload.visible_dans_actualites ?? false,
+        visibleInNews,
         Number(payload.budget || 0),
         Number(payload.budget || 0),
         payload.pays || 'Madagascar',
         payload.delai_estime || null,
         payload.date_debut_prevue || null,
         payload.date_fin_prevue || null,
+        missionStatus,
       ]
     );
 
@@ -537,6 +572,22 @@ export const missionService = {
       await pool.query('INSERT INTO domaines (nom, slug) VALUES (?, ?) ON DUPLICATE KEY UPDATE nom = VALUES(nom)', [payload.domaine, slug]);
       const [domainRows] = await pool.query('SELECT id FROM domaines WHERE slug = ?', [slug]);
       await pool.query('INSERT IGNORE INTO mission_domaines (mission_id, domaine_id) VALUES (?, ?)', [result.insertId, domainRows[0].id]);
+    }
+
+    if (isDirectMission && Number.isFinite(Number(payload.freelance_id))) {
+      await pool.query(
+        `INSERT IGNORE INTO mission_participants (mission_id, utilisateur_id, role_dans_mission, statut_participation)
+         VALUES (?, ?, 'freelance', 'actif')`,
+        [result.insertId, Number(payload.freelance_id)]
+      );
+      await pool.query(
+        `INSERT INTO candidatures (mission_id, freelance_id, statut, montant_propose)
+         VALUES (?, ?, 'retenue', ?)
+         ON DUPLICATE KEY UPDATE
+           statut = 'retenue',
+           montant_propose = VALUES(montant_propose)`,
+        [result.insertId, Number(payload.freelance_id), Number(payload.budget || 0)]
+      );
     }
 
     return missionDto(result.insertId);
@@ -596,8 +647,8 @@ export const missionService = {
     const [ownerRows] = await pool.query('SELECT auteur_id FROM missions WHERE id = ?', [missionId]);
     if (ownerRows.length === 0) throw notFound('Mission not found');
     if (ownerRows[0].auteur_id !== userId) throw forbidden('Only the mission owner can delete this mission');
-    await pool.query(`UPDATE missions SET statut = 'annulee' WHERE id = ?`, [missionId]);
-    return missionDto(missionId);
+    await pool.query('DELETE FROM missions WHERE id = ?', [missionId]);
+    return { id: Number(missionId), deleted: true };
   },
 
   async addFiles(_userId, missionId, fileNames) {
@@ -1320,5 +1371,124 @@ export const conversationService = {
     await publishMessageUpdate(Number(messageId));
     await publishConversationUpdate(Number(context.conversation_id));
     return buildMessageDto(Number(messageId), userId);
+  },
+
+  async listMissionProposals(userId, conversationId) {
+    await ensureConversationAccess(Number(conversationId), userId);
+    const [rows] = await pool.query(
+      `SELECT id, conversation_id, client_id, freelance_id, titre, description, budget, pays, date_debut_prevue, date_fin_prevue, statut, mission_id, created_at
+       FROM mission_proposals
+       WHERE conversation_id = ?
+       ORDER BY id DESC`,
+      [Number(conversationId)]
+    );
+    return {
+      conversationId: Number(conversationId),
+      items: rows.map((row) => ({ ...row, budget: Number(row.budget || 0) })),
+    };
+  },
+
+  async createMissionProposal(userId, conversationId, payload) {
+    await ensureConversationAccess(Number(conversationId), userId);
+
+    const [conversationRows] = await pool.query(
+      `SELECT id, type_conversation
+       FROM conversations
+       WHERE id = ?
+       LIMIT 1`,
+      [Number(conversationId)]
+    );
+    if (conversationRows.length === 0) throw notFound('Conversation not found');
+    if (conversationRows[0].type_conversation !== 'directe') throw badRequest('Mission proposal requires a direct conversation');
+    if (!(await isRole(userId, 'client'))) throw forbidden('Only clients can propose a mission');
+
+    const [otherRows] = await pool.query(
+      `SELECT cp.utilisateur_id
+       FROM conversation_participants cp
+       WHERE cp.conversation_id = ? AND cp.utilisateur_id <> ? AND cp.deleted_at IS NULL
+       LIMIT 1`,
+      [Number(conversationId), Number(userId)]
+    );
+    if (otherRows.length === 0) throw badRequest('No freelance participant found');
+    const freelanceId = Number(otherRows[0].utilisateur_id);
+    if (!(await isRole(freelanceId, 'freelance'))) throw badRequest('Target participant must be a freelance');
+
+    const [result] = await pool.query(
+      `INSERT INTO mission_proposals
+        (conversation_id, client_id, freelance_id, titre, description, budget, pays, date_debut_prevue, date_fin_prevue, statut)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'en_attente')`,
+      [
+        Number(conversationId),
+        Number(userId),
+        freelanceId,
+        payload.titre,
+        payload.description,
+        Number(payload.budget || 0),
+        payload.pays || 'Madagascar',
+        payload.date_debut_prevue || null,
+        payload.date_fin_prevue || null,
+      ]
+    );
+
+    await publishConversationUpdate(Number(conversationId));
+    const [rows] = await pool.query('SELECT * FROM mission_proposals WHERE id = ?', [Number(result.insertId)]);
+    return { ...rows[0], budget: Number(rows[0].budget || 0) };
+  },
+
+  async acceptMissionProposal(userId, proposalId) {
+    const [proposalRows] = await pool.query(
+      `SELECT id, conversation_id, client_id, freelance_id, titre, description, budget, pays, date_debut_prevue, date_fin_prevue, statut
+       FROM mission_proposals
+       WHERE id = ?
+       LIMIT 1`,
+      [Number(proposalId)]
+    );
+    if (proposalRows.length === 0) throw notFound('Mission proposal not found');
+
+    const proposal = proposalRows[0];
+    if (Number(proposal.freelance_id) !== Number(userId)) throw forbidden('Only the freelance can accept proposal');
+    if (proposal.statut !== 'en_attente') throw badRequest('Proposal already processed');
+
+    const mission = await missionService.create(Number(proposal.client_id), {
+      titre: proposal.titre,
+      description: proposal.description,
+      mission_type: 'directe',
+      freelance_id: Number(proposal.freelance_id),
+      budget: Number(proposal.budget || 0),
+      pays: proposal.pays || 'Madagascar',
+      date_debut_prevue: proposal.date_debut_prevue || null,
+      date_fin_prevue: proposal.date_fin_prevue || null,
+      visible_dans_actualites: false,
+    });
+
+    await pool.query(
+      `UPDATE mission_proposals
+       SET statut = 'acceptee', mission_id = ?
+       WHERE id = ?`,
+      [Number(mission.id), Number(proposalId)]
+    );
+
+    const [clientRows] = await pool.query(
+      `SELECT prenom, nom
+       FROM users
+       WHERE id = ?
+       LIMIT 1`,
+      [Number(proposal.client_id)]
+    );
+    const clientName = `${clientRows[0]?.prenom || ''} ${clientRows[0]?.nom || ''}`.trim() || 'Le client';
+    const systemMessage =
+      `Mission démarrée: "${mission.titre}". ${clientName} a confirmé le lancement de la mission avec un budget de ${Number(proposal.budget || 0).toFixed(2)} Ar.`;
+
+    const [messageResult] = await pool.query(
+      `INSERT INTO messages (conversation_id, expediteur_id, contenu, type_message)
+       VALUES (?, ?, ?, 'systeme')`,
+      [Number(proposal.conversation_id), Number(proposal.client_id), systemMessage]
+    );
+    await pool.query('UPDATE conversations SET updated_at = NOW() WHERE id = ?', [Number(proposal.conversation_id)]);
+
+    await publishMessageUpdate(Number(messageResult.insertId), 'message_created');
+    await publishConversationUpdate(Number(proposal.conversation_id));
+    const [rows] = await pool.query('SELECT * FROM mission_proposals WHERE id = ?', [Number(proposalId)]);
+    return { ...rows[0], budget: Number(rows[0].budget || 0), mission };
   },
 };

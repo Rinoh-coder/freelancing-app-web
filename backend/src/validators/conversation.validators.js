@@ -18,4 +18,12 @@ export const conversationSchemas = {
   reportConversation: {
     description: { required: true, type: 'string', minLength: 10 },
   },
+  createMissionProposal: {
+    titre: { required: true, type: 'string', minLength: 3 },
+    description: { required: true, type: 'string', minLength: 10 },
+    budget: { required: true, type: 'number' },
+    pays: { required: false, type: 'string' },
+    date_debut_prevue: { required: false, type: 'string' },
+    date_fin_prevue: { required: false, type: 'string' },
+  },
 };

@@ -6,7 +6,7 @@ import { realtimeService } from '../services/realtime.service.js';
 import { getAttachmentDownloadInfo } from '../services/message-files.service.js';
 import fs from 'fs';
 
-export const listMissions = async (req, res) => sendSuccess(res, { message: 'Missions retrieved successfully', data: await missionService.list(req.query) });
+export const listMissions = async (req, res) => sendSuccess(res, { message: 'Missions retrieved successfully', data: await missionService.list(req.auth.userId, req.query) });
 export const getMissionById = async (req, res) => sendSuccess(res, { message: 'Mission retrieved successfully', data: await missionService.getById(req.params.id) });
 export const createMission = async (req, res) => sendCreated(res, { message: 'Mission created successfully', data: await missionService.create(req.auth.userId, req.body) });
 export const updateMission = async (req, res) => sendSuccess(res, { message: 'Mission updated successfully', data: await missionService.update(req.auth.userId, req.params.id, req.body) });
@@ -30,6 +30,9 @@ export const updateMessage = async (req, res) => sendSuccess(res, { message: 'Me
 export const deleteMessage = async (req, res) => sendSuccess(res, { message: 'Message deleted successfully', data: await conversationService.deleteMessage(req.auth.userId, req.params.id) });
 export const toggleMessageReaction = async (req, res) => sendSuccess(res, { message: 'Message reaction updated successfully', data: await conversationService.toggleReaction(req.auth.userId, req.params.id, req.body.emoji) });
 export const reportConversation = async (req, res) => sendCreated(res, { message: 'Conversation reported successfully', data: await conversationService.reportConversation(req.auth.userId, req.params.id, req.body.description) });
+export const listMissionProposals = async (req, res) => sendSuccess(res, { message: 'Mission proposals retrieved successfully', data: await conversationService.listMissionProposals(req.auth.userId, req.params.id) });
+export const createMissionProposal = async (req, res) => sendCreated(res, { message: 'Mission proposal created successfully', data: await conversationService.createMissionProposal(req.auth.userId, req.params.id, req.body) });
+export const acceptMissionProposal = async (req, res) => sendSuccess(res, { message: 'Mission proposal accepted successfully', data: await conversationService.acceptMissionProposal(req.auth.userId, req.params.proposalId) });
 
 export const downloadMessageAttachment = async (req, res) => {
   const attachment = await getAttachmentDownloadInfo(req.auth.userId, req.params.fileId);

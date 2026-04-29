@@ -354,6 +354,57 @@ CREATE TABLE paiements (
   CONSTRAINT fk_paiements_beneficiaire FOREIGN KEY (beneficiaire_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE wallets (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  owner_type ENUM('user', 'platform') NOT NULL,
+  owner_user_id BIGINT UNSIGNED NULL,
+  label VARCHAR(150) NOT NULL,
+  currency VARCHAR(10) NOT NULL DEFAULT 'MGA',
+  balance DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_wallet_owner_user FOREIGN KEY (owner_user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT uq_wallet_owner UNIQUE (owner_type, owner_user_id)
+);
+
+CREATE TABLE wallet_transactions (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  wallet_id BIGINT UNSIGNED NOT NULL,
+  related_wallet_id BIGINT UNSIGNED NULL,
+  transaction_type ENUM('topup', 'payment_out', 'payment_in', 'platform_fee') NOT NULL,
+  amount DECIMAL(12,2) NOT NULL,
+  method VARCHAR(50) NULL,
+  status ENUM('pending', 'completed', 'failed') NOT NULL DEFAULT 'completed',
+  payment_id BIGINT UNSIGNED NULL,
+  receipt_number VARCHAR(64) NOT NULL,
+  note VARCHAR(255) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_wallet_tx_wallet FOREIGN KEY (wallet_id) REFERENCES wallets(id) ON DELETE CASCADE,
+  CONSTRAINT fk_wallet_tx_related_wallet FOREIGN KEY (related_wallet_id) REFERENCES wallets(id) ON DELETE SET NULL,
+  CONSTRAINT fk_wallet_tx_payment FOREIGN KEY (payment_id) REFERENCES paiements(id) ON DELETE SET NULL
+);
+
+CREATE TABLE mission_proposals (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  conversation_id BIGINT UNSIGNED NOT NULL,
+  client_id BIGINT UNSIGNED NOT NULL,
+  freelance_id BIGINT UNSIGNED NOT NULL,
+  titre VARCHAR(150) NOT NULL,
+  description TEXT NOT NULL,
+  budget DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  pays VARCHAR(100) NOT NULL DEFAULT 'Madagascar',
+  date_debut_prevue DATE NULL,
+  date_fin_prevue DATE NULL,
+  statut ENUM('en_attente', 'acceptee', 'refusee') NOT NULL DEFAULT 'en_attente',
+  mission_id BIGINT UNSIGNED NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_mission_proposal_conversation FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE,
+  CONSTRAINT fk_mission_proposal_client FOREIGN KEY (client_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_mission_proposal_freelance FOREIGN KEY (freelance_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_mission_proposal_mission FOREIGN KEY (mission_id) REFERENCES missions(id) ON DELETE SET NULL
+);
+
 -- Actualités
 CREATE TABLE actualites (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

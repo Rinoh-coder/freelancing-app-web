@@ -18,6 +18,9 @@ import {
   streamConversationEvents,
   toggleMessageReaction,
   reportConversation,
+  listMissionProposals,
+  createMissionProposal,
+  acceptMissionProposal,
   updateMessage,
 } from '../controllers/conversation.controller.js';
 import { requireAuth } from '../middlewares/require-auth.js';
@@ -57,6 +60,9 @@ conversationRouter.delete('/:id/participants/:userId', asyncHandler(removeConver
 conversationRouter.get('/:id/messages', asyncHandler(listConversationMessages));
 conversationRouter.post('/:id/read', asyncHandler(markConversationRead));
 conversationRouter.post('/:id/report', validateBody(conversationSchemas.reportConversation), asyncHandler(reportConversation));
+conversationRouter.get('/:id/mission-proposals', asyncHandler(listMissionProposals));
+conversationRouter.post('/:id/mission-proposals', validateBody(conversationSchemas.createMissionProposal), asyncHandler(createMissionProposal));
+conversationRouter.post('/mission-proposals/:proposalId/accept', asyncHandler(acceptMissionProposal));
 
 messageRouter.post('/', validateBody(conversationSchemas.createMessage), asyncHandler(createMessage));
 messageRouter.put('/:id', validateBody(conversationSchemas.updateMessage), asyncHandler(updateMessage));

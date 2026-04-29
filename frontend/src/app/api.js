@@ -107,6 +107,7 @@ export const api = {
   listMissions: (token, query = '') => request(`/missions${query}`, { token }),
   createMission: (token, body) => request('/missions', { method: 'POST', token, body }),
   updateMission: (token, missionId, body) => request(`/missions/${missionId}`, { method: 'PUT', token, body }),
+  deleteMission: (token, missionId) => request(`/missions/${missionId}`, { method: 'DELETE', token }),
   listMissionApplications: (token, missionId) => request(`/missions/${missionId}/applications`, { token }),
   createApplication: (token, body) => request('/applications', { method: 'POST', token, body }),
   updateApplication: (token, applicationId, body) => request(`/applications/${applicationId}`, { method: 'PUT', token, body }),
@@ -118,6 +119,9 @@ export const api = {
   listMessages: (token, conversationId) => request(`/conversations/${conversationId}/messages`, { token }),
   markConversationRead: (token, conversationId) => request(`/conversations/${conversationId}/read`, { method: 'POST', token }),
   reportConversation: (token, conversationId, body) => request(`/conversations/${conversationId}/report`, { method: 'POST', token, body }),
+  listMissionProposals: (token, conversationId) => request(`/conversations/${conversationId}/mission-proposals`, { token }),
+  createMissionProposal: (token, conversationId, body) => request(`/conversations/${conversationId}/mission-proposals`, { method: 'POST', token, body }),
+  acceptMissionProposal: (token, proposalId) => request(`/conversations/mission-proposals/${proposalId}/accept`, { method: 'POST', token }),
   createMessage: (token, body) => request('/messages', { method: 'POST', token, body }),
   updateMessage: (token, messageId, body) => request(`/messages/${messageId}`, { method: 'PUT', token, body }),
   deleteMessage: (token, messageId) => request(`/messages/${messageId}`, { method: 'DELETE', token }),
@@ -142,6 +146,29 @@ export const api = {
     return { blob, filename, mimeType: response.headers.get('content-type') || blob.type || 'application/octet-stream' };
   },
   listNews: (token) => request('/news', { token }),
+  getMyWallet: (token) => request('/payments/wallet/me', { token }),
+  topUpWallet: (token, body) => request('/payments/wallet/topup', { method: 'POST', token, body }),
+  withdrawWallet: (token, body) => request('/payments/wallet/withdraw', { method: 'POST', token, body }),
+  listTransactions: (token, query = '') => request(`/payments/transactions${query}`, { token }),
+  listPayments: (token, query = '') => request(`/payments${query}`, { token }),
+  createPayment: (token, body) => request('/payments', { method: 'POST', token, body }),
+  downloadPaymentReceipt: async (token, paymentId) => {
+    const response = await fetch(`${API_BASE}/payments/${paymentId}/receipt`, {
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+    if (!response.ok) {
+      const payload = await response.json().catch(() => ({}));
+      throw new Error(payload.message || 'Request failed');
+    }
+    const blob = await response.blob();
+    return {
+      blob,
+      filename: `receipt-${paymentId}.pdf`,
+      mimeType: response.headers.get('content-type') || 'application/pdf',
+    };
+  },
   conversationStreamUrl: (token) => `${API_BASE}/conversations/stream?token=${encodeURIComponent(token)}`,
   uploadAvatar: (token, file) => upload('/files/upload', { token, file }),
   uploadPortfolioEvidence: (token, file) => upload('/files/portfolio-upload', { token, file }),

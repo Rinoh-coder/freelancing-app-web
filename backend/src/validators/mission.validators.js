@@ -3,6 +3,8 @@ export const missionSchemas = {
     titre: { required: true, type: 'string', minLength: 3 },
     description: { required: true, type: 'string', minLength: 10 },
     visible_dans_actualites: { required: false, type: 'boolean' },
+    mission_type: { required: false, type: 'string', enum: ['publication', 'directe'] },
+    freelance_id: { required: false, type: 'number' },
   },
   updateMission: {
     titre: { required: false, type: 'string', minLength: 3 },

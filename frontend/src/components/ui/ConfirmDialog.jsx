@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { PrimaryButton } from './PrimaryButton.jsx';
 import { SecondaryButton } from './SecondaryButton.jsx';
-import { AlertTriangleIcon, CloseIcon } from './icons.jsx';
+import { CloseIcon } from './icons.jsx';
 
 export function ConfirmDialog({
   open,
@@ -12,6 +12,7 @@ export function ConfirmDialog({
   tone = 'danger',
   onConfirm,
   onCancel,
+  hideCancel = false,
 }) {
   useEffect(() => {
     if (!open) return undefined;
@@ -51,9 +52,6 @@ export function ConfirmDialog({
       <div className="ui-surface relative z-10 w-full max-w-md overflow-hidden shadow-[0_28px_90px_rgba(15,23,42,0.28)]">
         <div className="flex items-start justify-between gap-3 border-b border-slate-200/70 bg-white/60 px-5 py-5 backdrop-blur sm:px-6">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
-              <AlertTriangleIcon className="h-5 w-5" />
-            </div>
             <div>
               <h2 id="confirm-dialog-title" className="text-lg font-semibold text-slate-950">
                 {title}
@@ -73,9 +71,11 @@ export function ConfirmDialog({
         </div>
 
         <div className="flex flex-col-reverse gap-2 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
-          <SecondaryButton type="button" className="w-full sm:w-auto" onClick={onCancel}>
-            {cancelLabel}
-          </SecondaryButton>
+          {!hideCancel ? (
+            <SecondaryButton type="button" className="w-full sm:w-auto" onClick={onCancel}>
+              {cancelLabel}
+            </SecondaryButton>
+          ) : null}
           <PrimaryButton type="button" className={`w-full sm:w-auto ${confirmButtonClassName}`} onClick={onConfirm}>
             {confirmLabel}
           </PrimaryButton>

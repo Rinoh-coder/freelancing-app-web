@@ -74,6 +74,24 @@ const initialLocation = { ville: '', adresse: '', code_postal: '', pays: 'Madaga
 const initialSearch = { keyword: '', minRating: '', minEngagement: '', minTarif: '', tarifType: '' };
 const initialMissionSearch = { query: '', domain: '', city: '', country: 'Madagascar', status: '', dateFrom: '' };
 const initialReviewForm = { note: 0, commentaire: '', is_anonymous: false };
+const initialCardOperationForm = {
+  operation: 'topup',
+  amount: '',
+  method: 'bank_card',
+  cardholder_name: '',
+  card_number: '',
+  expiry_month: '',
+  expiry_year: '',
+  cvv: '',
+  account_password: '',
+};
+const initialPaymentFilters = { from: '', to: '' };
+const initialPaymentForm = {
+  mission_id: '',
+  beneficiaire_id: '',
+  montant: '',
+  account_password: '',
+};
 
 function useBridgeToken() {
   const [token, setToken] = useState(() => window.localStorage.getItem(TOKEN_KEY) || '');
@@ -194,6 +212,11 @@ export default function App() {
   const [portfolioFocusItemId, setPortfolioFocusItemId] = useState(null);
   const [selectedFreelancerReviews, setSelectedFreelancerReviews] = useState([]);
   const [reviewForm, setReviewForm] = useState(initialReviewForm);
+  const [walletData, setWalletData] = useState(null);
+  const [payments, setPayments] = useState([]);
+  const [cardOperationForm, setCardOperationForm] = useState(initialCardOperationForm);
+  const [paymentFilters, setPaymentFilters] = useState(initialPaymentFilters);
+  const [paymentForm, setPaymentForm] = useState(initialPaymentForm);
   const [followedFreelancers, setFollowedFreelancers] = useState([]);
   const [followedClients, setFollowedClients] = useState([]);
   const [adminUsers, setAdminUsers] = useState([]);
@@ -208,6 +231,12 @@ export default function App() {
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
+  const [notificationState, setNotificationState] = useState({
+    open: false,
+    title: '',
+    message: '',
+    tone: 'primary',
+  });
   const [confirmationState, setConfirmationState] = useState({
     open: false,
     title: '',
@@ -267,7 +296,7 @@ export default function App() {
     setError('');
 
     try {
-      const [auth, user, userLocation, freelancerResult, clientResult, missionResult, conversationResult, newsResult, followResult] = await Promise.all([
+      const [auth, user, userLocation, freelancerResult, clientResult, missionResult, conversationResult, newsResult, followResult, walletResult, transactionResult] = await Promise.all([
         api.me(activeToken),
         api.currentUser(activeToken),
         api.getLocation(activeToken),
@@ -277,6 +306,8 @@ export default function App() {
         api.listConversations(activeToken),
         api.listNews(activeToken),
         api.listMyFollows(activeToken),
+        api.getMyWallet(activeToken),
+        api.listTransactions(activeToken),
       ]);
 
       const role = user.roles?.[0];
@@ -299,6 +330,8 @@ export default function App() {
       setMissions(missionResult.items || []);
       setConversations(conversationResult.items || []);
       setNews(newsResult.items || []);
+      setWalletData(walletResult || null);
+      setPayments(transactionResult.items || []);
       setFollowedFreelancers(followResult.freelancers || []);
       setFollowedClients(followResult.clients || []);
       setAdminUsers(adminList);
@@ -379,6 +412,18 @@ export default function App() {
     setFollowedClients(result.clients || []);
   }
 
+  async function refreshWalletData(activeToken = token, filters = paymentFilters) {
+    const query = new URLSearchParams();
+    if (filters.from) query.set('from', filters.from);
+    if (filters.to) query.set('to', filters.to);
+    const [walletResult, transactionResult] = await Promise.all([
+      api.getMyWallet(activeToken),
+      api.listTransactions(activeToken, query.toString() ? `?${query.toString()}` : ''),
+    ]);
+    setWalletData(walletResult || null);
+    setPayments(transactionResult.items || []);
+  }
+
   function handleAdminOpenConversation(conversationId) {
     setSelectedConversationId(conversationId);
     setView('messages');
@@ -407,6 +452,20 @@ export default function App() {
   }
 
   async function handleAdminSetStatus(userId, statut) {
+    const isArchive = statut === 'archive';
+    const isSuspend = statut === 'suspendu';
+    const confirmed = await confirmDangerousAction({
+      title: isArchive ? 'Archiver le compte' : isSuspend ? 'Suspendre le compte' : 'Modifier le statut du compte',
+      message: isArchive
+        ? 'Ce compte sera archive et ne sera plus actif sur la plateforme. Continuer ?'
+        : isSuspend
+          ? 'Ce compte sera suspendu et ne pourra plus agir sur la plateforme. Continuer ?'
+          : 'Le statut de ce compte va etre modifie. Confirmez-vous cette action ?',
+      confirmLabel: isArchive ? 'Archiver' : isSuspend ? 'Suspendre' : 'Confirmer',
+      tone: isArchive || isSuspend ? 'danger' : 'primary',
+    });
+    if (!confirmed) return;
+
     try {
       await api.adminUpdateUserStatus(token, userId, statut);
       await refreshAdminData();
@@ -417,6 +476,14 @@ export default function App() {
   }
 
   async function handleAdminDeleteUser(userId) {
+    const confirmed = await confirmDangerousAction({
+      title: 'Supprimer le profil',
+      message: 'Ce profil sera supprime definitivement de la plateforme. Cette action est irreversible.',
+      confirmLabel: 'Supprimer definitivement',
+      tone: 'danger',
+    });
+    if (!confirmed) return;
+
     try {
       await api.adminDeleteUser(token, userId);
       await refreshAdminData();
@@ -463,6 +530,14 @@ export default function App() {
   }
 
   async function handleAdminDeleteMission(missionId) {
+    const confirmed = await confirmDangerousAction({
+      title: 'Supprimer la mission',
+      message: 'Cette mission sera supprimee definitivement. Cette action est irreversible.',
+      confirmLabel: 'Supprimer definitivement',
+      tone: 'danger',
+    });
+    if (!confirmed) return;
+
     try {
       await api.adminDeleteMission(token, missionId);
       await refreshAdminData();
@@ -474,8 +549,18 @@ export default function App() {
 
   async function handleAdminToggleConversationBlock(conversation) {
     if (!conversation?.id) return;
+    const blocked = !Boolean(conversation.blocked || conversation.blocked_at);
+    const confirmed = await confirmDangerousAction({
+      title: blocked ? 'Bloquer la discussion' : 'Debloquer la discussion',
+      message: blocked
+        ? 'Les participants ne pourront plus echanger dans cette discussion tant qu elle est bloquee. Continuer ?'
+        : 'La discussion sera debloquee et les participants pourront a nouveau envoyer des messages. Continuer ?',
+      confirmLabel: blocked ? 'Bloquer' : 'Debloquer',
+      tone: blocked ? 'danger' : 'primary',
+    });
+    if (!confirmed) return;
+
     try {
-      const blocked = !Boolean(conversation.blocked || conversation.blocked_at);
       await api.adminSetConversationBlock(token, conversation.id, blocked);
       await Promise.all([refreshAdminData(), refreshConversations()]);
       setFeedback(blocked ? 'Discussion bloqu�e.' : 'Discussion d�bloqu�e.');
@@ -486,8 +571,18 @@ export default function App() {
 
   async function handleAdminToggleConversationVisibility(conversation) {
     if (!conversation?.id) return;
+    const hidden = !Boolean(conversation.hidden || conversation.hidden_at);
+    const confirmed = await confirmDangerousAction({
+      title: hidden ? 'Masquer la discussion' : 'Reafficher la discussion',
+      message: hidden
+        ? 'Cette discussion sera masquee pour la moderation et les vues listees. Continuer ?'
+        : 'Cette discussion sera de nouveau visible dans les vues de moderation. Continuer ?',
+      confirmLabel: hidden ? 'Masquer' : 'Reafficher',
+      tone: hidden ? 'danger' : 'primary',
+    });
+    if (!confirmed) return;
+
     try {
-      const hidden = !Boolean(conversation.hidden || conversation.hidden_at);
       await api.adminSetConversationVisibility(token, conversation.id, hidden);
       await Promise.all([refreshAdminData(), refreshConversations()]);
       setFeedback(hidden ? 'Discussion masqu�e.' : 'Discussion r�affich�e.');
@@ -848,6 +943,37 @@ export default function App() {
     document.title = baseTitle;
     return undefined;
   }, [unreadMessageCount]);
+
+  useEffect(() => {
+    if (!feedback) return;
+    setNotificationState({
+      open: true,
+      title: 'Information',
+      message: feedback,
+      tone: 'primary',
+    });
+    setFeedback('');
+  }, [feedback]);
+
+  useEffect(() => {
+    if (!error) return;
+    setNotificationState({
+      open: true,
+      title: 'Attention',
+      message: error,
+      tone: 'danger',
+    });
+    setError('');
+  }, [error]);
+
+  function closeNotification() {
+    setNotificationState({
+      open: false,
+      title: '',
+      message: '',
+      tone: 'primary',
+    });
+  }
 
   async function submitAuth(action, form) {
     setError('');
@@ -1308,6 +1434,149 @@ export default function App() {
     setFeedback('Mission mise a jour.');
   }
 
+  async function handleDeleteMission(missionId) {
+    const confirmed = await confirmDangerousAction({
+      title: 'Supprimer la mission',
+      message: 'Cette mission sera retirée et ne sera plus visible dans les actualités. Continuer ?',
+      confirmLabel: 'Supprimer',
+      tone: 'danger',
+    });
+    if (!confirmed) return;
+
+    try {
+      await api.deleteMission(token, missionId);
+      await refreshMissions();
+      setFeedback('Mission supprimée avec succès.');
+    } catch (requestError) {
+      reportUiError('delete mission failed', requestError, 'Suppression de mission impossible.');
+    }
+  }
+
+  async function handleSubmitCardOperation() {
+    setError('');
+    setFeedback('');
+    const confirmed = await confirmDangerousAction({
+      title: cardOperationForm.operation === 'withdraw' ? 'Confirmer le retrait' : 'Confirmer la recharge',
+      message: cardOperationForm.operation === 'withdraw'
+        ? 'Voulez-vous confirmer ce retrait BridgeWallet ?'
+        : 'Voulez-vous confirmer cette recharge BridgeWallet ?',
+      confirmLabel: 'Confirmer',
+      tone: 'primary',
+    });
+    if (!confirmed) return;
+
+    const payload = {
+      amount: Number(cardOperationForm.amount || 0),
+      method: cardOperationForm.method,
+      cardholder_name: cardOperationForm.cardholder_name,
+      card_number: cardOperationForm.card_number,
+      expiry_month: Number(cardOperationForm.expiry_month || 0),
+      expiry_year: Number(cardOperationForm.expiry_year || 0),
+      cvv: cardOperationForm.cvv,
+      account_password: cardOperationForm.account_password,
+    };
+
+    try {
+      if (cardOperationForm.operation === 'withdraw') {
+        await api.withdrawWallet(token, payload);
+        setFeedback('Retrait BridgeWallet confirmé.');
+      } else {
+        await api.topUpWallet(token, payload);
+        setFeedback('Recharge BridgeWallet confirmée.');
+      }
+      await refreshWalletData();
+    } catch (requestError) {
+      reportUiError('card operation failed', requestError, 'Operation carte impossible. Vérifiez les informations saisies.');
+    } finally {
+      // Always clear sensitive card credentials after submit.
+      setCardOperationForm((current) => ({
+        ...initialCardOperationForm,
+        operation: current.operation || 'topup',
+      }));
+    }
+  }
+
+  async function handleCreatePayment() {
+    setError('');
+    setFeedback('');
+    const confirmed = await confirmDangerousAction({
+      title: 'Confirmer le paiement',
+      message: 'Cette action débitera le wallet client et générera un reçu PDF. Continuer ?',
+      confirmLabel: 'Payer',
+      tone: 'primary',
+    });
+    if (!confirmed) return;
+
+    try {
+      await api.createPayment(token, {
+        mission_id: Number(paymentForm.mission_id),
+        beneficiaire_id: Number(paymentForm.beneficiaire_id),
+        montant: Number(paymentForm.montant || 0),
+        methode: 'wallet_transfer',
+        account_password: paymentForm.account_password,
+      });
+      await refreshWalletData();
+      setFeedback('Paiement confirmé et commission appliquée.');
+    } catch (requestError) {
+      reportUiError('payment failed', requestError, 'Paiement impossible. Vérifiez votre solde et vos informations.');
+    } finally {
+      // Clear sensitive values after submit attempt.
+      setPaymentForm((current) => ({
+        ...current,
+        montant: '',
+        account_password: '',
+      }));
+    }
+  }
+
+  async function handleRefreshPayments() {
+    await refreshWalletData(token, paymentFilters);
+  }
+
+  async function handleListMissionProposals(conversationId) {
+    return api.listMissionProposals(token, conversationId);
+  }
+
+  async function handleCreateMissionProposal(conversationId, payload) {
+    const result = await api.createMissionProposal(token, conversationId, payload);
+    await refreshMissions();
+    return result;
+  }
+
+  async function handleAcceptMissionProposal(proposalId) {
+    const result = await api.acceptMissionProposal(token, proposalId);
+    await refreshMissions();
+    setFeedback('Proposition de mission acceptee.');
+    return result;
+  }
+
+  async function handleDownloadReceipt(paymentId) {
+    setError('');
+    setFeedback('');
+    const confirmed = await confirmDangerousAction({
+      title: 'Télécharger le reçu PDF',
+      message: 'Voulez-vous télécharger le reçu de cette transaction ?',
+      confirmLabel: 'Télécharger',
+      tone: 'primary',
+    });
+    if (!confirmed) return;
+
+    try {
+      const { blob, filename } = await api.downloadPaymentReceipt(token, paymentId);
+      const objectUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = filename || `receipt-${paymentId}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => window.URL.revokeObjectURL(objectUrl), 1000);
+      setFeedback('Reçu PDF téléchargé avec succès.');
+    } catch (requestError) {
+      reportUiError('receipt download failed', requestError, 'Téléchargement du reçu impossible.');
+    }
+  }
+
   if (!token) {
     if (publicView === 'login') {
       return <LoginPage form={loginForm} setForm={setLoginForm} submitAuth={submitAuth} api={api} error={error} setPublicView={setPublicView} />;
@@ -1406,6 +1675,22 @@ export default function App() {
         handleUpdateFreelanceProfile={handleUpdateFreelanceProfile}
         handleUpdateMissionVisibility={handleUpdateMissionVisibility}
         handleUpdateMission={handleUpdateMission}
+        handleDeleteMission={handleDeleteMission}
+        walletData={walletData}
+        payments={payments}
+        cardOperationForm={cardOperationForm}
+        setCardOperationForm={setCardOperationForm}
+        paymentFilters={paymentFilters}
+        setPaymentFilters={setPaymentFilters}
+        paymentForm={paymentForm}
+        setPaymentForm={setPaymentForm}
+        handleRefreshPayments={handleRefreshPayments}
+        handleSubmitCardOperation={handleSubmitCardOperation}
+        handleCreatePayment={handleCreatePayment}
+        handleDownloadReceipt={handleDownloadReceipt}
+        handleListMissionProposals={handleListMissionProposals}
+        handleCreateMissionProposal={handleCreateMissionProposal}
+        handleAcceptMissionProposal={handleAcceptMissionProposal}
         handleOpenMissionChat={handleOpenMissionChat}
         handleApplyToMission={handleApplyToMission}
         handleListMissionApplications={handleListMissionApplications}
@@ -1442,7 +1727,6 @@ export default function App() {
         adminToggleConversationBlock={handleAdminToggleConversationBlock}
         adminToggleConversationVisibility={handleAdminToggleConversationVisibility}
       >
-        {error ? <p className="text-sm font-semibold text-slate-600">{error}</p> : null}
       </AppWorkspace>
 
       <ConfirmDialog
@@ -1454,6 +1738,16 @@ export default function App() {
         tone={confirmationState.tone}
         onCancel={() => closeConfirmation(false)}
         onConfirm={() => closeConfirmation(true)}
+      />
+      <ConfirmDialog
+        open={notificationState.open}
+        title={notificationState.title}
+        message={notificationState.message}
+        confirmLabel="OK"
+        tone={notificationState.tone}
+        hideCancel
+        onCancel={closeNotification}
+        onConfirm={closeNotification}
       />
     </>
   );

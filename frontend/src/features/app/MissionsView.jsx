@@ -20,7 +20,7 @@ function toDateInputValue(value) {
   return date.toISOString().slice(0, 10);
 }
 
-export function MissionsView({ missions, missionForm, setMissionForm, handleCreateMission, handleUpdateMissionVisibility, handleUpdateMission, handleOpenMissionChat, handleListMissionApplications, handleUpdateApplicationStatus, handleContactFreelancer, currentUser, workspaceKind, allowMissionCreate = true }) {
+export function MissionsView({ missions, missionForm, setMissionForm, handleCreateMission, handleUpdateMissionVisibility, handleUpdateMission, handleDeleteMission, handleOpenMissionChat, handleListMissionApplications, handleUpdateApplicationStatus, handleContactFreelancer, currentUser, workspaceKind, allowMissionCreate = true }) {
   const [createOpen, setCreateOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editingMission, setEditingMission] = useState(null);
@@ -607,6 +607,21 @@ export function MissionsView({ missions, missionForm, setMissionForm, handleCrea
                               className="transition-all duration-200 hover:scale-110 hover:bg-amber-50"
                             >
                               <PencilIcon className="h-4.5 w-4.5" />
+                            </IconButton>
+                          ) : null}
+                          {allowMissionCreate && Number(mission.owner?.id) === Number(currentUser?.id) ? (
+                            <IconButton
+                              type="button"
+                              title="Supprimer la mission"
+                              aria-label="Supprimer la mission"
+                              tone="danger"
+                              onClick={async (event) => {
+                                event.stopPropagation();
+                                await handleDeleteMission?.(mission.id);
+                              }}
+                              className="transition-all duration-200 hover:scale-110 hover:shadow-md"
+                            >
+                              <CloseIcon className="h-4.5 w-4.5" />
                             </IconButton>
                           ) : null}
                         </div>

@@ -9,6 +9,7 @@ import { NewsView } from '../app/NewsView.jsx';
 import { FreelanceDashboardView } from '../app/FreelanceDashboardView.jsx';
 import { PortfolioView } from '../app/PortfolioView.jsx';
 import { FollowingView } from './FollowingView.jsx';
+import { WalletView } from './WalletView.jsx';
 import {
   AdminClientsView,
   AdminConversationsView,
@@ -87,6 +88,22 @@ export function AppWorkspace(props) {
     handleUpdateFreelanceProfile,
     handleUpdateMissionVisibility,
     handleUpdateMission,
+    handleDeleteMission,
+    walletData,
+    payments,
+    cardOperationForm,
+    setCardOperationForm,
+    paymentFilters,
+    setPaymentFilters,
+    paymentForm,
+    setPaymentForm,
+    handleRefreshPayments,
+    handleSubmitCardOperation,
+    handleCreatePayment,
+    handleDownloadReceipt,
+    handleListMissionProposals,
+    handleCreateMissionProposal,
+    handleAcceptMissionProposal,
     handleOpenMissionChat,
     handleApplyToMission,
     handleListMissionApplications,
@@ -149,6 +166,7 @@ export function AppWorkspace(props) {
     view === 'portfolio' ? 'Portfolio' :
     view === 'search' ? 'Recherche' :
     view === 'missions' ? 'Missions' :
+    view === 'wallet' ? 'BridgeWallet' :
     view === 'messages' ? 'Messages' :
     view === 'following' ? 'Profils suivis' :
     view === 'profile' ? 'Profil' :
@@ -259,6 +277,7 @@ export function AppWorkspace(props) {
           handleCreateMission={handleCreateMission}
           handleUpdateMissionVisibility={handleUpdateMissionVisibility}
           handleUpdateMission={handleUpdateMission}
+          handleDeleteMission={handleDeleteMission}
           handleOpenMissionChat={handleOpenMissionChat}
           handleListMissionApplications={handleListMissionApplications}
           handleUpdateApplicationStatus={handleUpdateApplicationStatus}
@@ -266,6 +285,25 @@ export function AppWorkspace(props) {
           currentUser={currentUser}
           workspaceKind={workspaceKind}
           allowMissionCreate={workspaceKind === 'client'}
+        />
+      ) : null}
+      {view === 'wallet' ? (
+        <WalletView
+          workspaceKind={workspaceKind}
+          currentUser={currentUser}
+          missions={missions}
+          walletData={walletData}
+          payments={payments}
+          cardOperationForm={cardOperationForm}
+          setCardOperationForm={setCardOperationForm}
+          paymentFilters={paymentFilters}
+          setPaymentFilters={setPaymentFilters}
+          paymentForm={paymentForm}
+          setPaymentForm={setPaymentForm}
+          handleRefreshPayments={handleRefreshPayments}
+          handleSubmitCardOperation={handleSubmitCardOperation}
+          handleCreatePayment={handleCreatePayment}
+          handleDownloadReceipt={handleDownloadReceipt}
         />
       ) : null}
       {view === 'messages' ? (
@@ -290,6 +328,9 @@ export function AppWorkspace(props) {
           handleViewFreelancerProfile={handleViewFreelancerProfile}
           handleToggleConversationBlock={adminToggleConversationBlock}
           handleToggleConversationVisibility={adminToggleConversationVisibility}
+          handleListMissionProposals={handleListMissionProposals}
+          handleCreateMissionProposal={handleCreateMissionProposal}
+          handleAcceptMissionProposal={handleAcceptMissionProposal}
         />
       ) : null}
       {!isAdmin && view === 'following' ? (
