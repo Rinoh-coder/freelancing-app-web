@@ -7,6 +7,12 @@ import { env } from './config/env.js';
 import { apiRouter } from './routes/index.js';
 import { requestLogger } from './middlewares/request-logger.js';
 
+console.log(' App initialisée');
+console.log(' CLIENT_URL:', env.clientUrl);
+console.log(' NODE_ENV:', process.env.NODE_ENV);
+
+// Middleware CORS (votre version actuelle)
+
 const app = express();
 app.set('trust proxy', 'loopback');
 
