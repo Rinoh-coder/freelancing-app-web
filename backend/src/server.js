@@ -6,7 +6,7 @@ import { bootstrapDatabase } from './config/bootstrap-db.js';
 
 async function bootstrap() {
   try {
-    await bootstrapDatabase();
+    // await bootstrapDatabase();
     await pool.query('SELECT 1');
     console.log('Database connection ready');
   } catch (error) {
