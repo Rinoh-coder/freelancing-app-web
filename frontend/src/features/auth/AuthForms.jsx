@@ -8,38 +8,47 @@ import { SecondaryButton } from '../../components/ui/SecondaryButton.jsx';
 export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPublicView }) {
   const isLogin = mode === 'login';
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     
     if (isLogin) {
-      submitAuth(api.login, {
-        email: form.email,
-        password: form.password
-      });
+      try {
+        const result = await api.login({
+          email: form.email,
+          password: form.password
+        });
+        if (result) {
+          localStorage.setItem('token', result.accessToken);
+          localStorage.setItem('user', JSON.stringify(result.user));
+          // Rediriger ou recharger
+          window.location.href = '/dashboard';
+        }
+      } catch (error) {
+        console.error('Erreur connexion:', error);
+      }
     } else {
+      // Inscription
       const fullName = (form.fullName || '').trim();
       const spaceIndex = fullName.indexOf(' ');
+      const nom = spaceIndex > 0 ? fullName.substring(0, spaceIndex) : fullName;
+      const prenom = spaceIndex > 0 ? fullName.substring(spaceIndex + 1) : '';
       
-      let nom = fullName;
-      let prenom = '';
-      
-      if (spaceIndex > 0) {
-        nom = fullName.substring(0, spaceIndex);
-        prenom = fullName.substring(spaceIndex + 1);
+      try {
+        const result = await api.register({
+          email: form.email,
+          password: form.password,
+          nom: nom,
+          prenom: prenom,
+          accountType: form.accountType || 'client'
+        });
+        if (result) {
+          localStorage.setItem('token', result.accessToken);
+          localStorage.setItem('user', JSON.stringify(result.user));
+          window.location.href = '/dashboard';
+        }
+      } catch (error) {
+        console.error('Erreur inscription:', error);
       }
-      
-      // Envoyer UNIQUEMENT les champs attendus par le backend
-      const payload = {
-        email: form.email,
-        password: form.password,
-        nom: nom,
-        prenom: prenom,
-        accountType: form.accountType || 'client'
-      };
-      
-      console.log(' AuthForms envoie:', payload);
-      
-      submitAuth(api.register, payload);
     }
   };
 
