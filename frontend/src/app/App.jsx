@@ -980,10 +980,9 @@ export default function App() {
   async function submitAuth(action, form) {
     setError('');
     setFeedback('');
-    const payload =
-      action === api.register
-        ? { ...form, ...splitFullName(form.fullName) }
-        : form;
+    
+    const payload = form; // Utilisez le form directement
+    
     const result = await action(payload).catch((requestError) => {
       reportUiError('bootstrap failed', requestError);
       return null;
