@@ -7,6 +7,37 @@ import { SecondaryButton } from '../../components/ui/SecondaryButton.jsx';
 export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPublicView }) {
   const isLogin = mode === 'login';
 
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    
+    if (isLogin) {
+      submitAuth(api.login, {
+        email: form.email,
+        password: form.password
+      });
+    } else {
+      // Diviser le nom complet en nom et prénom
+      const fullName = (form.fullName || '').trim();
+      const spaceIndex = fullName.indexOf(' ');
+      
+      let nom = fullName;
+      let prenom = '';
+      
+      if (spaceIndex > 0) {
+        nom = fullName.substring(0, spaceIndex);
+        prenom = fullName.substring(spaceIndex + 1);
+      }
+      
+      submitAuth(api.register, {
+        email: form.email,
+        password: form.password,
+        nom: nom,
+        prenom: prenom,
+        accountType: form.accountType || 'client'
+      });
+    }
+  };
+
   return (
     <div className="grid gap-6">
       <div className="space-y-2">
@@ -21,19 +52,19 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
         </p>
       </div>
 
-      <form
-        className="grid gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          submitAuth(isLogin ? api.login : api.register, form);
-        }}
-      >
+      <form className="grid gap-4" onSubmit={handleSubmit}>
         {!isLogin ? (
           <div className="grid gap-2">
             <label className="text-sm font-medium text-slate-700">Nom complet</label>
-            <TextInput value={form.fullName || ''} onChange={(event) => setForm({ ...form, fullName: event.target.value })} placeholder="Votre nom complet" />
+            <TextInput 
+              value={form.fullName || ''} 
+              onChange={(event) => setForm({ ...form, fullName: event.target.value })} 
+              placeholder="Votre nom et prénom" 
+            />
+            <p className="text-xs text-slate-500">Exemple: Jean Dupont</p>
           </div>
         ) : null}
+        
         {!isLogin ? (
           <div className="grid gap-2">
             <label className="text-sm font-medium text-slate-700">Type de compte</label>
@@ -41,20 +72,33 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
               value={form.accountType || 'client'}
               onChange={(event) => setForm({ ...form, accountType: event.target.value })}
             >
-              <option value="client">Client </option>
-              <option value="freelance">Freelance </option>
+              <option value="client">Client</option>
+              <option value="freelance">Freelance</option>
             </SelectInput>
           </div>
         ) : null}
+        
         <div className="grid gap-2">
           <label className="text-sm font-medium text-slate-700">Email</label>
-          <TextInput value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder="exemple@gmail.com" />
+          <TextInput 
+            value={form.email || ''} 
+            onChange={(event) => setForm({ ...form, email: event.target.value })} 
+            placeholder="exemple@gmail.com" 
+          />
         </div>
+        
         <div className="grid gap-2">
           <label className="text-sm font-medium text-slate-700">Mot de passe</label>
-          <PasswordField value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} placeholder="Votre mot de passe" />
+          <PasswordField 
+            value={form.password || ''} 
+            onChange={(event) => setForm({ ...form, password: event.target.value })} 
+            placeholder="Votre mot de passe" 
+          />
         </div>
-        <PrimaryButton type="submit" className="w-full">{isLogin ? 'Se connecter' : 'Créer un compte'}</PrimaryButton>
+        
+        <PrimaryButton type="submit" className="w-full">
+          {isLogin ? 'Se connecter' : 'Créer un compte'}
+        </PrimaryButton>
       </form>
 
       <div className="flex flex-wrap gap-3">
