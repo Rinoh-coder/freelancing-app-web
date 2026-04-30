@@ -977,22 +977,20 @@ export default function App() {
     });
   }
 
-  // async function submitAuth(action, form) {
-  //   setError('');
-  //   setFeedback('');
-    
-  //   const payload = form;
-    
-  //   console.log(' submitAuth envoie:', payload); // Vérification
-    
-  //   const result = await action(payload).catch((requestError) => {
-  //     reportUiError('bootstrap failed', requestError);
-  //     return null;
-  //   });
-  //   if (result) {
-  //     setToken(result.accessToken || result.token || '');
-  //   }
-  // }
+  // Remettre cette fonction (décommentée et corrigée)
+  async function submitAuth(action, form) {
+    setError('');
+    setFeedback('');
+    try {
+      const result = await action(form);
+      if (result?.accessToken || result?.token) {
+        setToken(result.accessToken || result.token);
+        // bootstrap() se déclenche automatiquement via useEffect([token])
+      }
+    } catch (requestError) {
+      reportUiError('auth failed', requestError);
+    }
+  }
 
   function handleLogout() {
     setToken('');
@@ -1582,11 +1580,27 @@ export default function App() {
 
   if (!token) {
     if (publicView === 'login') {
-      return <LoginPage form={loginForm} setForm={setLoginForm} api={api} setPublicView={setPublicView} />;
+      return (
+        <LoginPage
+          form={loginForm}
+          setForm={setLoginForm}
+          api={api}
+          setPublicView={setPublicView}
+          submitAuth={(form) => submitAuth(api.login, form)}  
+        />
+      );
     }
-  
+    
     if (publicView === 'register') {
-      return <RegisterPage form={registerForm} setForm={setRegisterForm} api={api} setPublicView={setPublicView} />;
+      return (
+        <RegisterPage
+          form={registerForm}
+          setForm={setRegisterForm}
+          api={api}
+          setPublicView={setPublicView}
+          submitAuth={(form) => submitAuth(api.register, form)}  
+        />
+      );
     }
   
     return <LandingPage setPublicView={setPublicView} />;
