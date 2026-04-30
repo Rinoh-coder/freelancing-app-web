@@ -11,11 +11,18 @@ console.log(' App initialisée');
 console.log(' CLIENT_URL:', env.clientUrl);
 console.log(' NODE_ENV:', process.env.NODE_ENV);
 
-// Middleware CORS (votre version actuelle)
-
 const app = express();
+
+
+
 app.set('trust proxy', 'loopback');
 
+// Middleware CORS (votre version actuelle)
+app.use((req, res, next) => {
+  console.log(`📡 ${req.method} ${req.url} - Origin: ${req.headers.origin || 'no origin'}`);
+  console.log(`   Headers:`, JSON.stringify(req.headers, null, 2).slice(0, 500));
+  next();
+});
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
@@ -43,6 +50,12 @@ app.use((req, res, next) => {
   
   next();
 });
+// Logging middleware pour voir toutes les requêtes
+app.use((req, res, next) => {
+  console.log(`📡 ${req.method} ${req.url} - Origin: ${req.headers.origin || 'no origin'}`);
+  next();
+});
+
 
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
