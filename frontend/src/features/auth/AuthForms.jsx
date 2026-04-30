@@ -16,8 +16,8 @@ export function AuthForms({ mode, form, setForm, api, error, setPublicView, subm
     } else {
       const fullName = (form.fullName || '').trim();
       const spaceIndex = fullName.indexOf(' ');
-      const prenom = spaceIndex > 0 ? fullName.substring(0, spaceIndex) : fullName;
-      const nom = spaceIndex > 0 ? fullName.substring(spaceIndex + 1) : '';
+      const nom = spaceIndex > 0 ? fullName.substring(spaceIndex + 1) : fullName;
+      const prenom = spaceIndex > 0 ? fullName.substring(0, spaceIndex) : '';
 
       await submitAuth({
         email: form.email,
