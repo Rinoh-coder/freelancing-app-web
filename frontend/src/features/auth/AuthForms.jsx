@@ -17,29 +17,29 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
         password: form.password
       });
     } else {
-      // Diviser le nom complet en nom et prénom
+      // Diviser proprement le nom complet
       const fullName = (form.fullName || '').trim();
-      const spaceIndex = fullName.indexOf(' ');
-      
       let nom = fullName;
       let prenom = '';
       
-      if (spaceIndex > 0) {
-        nom = fullName.substring(0, spaceIndex);
-        prenom = fullName.substring(spaceIndex + 1);
+      const firstSpace = fullName.indexOf(' ');
+      if (firstSpace > 0) {
+        nom = fullName.substring(0, firstSpace);
+        prenom = fullName.substring(firstSpace + 1);
       }
       
-      submitAuth(api.register, {
+      // Construire le payload EXACT comme dans le test réussi
+      const payload = {
         email: form.email,
         password: form.password,
         nom: nom,
         prenom: prenom,
-        accountType: form.accountType || 'client',
-        telephone: form.telephone || null,
-        date_naissance: form.date_naissance || null,
-        bio: form.bio || 'Utilisateur Bridge',
-        statut_compte: 'actif'
-      });
+        accountType: form.accountType || 'client'
+      };
+      
+      console.log('FINAL PAYLOAD:', payload); // Vérification
+      
+      submitAuth(api.register, payload);
     }
   };
 
