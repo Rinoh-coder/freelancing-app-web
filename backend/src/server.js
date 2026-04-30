@@ -13,6 +13,13 @@ async function bootstrap() {
     console.error('Database bootstrap failed:', error.message);
     process.exit(1);
   }
+  // Vérification des tables
+  try {
+    const [tables] = await pool.query('SHOW TABLES');
+    console.log('📋 Tables dans la base:', tables.map(t => Object.values(t)[0]));
+  } catch (err) {
+    console.error('❌ Erreur lecture tables:', err.message);
+  }
 
   app.listen(env.port, () => {
     console.log(`Bridge backend listening on port ${env.port}`);
