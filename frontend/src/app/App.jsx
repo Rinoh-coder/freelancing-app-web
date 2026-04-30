@@ -981,7 +981,9 @@ export default function App() {
     setError('');
     setFeedback('');
     
-    const payload = form; // Utilisez le form directement
+    const payload = form;
+    
+    console.log(' submitAuth envoie:', payload); // Vérification
     
     const result = await action(payload).catch((requestError) => {
       reportUiError('bootstrap failed', requestError);

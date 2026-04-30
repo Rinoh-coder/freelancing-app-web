@@ -17,18 +17,18 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
         password: form.password
       });
     } else {
-      // Diviser proprement le nom complet
       const fullName = (form.fullName || '').trim();
+      const spaceIndex = fullName.indexOf(' ');
+      
       let nom = fullName;
       let prenom = '';
       
-      const firstSpace = fullName.indexOf(' ');
-      if (firstSpace > 0) {
-        nom = fullName.substring(0, firstSpace);
-        prenom = fullName.substring(firstSpace + 1);
+      if (spaceIndex > 0) {
+        nom = fullName.substring(0, spaceIndex);
+        prenom = fullName.substring(spaceIndex + 1);
       }
       
-      // Construire le payload EXACT comme dans le test réussi
+      // Envoyer UNIQUEMENT les champs attendus par le backend
       const payload = {
         email: form.email,
         password: form.password,
@@ -37,7 +37,7 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
         accountType: form.accountType || 'client'
       };
       
-      console.log('FINAL PAYLOAD:', payload); // Vérification
+      console.log(' AuthForms envoie:', payload);
       
       submitAuth(api.register, payload);
     }
