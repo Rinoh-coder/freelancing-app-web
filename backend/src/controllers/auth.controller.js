@@ -1,3 +1,4 @@
+//src/controllers/auth.controller.js
 import { sendCreated, sendSuccess } from '../utils/responses.js';
 import { authService } from '../services/auth.service.js';
 import { env } from '../config/env.js';

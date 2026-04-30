@@ -1,3 +1,4 @@
+//src/services/auth.service.js
 import { badRequest, notFound, unauthorized } from '../utils/errors.js';
 import { pool } from '../config/db.js';
 import { getUserById } from './sql-helpers.js';

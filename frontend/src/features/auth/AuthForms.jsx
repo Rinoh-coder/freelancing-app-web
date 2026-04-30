@@ -1,4 +1,5 @@
-﻿import { TextInput } from '../../components/ui/TextInput.jsx';
+﻿//src/features/auth/AuthForms.jsx
+import { TextInput } from '../../components/ui/TextInput.jsx';
 import { SelectInput } from '../../components/ui/SelectInput.jsx';
 import { PasswordField } from '../../components/ui/PasswordField.jsx';
 import { PrimaryButton } from '../../components/ui/PrimaryButton.jsx';
@@ -33,7 +34,11 @@ export function AuthForms({ mode, form, setForm, submitAuth, api, error, setPubl
         password: form.password,
         nom: nom,
         prenom: prenom,
-        accountType: form.accountType || 'client'
+        accountType: form.accountType || 'client',
+        telephone: form.telephone || null,
+        date_naissance: form.date_naissance || null,
+        bio: form.bio || 'Utilisateur Bridge',
+        statut_compte: 'actif'
       });
     }
   };
