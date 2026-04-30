@@ -296,11 +296,29 @@ export default function App() {
   async function bootstrap(activeToken) {
     setLoading(true);
     setError('');
-
+  
+    // ← safe déclarée ICI, avant le try
+    const safe = (promise, fallback) => promise.catch((err) => {
+      console.warn('bootstrap partial fail:', err.message);
+      return fallback;
+    });
+  
     try {
-      const [auth, user, userLocation, freelancerResult, clientResult, missionResult, conversationResult, newsResult, followResult, walletResult, transactionResult] = await Promise.all([
-        api.me(activeToken),                                          // critique — pas de fallback
-        api.currentUser(activeToken),                                 // critique — pas de fallback
+      const [
+        auth,
+        user,
+        userLocation,
+        freelancerResult,
+        clientResult,
+        missionResult,
+        conversationResult,
+        newsResult,
+        followResult,
+        walletResult,
+        transactionResult,
+      ] = await Promise.all([
+        api.me(activeToken),
+        api.currentUser(activeToken),
         safe(api.getLocation(activeToken),        { ville: '', pays: 'Madagascar' }),
         safe(api.listFreelancers(activeToken),    { items: [] }),
         safe(api.listVisibleClients(activeToken), { items: [] }),
