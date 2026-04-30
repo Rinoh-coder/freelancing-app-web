@@ -299,17 +299,17 @@ export default function App() {
 
     try {
       const [auth, user, userLocation, freelancerResult, clientResult, missionResult, conversationResult, newsResult, followResult, walletResult, transactionResult] = await Promise.all([
-        api.me(activeToken),
-        api.currentUser(activeToken),
-        api.getLocation(activeToken),
-        api.listFreelancers(activeToken),
-        api.listVisibleClients(activeToken),
-        api.listMissions(activeToken),
-        api.listConversations(activeToken),
-        api.listNews(activeToken),
-        api.listMyFollows(activeToken),
-        api.getMyWallet(activeToken),
-        api.listTransactions(activeToken),
+        api.me(activeToken),                                          // critique — pas de fallback
+        api.currentUser(activeToken),                                 // critique — pas de fallback
+        safe(api.getLocation(activeToken),        { ville: '', pays: 'Madagascar' }),
+        safe(api.listFreelancers(activeToken),    { items: [] }),
+        safe(api.listVisibleClients(activeToken), { items: [] }),
+        safe(api.listMissions(activeToken),       { items: [] }),
+        safe(api.listConversations(activeToken),  { items: [] }),
+        safe(api.listNews(activeToken),           { items: [] }),
+        safe(api.listMyFollows(activeToken),      { freelancers: [], clients: [] }),
+        safe(api.getMyWallet(activeToken),        null),
+        safe(api.listTransactions(activeToken),   { items: [] }),
       ]);
 
       const role = user.roles?.[0];
@@ -370,6 +370,7 @@ export default function App() {
         setSelectedConversationId((current) => current || conversationResult.items[0].id);
       }
     } catch (requestError) {
+      console.error('BOOTSTRAP ERROR DETAIL:', requestError.message, requestError);
       reportUiError('bootstrap failed', requestError);
       setToken('');
     } finally {
