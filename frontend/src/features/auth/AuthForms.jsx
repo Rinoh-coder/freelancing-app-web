@@ -18,7 +18,7 @@ export function AuthForms({ mode, form, setForm, api, error, setPublicView, subm
       const spaceIndex = fullName.indexOf(' ');
       const nom = spaceIndex > 0 ? fullName.substring(spaceIndex + 1) : fullName;
       const prenom = spaceIndex > 0 ? fullName.substring(0, spaceIndex) : '';
-
+      console.log('=== REGISTER PAYLOAD ===', JSON.stringify(payload));
       await submitAuth({
         email: form.email,
         password: form.password,
